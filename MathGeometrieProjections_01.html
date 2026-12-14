@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <title>Projections</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <link rel="stylesheet" href="Math2.css">
+    <style>
+        :root {
+            /* Tohm Colors 3 */
+            --tc-red: #dd3322;
+            --tc-brown: #885533;
+            --tc-orange: #ee6611;
+            --tc-yellow: #eeaa00;
+            --tc-lightgreen: #66aa44;
+            --tc-darkgreen: #117744;
+            --tc-cyan: #2266dd;
+            --tc-purple: #aa66cc;
+            --tc-rose: #ff8899;
+
+            /* Latex basic colors */
+            --latex-red: #e00030;
+            --latex-green: #28ae7b;
+            --latex-blue: #6595ed;
+            --latex-orange: #ffa502;
+            --latex-violet: #9d39be;
+            --latex-gray: #808080;
+            --latex-pink: #ff00af;
+        }
+
+        canvas {
+            border: 1px solid #333;
+        }
+
+        .memoRow {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 30px;
+            border: 1px solid #444;
+            border-radius: 10px;
+            padding: 10px 20px;
+        }
+
+        .boldNoBreak {
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        p {font-weight: 300;}
+    </style>
+</head>
+
+<body>
+
+    <section>
+        <h2>Projections, intersections, distances</h2>
+
+        <div class="memoRow">
+            <span>
+                \[
+                \text{ dot }(~ \blue{\vec{u}} , \orange{\vec{v}} ~) 
+                \quad=\quad
+                \begin{pmatrix} a \\ b \\ c \end{pmatrix}
+                \cdot
+                \begin{pmatrix} d \\ e \\ f \end{pmatrix}
+                \quad=\quad
+                ad + be + cf
+                \quad\quad;\quad\quad
+                \text{dot}(~ \blue{\vec{u}} ~) 
+                \quad=\quad
+                \text{dot}(~ \blue{\vec{u}} , \blue{\vec{u}} ~) 
+                \]
+            </span>
+        </div>
+        <div class="memoRow">
+            <span>
+                \[
+                \text{ cross }(~ \blue{\vec{u}} , \orange{\vec{v}} ~) 
+                \quad=\quad
+                \begin{pmatrix} a \\ b \\ c \end{pmatrix}
+                \times
+                \begin{pmatrix} d \\ e \\ f \end{pmatrix}
+                \quad=\quad
+                \begin{pmatrix} bf-ce \\ cd-af \\ ae-bd \end{pmatrix}
+                \]
+            </span>
+        </div>
+        <div class="memoRow">
+            <span>
+                \[
+                \text{ triple }(~ \blue{\vec{u}} , \orange{\vec{v}} , \green{\vec{w}} ~) 
+                \quad=\quad
+                \text{ volume }(~ \blue{\vec{u}} , \orange{\vec{v}} , \green{\vec{w}} ~) 
+                \quad=\quad
+                \text{dot}( \blue{\vec{u}} , \text{cross}( \orange{\vec{v}} ,\green{\vec{w}} ) ) 
+                \quad=\quad
+                \left[~ \blue{\vec{u}} , \orange{\vec{v}} , \green{\vec{w}} ~\right]
+                \quad=\quad
+                \blue{\vec{u}} \cdot \left( \orange{\vec{v}} \times \green{\vec{w}} \right)
+                \quad=\quad
+                \begin{pmatrix} a \\ b \\ c \end{pmatrix}
+                \cdot
+                \begin{pmatrix} d \\ e \\ f \end{pmatrix}
+                \times
+                \begin{pmatrix} g \\ h \\ i \end{pmatrix}
+                \quad=\quad
+                \begin{vmatrix}
+                a & b & c \\
+                d & e & f \\
+                g & h & i
+                \end{vmatrix}
+                \quad=\quad
+                a(ei-fh) + b(fg-di) + c(dh-eg)
+                \]
+            </span>
+        </div>
+        <div class="memoRow">
+            <span>
+                \[
+                \text{ length }(~ \blue{\vec{u}} ~)
+                \quad=\quad
+                \left\| \blue{\vec{u}} \right\|
+                \quad=\quad
+                \sqrt{ \text{dot}( \blue{\vec{u}} )}
+                \quad=\quad
+                \sqrt{ \blue{\vec{u}} \cdot \blue{\vec{u}} } 
+                \]
+            </span>
+            <img src="https://www.arthurbourquin.ch/OuaisLesMedias/XWing.png" height="100px">
+        </div>
+        <div class="memoRow">
+            <span>
+                \[
+                \text{ distance }(~ \blue{\vec{u}} , \orange{\vec{v}} ~)
+                \quad=\quad
+                \text{length}(~ \blue{\vec{u}} - \orange{\vec{v}} ~)
+                \]
+            </span>
+            <img src="https://www.arthurbourquin.ch/OuaisLesMedias/XWing.png" height="100px">
+        </div>
+        <div class="memoRow">
+            <span>
+                \[
+                \text{ angle }(~ \blue{\vec{u}} , \orange{\vec{v}} ~)
+                \quad=\quad
+                \arccos \left(
+                \frac{
+                    \blue{\vec{u}} \cdot \orange{\vec{v}}
+                }{
+                    \left\| \blue{\vec{u}} \right\| \left\| \orange{\vec{v}} \right\|
+                }
+                \right)
+                \quad=\quad
+                \arccos \left(
+                \frac{ \text{dot}( \blue{\vec{u}} , \orange{\vec{v}} )
+                }{
+                    \text{length}( \blue{\vec{u}} ) \cdot \text{length}( \orange{\vec{v}} )
+                }
+                \right)
+                \]
+            </span>
+            <img src="https://www.arthurbourquin.ch/OuaisLesMedias/XWing.png" height="100px">
+        </div>
+        <div class="memoRow">
+            <span>
+                \[
+                \text{ area }(~ \blue{\vec{u}} , \orange{\vec{v}} ~)
+                \quad=\quad
+                \left\| \blue{\vec{u}} \times \orange{\vec{v}} \right\|
+                \quad=\quad
+                \text{length}(\text{cross}( \blue{\vec{u}} , \orange{\vec{v}}))
+                \quad=\quad
+                \left\|
+                \blue{ \begin{pmatrix} a \\ b \\ c \end{pmatrix} }
+                \times
+                \orange{ \begin{pmatrix} d \\ e \\ f \end{pmatrix} }
+                \right\|
+                \quad=\quad
+                \sqrt{ (bf-ce)^2 + (cd-af)^2 + (ae-bd)^2 }
+                \]
+            </span>
+        </div>
+        <div class="memoRow">
+            <span>
+                \[
+                \text{ distance }(~ d_1 , d_2 ~)
+                \quad=\quad
+                \left\| 
+                \frac{
+                    \overrightarrow{\blue{D_1} \orange{D_2}}
+                    \cdot 
+                    (\blue{\vec{d_1}} \times \orange{\vec{d_1}}) 
+                }{
+                    (\blue{\vec{d_1}} \times \orange{\vec{d_1}})
+                    \cdot
+                    (\blue{\vec{d_1}} \times \orange{\vec{d_1}})
+                }
+                (\blue{\vec{d_1}} \times \orange{\vec{d_1}})
+                \right\|
+                \quad=\quad
+                \text{length}( \text{project}( 
+                    \overrightarrow{\blue{D_1} \orange{D_2}} ,
+                    \text{cross}(
+                        \blue{\vec{d_1}} \times \orange{\vec{d_1}}
+                    )
+                ) )
+                \]
+            </span>
+            <img src="https://www.arthurbourquin.ch/OuaisLesMedias/XWing.png" height="100px">
+        </div>
+        <div class="memoRow">
+            <span>
+                \[
+                \text{ distance }(~ d_1 , d_2 ~)
+                \quad=\quad
+                \frac{
+                    \text{volume}(~ \overrightarrow{\blue{D_1} \orange{D_2}} ~,~ \blue{\vec{d_1}} ~,~ \orange{\vec{d_2}} ~)
+                }{
+                    \text{area}(~ \blue{\vec{d_1}} ~,~ \orange{\vec{d_2}} ~)
+                }
+                \quad=\quad
+                \frac{
+                    (\orange{D_2} - \blue{D_1}) 
+                    \cdot 
+                    (\blue{\vec{d_1}} \times \orange{\vec{d_2}}) 
+                }{
+                    \left\| 
+                        (\blue{\vec{d_1}} 
+                        \times 
+                        \orange{\vec{d_2}}) 
+                    \right\| 
+                }
+                \quad=\quad
+                h
+                \]
+            </span>
+            <img src="https://www.arthurbourquin.ch/OuaisLesMedias/XWing.png" height="100px">
+        </div>        <div class="memoRow">
+            <span>
+                \[
+                \text{ nearest-point }(~ \blue{d_1} , \orange{d_2} ~)
+                \quad=\quad
+                \blue{D_1} + 
+                \frac{
+                    (\blue{\vec{d_1}} \cdot \orange{\vec{d_2}}) 
+                    (\orange{\vec{d_2}} \cdot (\orange{D_2} - \blue{D_1})) 
+                    - 
+                    (\orange{\vec{d_2}} \cdot \orange{\vec{d_2}}) 
+                    (\blue{\vec{d_1}} \cdot (\orange{D_2} - \blue{D_1}))
+                }{
+                    (\blue{\vec{d_1}} \cdot \orange{\vec{d_2}})^2 
+                    - 
+                    (\blue{\vec{d_1}} \cdot \blue{\vec{d_1}}) 
+                    (\orange{\vec{d_2}} \cdot \orange{\vec{d_2}})
+                } 
+                \blue{\vec{d_1}}                
+                \]
+            </span>
+            <img src="https://www.arthurbourquin.ch/OuaisLesMedias/XWing.png" height="100px">
+        </div>
+        <div class="memoRow">
+            <span>
+                \[ 
+                \text{ project }(~ \blue{\vec{u}} , \orange{\vec{v}} ~)
+                \quad=\quad
+                \frac{\blue{\vec{u}} \cdot \orange{\vec{v}}}{\orange{\vec{v}} \cdot \orange{\vec{v}}} ~ \orange{\vec{v}} 
+                \]
+            </span>
+        </div>
+        <div class="memoRow">
+            <span>
+                \[ 
+                \text{ project }(~ \blue{\vec{u}} , \orange{\pi} ~)
+                \quad=\quad
+                \blue{\vec{u}} - \frac{\blue{\vec{u}} \cdot \orange{\vec{n}}}{\orange{\vec{n}} \cdot \orange{\vec{n}}} ~ \orange{\vec{n}} 
+                \quad=\quad
+                \blue{\vec{u}} - \text{ project }(~ \blue{\vec{u}} , \orange{\vec{n}} ~)
+                \]
+            </span>
+        </div>
+        <div class="memoRow">
+            <span>
+                \[ 
+                \text{ align }(~ \blue{\vec{u}} , \orange{\vec{v}} ~)
+                \quad=\quad
+                \sqrt{\frac{\blue{\vec{u}} \cdot \blue{\vec{u}}}{\orange{\vec{v}} \cdot \orange{\vec{v}}}} ~ \orange{\vec{v}} 
+                \]
+            </span>
+        </div>
+        <div class="memoRow">
+            <span>
+                \[ 
+                \text{ align }(~ \blue{\vec{u}} , \orange{\pi} ~)
+                \quad=\quad
+                \left\| \blue{\vec{u}} \right\|
+                \cdot
+                \frac{
+                    \blue{\vec{u}}
+                    -
+                    \frac{
+                        \blue{\vec{u}} \cdot \orange{\vec{n}}
+                    }{
+                        \orange{\vec{n}} \cdot \orange{\vec{n}}
+                    }
+                    \orange{\vec{n}}
+                }{
+                    \left\|
+                    \blue{\vec{u}}
+                    -
+                    \frac{
+                        \blue{\vec{u}} \cdot \orange{\vec{n}}
+                    }{
+                        \orange{\vec{n}} \cdot \orange{\vec{n}}
+                    }
+                    \orange{\vec{n}}
+                    \right\|
+                }
+                \quad=\quad
+                \text{length}(~ \blue{\vec{u}} ~) 
+                \frac{ 
+                    \text{project}(\blue{\vec{u}} , \orange{\pi})
+                }{
+                    \text{length}( \text{project}(\blue{\vec{u}} , \orange{\pi}) )
+                }
+                \]
+            </span>
+        </div>
+
+        <div>
+            \[ \begin{aligned}
+            & d : D + \lambda \vec{d} \\[1em]
+            & \pi : P + \lambda \vec{u} + \delta \vec{v} \\[1em]
+            & \pi : \vec{n} \cdot P + d
+            \end{aligned}
+            \]
+        </div>
+    </section>
+
+    <div>
+        \[
+        d_1 : \blue{D_1} + \lambda_1 \blue{\vec{d_1}}
+        \quad;\quad
+        d_2 : \orange{D_2} + \lambda_2 \orange{\vec{d_2}}
+        \\[2em]
+
+        P \text{, point le plus proche de } d_2
+        \quad;\quad
+        P \in d_1
+        \\[2em]
+
+        p_1 = \blue{\vec{d_1}} \cdot \blue{\vec{d_1}}
+        \quad;\quad
+        p_2 = \orange{\vec{d_2}} \cdot \orange{\vec{d_2}}
+        \quad;\quad
+        p_{12} = \blue{\vec{d_1}} \cdot \orange{\vec{d_2}} \\[1em]
+        a = \blue{\vec{d_1}} \cdot (\orange{D_2} - \blue{D_1})
+        \quad;\quad
+        b = \orange{\vec{d_2}} \cdot (\orange{D_2} - \blue{D_1})
+        \\[2em]
+
+        P = \blue{D_1} + 
+        \frac{b ~ p_{12} - a ~ p_2}{{p_{12}}^2 - p_1 ~ p_2} ~ \blue{\vec{d_1}}
+        \\[3em]
+
+
+        P = \blue{D_1} + \frac{(\blue{\vec{d_1}} \cdot \orange{\vec{d_2}}) (\orange{\vec{d_2}} \cdot (\orange{D_2} - \blue{D_1})) - (\orange{\vec{d_2}} \cdot \orange{\vec{d_2}}) (\blue{\vec{d_1}} \cdot (\orange{D_2} - \blue{D_1}))}{(\blue{\vec{d_1}} \cdot \orange{\vec{d_2}})^2 - (\blue{\vec{d_1}} \cdot \blue{\vec{d_1}}) (\orange{\vec{d_2}} \cdot \orange{\vec{d_2}})} \blue{\vec{d_1}}
+        \]
+    </div>
+
+</body>

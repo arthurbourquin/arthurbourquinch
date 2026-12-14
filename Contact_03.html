@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Contact</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@100..900&display=swap" rel="stylesheet">
+    <title>Contact</title>
+    <style>
+        body {
+            background: #222;
+            color: #ddd;
+            font-family: 'Roboto Slab', serif;
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+
+        let well = 2345765235;
+        let cacahuete = "435918263495";
+        for (let i = 0; i < cacahuete.length + 5; i++) {
+            cacahuete = cacahuete.slice(1, cacahuete.length) + cacahuete[0]
+            well += Number(cacahuete) % 4123432;
+        }
+        well -= 1609195776;
+        well = well.toString();
+        well = "0" +
+            well.slice(0, 2) + " " +
+            well.slice(2, 5) + " " +
+            well.slice(5, 7) + " " +
+            well.slice(7, 9);
+
+        const aladin = document.createElement("span");
+        aladin.innerText = well;
+        document.body.appendChild(aladin);
+
+        document.body.appendChild(document.createElement("br"));
+
+        well = 783671294;
+        cacahuete = "279867597758";
+        for (let i = 0; i < cacahuete.length + 5; i++) {
+            cacahuete = cacahuete.slice(1, cacahuete.length) + cacahuete[0]
+            well += Number(cacahuete) % 7457993738792;
+            console.log(well)
+        }
+        console.log(well)
+        well = well.toString().split("").map(Number);
+        console.log(well)
+        let ole = "bt}o}vE}spo4gn".toString().split("").map(c => c.charCodeAt(0));
+        for (let i = 0; i < 14; i++)
+            well[i] = String.fromCharCode(ole[i] - well[i]);
+        console.log(well)
+        well = well.join("");
+        console.log(well)
+        well = well.toString();
+
+        const buddah = document.createElement("span");
+        buddah.innerText = well;
+        document.body.appendChild(buddah);
+
+    </script>
+</body>
+
+</html>

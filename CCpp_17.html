@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>c++</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <style>
+        @import url("https://arthurbourquin.ch/Colors.css");
+        @import url("https://arthurbourquin.ch/Math.css");
+
+        .iteratorsTable th,
+        .iteratorsTable td {
+            border: 1px;
+            width: 30px;
+        }
+
+        /*
+        Mexican Salad Coder 
+        --mexican-salad-coder-cold-gray: #607080;
+        --mexican-salad-coder-cyan: #40c3df;
+        --mexican-salad-coder-avocado: #6cae70;
+        --mexican-salad-coder-tomato: #fa6358;
+        --mexican-salad-coder-sesam: #ffd08a;
+        --mexican-salad-coder-purple: #c475ce;
+        --mexican-salad-coder-coffee: #d1885f;
+        */
+
+        table.codeBisTable td,
+        .codeBis {
+            white-space: nowrap;
+            font-family: Roboto Mono;
+            font-weight: 300;
+            color: var(--mexican-salad-coder-sesam);
+            border: 1px solid #444;
+            padding: 0px 10px;
+            border-radius: 5px;
+        }
+
+        table.codeBisTable td {
+            padding: 10px 25px;
+        }
+
+        table.codeBisTable td b,
+        .codeBis b {
+            font-weight: 900;
+            color: var(--mexican-salad-coder-avocado);
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>notes Arthur sur C++</h1>
+
+    <section>
+
+        <h2>Mémoire et allocation</h2>
+
+        <ul>
+            <li>
+                <h3>Variable globale</h3>
+                <ul>
+                    <li>Déclarée en dehors de tout bloc d'instruction</li>
+                    <li>Visible dans tout le fichier (en dessous d'elle)</li>
+                    <li>Peut être visible à l'extérieur du fichier avec
+                        <span class="code">extern</span>
+                    </li>
+                </ul>
+            </li>
+            <li>
+                <h3>Variable locale</h3>
+                <ul>
+                    <li>Déclarée dans un bloc d'instructions</li>
+                    <li>Détruite immédiatement après le bloc ou conservées si déclarée avec
+                        <span class="code">static</span>
+                    </li>
+                    <li>Visibilité dans le bloc uniquement (si <span class="code">static</span>, peut être accessible
+                        via un pointeur)</li>
+                    <li>“Normale”
+                        <ul>
+                            <li>Créée sur la <b>stack</b></li>
+                            <li>Gérée automatiquement</li>
+                        </ul>
+                    </li>
+                </ul>
+            </li>
+            <li>
+                <h3>Allocation Dynamique</h3>
+                <ul>
+                    <li>Créée dans le <b>heap</b></li>
+                    <li>Créée avec les fonctions :
+                        <ul>
+                            <li><span class="code">::operator new(n)</span>
+                                <span class="codeBis">void* <b>ptr</b> &nbsp←&nbsp
+                                    <b>::operator new(</b> size_t <b>n )</b></span>
+                                <ul>
+                                    <li>cherche et trouve <span class="code">n</span> octets consécutifs
+                                        non utilisés dans la mémoire</li>
+                                    <li>retourne un pointeur vers le premier octet</li>
+                                </ul>
+                            </li>
+                            <li><span class="code">new (ptr) T()</span>
+                                <ul>construit une instance <span class="code">T</span> à
+                                    l'octet pointé par le pointeur <span class="code">ptr</span>
+                            </li>
+                            <li>Attention : <span class="code">T</span> n'est pas forcément initialisé à ce stade
+                            </li>
+                            <li>Échoue si la mémoire n'est pas allouée préalablement</li>
+                        </ul>
+                    </li>
+                    <li><span class="code">new(T())</span> fait les deux opérations précédentes dans l'ordre
+                    </li>
+                </ul>
+            <li>Détruites avec les fonctions :
+                <ul>
+                    <li><span class="code">::operator delete(ptr)</span> libère les <span class="code">n</span>
+                        octets alloués à
+                        partir du pointeur <span class="code">ptr</span></li>
+                    <li><span class="code">ptr->~T()</span> ou <span class="code">std::destroy_at(ptr)</span> - détruit
+                        l'objet <span class="code">T</span>
+                        pointé par <span class="code">ptr</span></li>
+                    <li><span class="code">delete ptr</span> fait les deux opérations précédentes dans l'ordre
+                        inverse
+                </ul>
+            </li>
+            <li>Gérées “manuellement”</li>
+        </ul>
+        <li>
+            <h3>Les variables de portée de classes / attributs / membres de données</h3>
+            <ul>
+                <li>“Normales”
+                    <ul>
+                        <li>Déclarés (puis initialisés ou non) lors d'une instanciation d'une classe</li>
+                        <li>Accès en lecture / écriture dans toutes les fonctions membres de l'instance à laquelle
+                            elles appartiennent</li>
+                        <li>Accès depuis l'extérieur via l'instance avec <span class="code">.variables</span> ou <span
+                                class="code">.fonction()</span> si déclarée sous <span class="code">public:</span></li>
+                        <li>Durée de vie identique à celle de son instance</li>
+                    </ul>
+                </li>
+                <li>Statiques
+                    <ul>
+                        <li>Définies une seule fois en dehors de la classe (ou dans la classe avec le préfixe
+                            <span class="code">inline</span>)
+                        </li>
+                        <li>Accès depuis l'extérieur via l'instance avec <span class="code">.variables</span> ou <span
+                                class="code">.fonction()</span> si déclarée sous <span class="code">public:</span></li>
+                        <li>Accès via la classe avec <span class="code">Classe::variable</span> ou <span
+                                class="code">Classe::fonction()</span></li>
+                        <li>Vit généralement tout le long du programme</li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+        <li>
+            <h3>Masquage (shadowing)</h3>
+            <ul>
+                <li>Si une variable est déclarée avec le même nom qu'une autre variable en dehors du bloc, elle masque
+                    la variable hors du bloc.</li>
+                <li>Les deux variables coexistent et sont conservées, mais à l'appel, seule la dernière déclarée est
+                    accessible.</li>
+                <li>Uscase : fonctions récursives.</li>
+            </ul>
+        </li>
+    </section>
+
+    <section>
+        <div>
+            <h2>Liens (foireux?) entre C et C++</h2>
+            <table class="codeBisTable">
+                <tr>
+                    <th>C</th>
+                    <th>C++</th>
+                    <th>tâche</th>
+                </tr>
+                <tr>
+                    <td>Any* <b>ptr</b> =“| (Any *)<b>malloc(</b> size_t <b>s )</b></td>
+                    <td></td>
+                    <td>Allocation de mémoire brute de s bytes</td>
+                </tr>
+                <tr>
+                    <td>Any* <b>ptr</b> = (Any *)<b>calloc(</b> size_t <b>n</b> , <b>sizeof(</b> Any <b>) )</b></td>
+                    <td>Any* <b>ptr</b> = <b>::operator new(</b> size_t <b>n )</b></td>
+                    <td>Allocation de mémoire brute pour n objets</td>
+                </tr>
+                <tr>
+                    <td>memset()</td>
+                    <td>new(ptr) T()</td>
+                    <td>Initialisation de valeurs dans les octets alloués</td>
+                </tr>
+                <tr>
+                    <td>memcopy()</td>
+                    <td></td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><b>free(</b> Any* <b>ptr )</b></td>
+                    <td><b>::operator delete(</b> Any* <b>ptr )</b></td>
+                    <td>Libération de octets alloués</td>
+                </tr>
+            </table>
+
+            <table class="codeBisTable">
+                <tr>
+                    <th>C</th>
+                    <th>C++</th>
+                    <th>tâche</th>
+                </tr>
+                <tr>
+                    <td>Any* <b>ptr</b> = (Any*) <b>malloc(</b> size_t <b>sizeInBytes )</b></td>
+                    <td></td>
+                    <td>Allocation de mémoire brute de sizeInBytes octets</td>
+                </tr>
+                <tr>
+                    <td>Any* <b>ptr</b> = (Any*) <b>calloc(</b> size_t <b>count</b>, size_t <b>elemSize )</b></td>
+                    <td>Any* <b>ptr</b> = <b>::operator new(</b> size_t <b>totalSize )</b></td>
+                    <td>Allocation de mémoire brute pour count objets</td>
+                </tr>
+                <tr>
+                    <td>void <b>_</b> = <b>memset(</b> void* <b>ptr</b>, int <b>val</b>, size_t <b>size )</b></td>
+                    <td>void <b>_</b> = <b>new(</b> void* <b>ptr</b> ) T()</td>
+                    <td>Initialisation manuelle ou placement new</td>
+                </tr>
+                <tr>
+                    <td>void <b>_</b> = <b>memcpy(</b> void* <b>dest</b>, const void* <b>src</b>, size_t <b>size )</b>
+                    </td>
+                    <td>T <b>copy</b> = <b>T(</b> const T& <b>original )</b></td>
+                    <td>Copie brute ou logique d’un objet</td>
+                </tr>
+                <tr>
+                    <td>Any* <b>resized</b> = <b>realloc(</b> void* <b>ptr</b>, size_t <b>newSize )</b></td>
+                    <td>(pas d’équivalent direct)</td>
+                    <td>Redimensionnement d’un bloc mémoire</td>
+                </tr>
+                <tr>
+                    <td>void <b>_</b> = <b>free(</b> void* <b>ptr )</b></td>
+                    <td>void <b>_</b> = <b>::operator delete(</b> void* <b>ptr )</b></td>
+                    <td>Libération de mémoire brute</td>
+                </tr>
+                <tr>
+                    <td>(manuel : ex. <b>free(obj->data)</b>)</td>
+                    <td>void <b>_</b> = <b>~T( )</b></td>
+                    <td>Nettoyage logique de l’objet (ressources internes)</td>
+                </tr>
+                <tr>
+                    <td>(pas d’équivalent)</td>
+                    <td>void <b>_</b> = <b>delete</b> T* <b>ptr</b></td>
+                    <td>Appel du destructeur + libération mémoire</td>
+                </tr>
+                <tr>
+                    <td>(pas d’équivalent)</td>
+                    <td>T* <b>ptr</b> = <b>new</b> T(<i>args...</i>)</td>
+                    <td>Allocation + construction de l’objet</td>
+                </tr>
+            </table>
+
+
+
+        </div>
+
+    </section>
+
+    <section>
+
+        <h2>Scope</h2>
+
+        <table class="tableText">
+            <tr>
+                <th>Portée</th>
+                <th></th>
+                <th>Allocation</th>
+                <th>Durée de vie</th>
+                <th>Visibility</th>
+            </tr>
+            <tr>
+                <th rowspan="4">Life</th>
+                <td>int a;</td>
+                <td style="color: rosybrown">Data segment</td>
+                <td style="color: MediumTurquoise;">Program</td>
+                <td style="color: orange;">All</td>
+            </tr>
+            <tr>
+                <td>static int a;</td>
+                <td style="color: rosybrown">Data segment</td>
+                <td style="color: MediumTurquoise;">Program</td>
+                <td style="color: orange;">Fichier</td>
+            </tr>
+            <tr>
+                <td>new int a;</td>
+                <td style="color: pink">Heap</td>
+                <td style="color: deepskyblue;">Manual</td>
+                <td style="color: orange;">Fichier via ptr</td>
+            </tr>
+            <tr>
+                <td>extern int a;</td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr>
+                <th rowspan="4">Local</th>
+                <td>{ int a; }</td>
+                <td style="color: PaleVioletRed;">Stack</td>
+                <td style="color: steelblue;">Bloc</td>
+                <td style="color: tomato;">Bloc</td>
+            </tr>
+            <tr>
+                <td>{ static int a; }</td>
+                <td style="color: rosybrown">Data segment</td>
+                <td style="color: MediumTurquoise;">Program</td>
+                <td style="color: tomato;">Bloc</td>
+            </tr>
+            <tr>
+                <td>{ new int a; }</td>
+                <td style="color: pink">Heap</td>
+                <td style="color: deepskyblue;">Manuel</td>
+                <td style="color: tomato;">Bloc via ptr</td>
+            </tr>
+            <tr>
+                <td>{ extern int a; }</td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+        </table>
+    </section>
+
+    <h3>Iterators</h3>
+
+    <div>
+        <table class="iteratorsTable">
+            <tr>
+                <td>index</td>
+                <td></td>
+                <td></td>
+                <td>0</td>
+                <td>1</td>
+                <td>2</td>
+                <td>3</td>
+                <td>4</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr class="code">
+                <td>vector</td>
+                <td></td>
+                <td></td>
+                <td>'M'</td>
+                <td>'i'</td>
+                <td>'n'</td>
+                <td>'e'</td>
+                <td>'t'</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>value</td>
+                <td></td>
+                <td colspan="3">v.front()</td>
+                <td></td>
+                <td colspan="3">v.back()</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>iterator</td>
+                <td></td>
+                <td colspan="3">v.begin()</td>
+                <td></td>
+                <td></td>
+                <td colspan="3">v.end()</td>
+            </tr>
+            <tr>
+                <td>iterator</td>
+                <td colspan="3">v.rend()</td>
+                <td></td>
+                <td></td>
+                <td colspan="3">v.rbegin()</td>
+                <td></td>
+            </tr>
+        </table>
+    </div>
+
+
+
+
+    <h2>Types</h2>
+
+    <table class="code" style="text-align: left;">
+        <tr>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th>16</th>
+        </tr>
+        <tr>
+            <td colspan="5">0000</td>
+        </tr>
+        <tr>
+            <th>uint8_t</th>
+            <th>char</th>
+            <th></th>
+            <th>0x41</th>
+            <th>256</th>
+        </tr>
+        <tr>
+            <td colspan="5">0100 0001</td>
+        </tr>
+        <tr>
+            <th>uint16_t</th>
+            <th>short</th>
+            <th></th>
+            <th>0x0000</th>
+            <th>65'536</th>
+        <tr>
+            <td colspan="5">0000 0000 . 0000 0000</td>
+        </tr>
+        <tr>
+            <th>uint32_t</th>
+            <th>int</th>
+            <th></th>
+            <th></th>
+            <th>4 mrd</th>
+        </tr>
+        <tr>
+            <td colspan="5">1100 0000 . 1010 1000 . 0000 0000 . 0000 0001</td>
+        </tr>
+        <tr>
+            <th>uint64_t</th>
+            <th>long long</th>
+            <th></th>
+            <th></th>
+            <th></th>
+        </tr>
+        <tr>
+            <td colspan="5">0000000000000000000000000000000000000000000000000000000000000000</td>
+        </tr>
+        <tr>
+            <th colspan="5"></th>
+        </tr>
+        <tr>
+            <th></th>
+            <td colspan="4" style="font-weight: 700;">
+                <span style="color: orangered; font-size: 16px;">sign</span>
+                <span style="color: yellowgreen; font-size: 16px;">exponent</span>
+                <span style="color: steelblue; font-size: 16px;">mantissa</span>
+            </td>
+        </tr>
+        <tr>
+            <th>float</th>
+            <td style="font-weight: 700; font-size: 0;" colspan="3">
+                <span style="color: orangered; font-size: 16px;">1 </span>
+                <span style="color: yellowgreen; font-size: 16px;">8 </span>
+                <span style="color: steelblue; font-size: 16px;">23 </span>
+                <span style="font-size: 16px;"> - </span>
+                <span style="color: orangered; font-size: 16px;">0</span>
+                <span style="color: yellowgreen; font-size: 16px;">1000000 0</span>
+                <span style="color: steelblue; font-size: 16px;">1001001 00001111 11011011</span>
+            </td>
+            <td>\[ \gray{±}10^{\gray{±}38} \]</td>
+        </tr>
+        <tr>
+            <th>double</th>
+            <td style="font-weight: 700;" colspan="3">
+                <span style="color: orangered; font-size: 16px;">1</span>
+                <span style="color: yellowgreen; font-size: 16px;">11</span>
+                <span style="color: steelblue; font-size: 16px;">52</span>
+                <span style="font-size: 16px;"> - </span>
+                <span style="color: orangered; font-size: 16px;">0</span>
+                <span style="color: yellowgreen; font-size: 16px;">1000000 0000</span>
+                <span style="color: steelblue; font-size: 16px;">1001 00100001 11111011 01010100 01000100 00101101
+                    00011000</span>
+            <td>\[ \gray{±}10^{\gray{±}308} \]</td>
+            </td>
+        </tr>
+    </table>
+
+    <h3>Integer to Real lossless conversion</h3>
+
+    <table class="tableText">
+        <tr>
+            <th>type</th>
+            <th>\[ 2^{mantissa + 1} \]</th>
+            <th></th>
+            <th>char</th>
+            <th>short</th>
+            <th>int</th>
+            <th>long long</th>
+        </tr>
+        <tr>
+            <td>float</td>
+            <td>\[ 2^{23 + 1} \]</td>
+            <td>16'777'216</td>
+            <td>✔</td>
+            <td>✔</td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>double</td>
+            <td>\[ 9^{52 + 1} \]</td>
+            <td>\[ \sim 9^{15} \]</td>
+            <td>✔</td>
+            <td>✔</td>
+            <td>✔</td>
+            <td></td>
+        </tr>
+    </table>
+    <br><br><br>
+
+    <h3>Exemple de structure de mémoire</h3>
+    <p>
+        a = 0x1234, short, 2 bytes<br>
+        b = 0x11223344, int, 4 bytes<br>
+        c = 0x56, char, 1 byte<br>
+        adresses en 8 bytes
+    </p>
+    <table class="tableText">
+        <tr>
+            <th>Adresse</th>
+            <th>Valeur du byte</th>
+            <th>Variable</th>
+        </tr>
+        <tr>
+            <td>0x1af47ffee4933868</td>
+            <td>0x12</td>
+            <td>a(1)</td>
+        </tr>
+        <tr>
+            <td>0x1af47ffee4933869</td>
+            <td>0x34</td>
+            <td>a(2)</td>
+        </tr>
+        <tr>
+            <td>0x1af47ffee493386a</td>
+            <td>0x11</td>
+            <td>b(1)</td>
+        </tr>
+        <tr>
+            <td>0x1af47ffee493386b</td>
+            <td>0x22</td>
+            <td>b(2)</td>
+        </tr>
+        <tr>
+            <td>0x1af47ffee493386c</td>
+            <td>0x33</td>
+            <td>b(3)</td>
+        </tr>
+        <tr>
+            <td>0x1af47ffee493386d</td>
+            <td>0x44</td>
+            <td>b(4)</td>
+        </tr>
+        <tr>
+            <td>0x1af47ffee493386e</td>
+            <td>0x56</td>
+            <td>c</td>
+        </tr>
+    </table>
+    <br><br>
+
+    <h3>Références et pointeurs</h3>
+    <table>
+        <tr>
+            <th>item</th>
+            <th>sigle associé</th>
+            <th>possibilité</th>
+            <th>exemple</th>
+        </tr>
+        <tr>
+            <td>Adresse</td>
+            <td><b>&</b></td>
+            <td>Accès en <u>lecture</u><br>via <b>&a</b> ou <b>p</b></td>
+            <td>0x1af47ffee4933868</td>
+        </tr>
+        <tr>
+            <td>Valeur</td>
+            <td><b>*</b></td>
+            <td>Accès en <u>lecture</u><br>et/ou <u>écriture</u><br>via <b>a</b> ou <b>*p</b></td>
+            <td>0110 1000 0010 1010</td>
+        </tr>
+    </table>
+
+
+    <table>
+        <tr>
+            <th>temps</th>
+            <th>instruction</th>
+            <th>0x12</th>
+            <th>0x13</th>
+            <th>0x14</th>
+            <th>0x15</th>
+            <th>0x15</th>
+        </tr>
+        <tr>
+            <td>t1</td>
+            <td>int a = 10;</td>
+            <td>10</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>t2</td>
+            <td>int* p = &a;</td>
+            <td>10</td>
+            <td>0x12</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>t3</td>
+            <td>*p = 7;</td>
+            <td>7</td>
+            <td>0x12</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>t4</td>
+            <td>int b = 12;</td>
+            <td>7</td>
+            <td>0x12</td>
+            <td>12</td>
+            <td>-</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>t5</td>
+            <td>a = 99;</td>
+            <td>99</td>
+            <td>0x12</td>
+            <td>12</td>
+            <td>-</td>
+            <td>-</td>
+        </tr>
+    </table>
+
+
+    <h3>Exemple de l'évolution de l'état d'un système 2</h3><br>
+    <table>
+        <tr>
+            <th>temps</th>
+            <th>instruction</th>
+            <th>0x12</th>
+            <th>0x13</th>
+            <th>0x14</th>
+            <th>0x15</th>
+            <th>0x16</th>
+        </tr>
+        <tr>
+            <td>t1</td>
+            <td>int a = 10;</td>
+            <td>(a) 10</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>t2</td>
+            <td>int* p = &a;</td>
+            <td>(a) 10</td>
+            <td>(*p) 0x12</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>t3</td>
+            <td>*p = 7;</td>
+            <td>(a) 7</td>
+            <td>(*p) 0x12</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>t4</td>
+            <td>int b = 12;</td>
+            <td>(a) 7</td>
+            <td>(*p) 0x12</td>
+            <td>(b) 12</td>
+            <td>-</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>t5</td>
+            <td>a = 99;</td>
+            <td>(a) 99</td>
+            <td>(*p) 0x12</td>
+            <td>(b) 12</td>
+            <td>-</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>t6</td>
+            <td>const int c = 5;</td>
+            <td>(a) 99</td>
+            <td>(*p) 0x12</td>
+            <td>(b) 12</td>
+            <td>■ (c) 5</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>t7</td>
+            <td>int* const q = &b;</td>
+            <td>(a) 99</td>
+            <td>(*p) 0x12</td>
+            <td>(b) 12</td>
+            <td>■ (q) 0x14</td>
+            <td>■ (c) 5</td>
+        </tr>
+        <tr>
+            <td>t8</td>
+            <td>*q = 15;</td>
+            <td>(a) 99</td>
+            <td>(*p) 0x12</td>
+            <td>(b) 15</td>
+            <td>■ (q) 0x14</td>
+            <td>■ (c) 5</td>
+        </tr>
+        <tr>
+            <td>t9</td>
+            <td>int&amp; r = a;</td>
+            <td>(a r) 99</td>
+            <td>(*p) 0x12</td>
+            <td>(b) 15</td>
+            <td>■ (q) 0x14</td>
+            <td>■ (c) 5</td>
+        </tr>
+        <tr>
+            <td>t10</td>
+            <td>r = 20;</td>
+            <td>(a r) 20</td>
+            <td>(*p) 0x12</td>
+            <td>(b) 15</td>
+            <td>■ (q) 0x14</td>
+            <td>■ (c) 5</td>
+        </tr>
+    </table>
+
+
+    <table>
+        <tr>
+            <th>Note</th>
+            <th>et</th>
+            <th>ont exactement le même comportement</th>
+        </tr>
+        <tr>
+            <td>int a = 1;<br>int& b = a;</td>
+            <td>Un grand bateau</td>
+            <td>le sens est le même</td>
+        </tr>
+        <tr>
+            <td>int b = 1;<br>int& a = b;</td>
+            <td>Un bateau grand</td>
+            <td>le sens est le même</td>
+        </tr>
+    </table>
+
+    <h1>Pointeurs</h1>
+    <table class="tableText">
+        <tr>
+            <th>a</th>
+            <th>*p</th>
+            <th>explication</th>
+        </tr>
+        <tr>
+            <td>const int a;</td>
+            <td>const int* const p = &a;</td>
+            <td>Rien ne peut changer</td>
+        </tr>
+        <tr>
+            <td>_____ int a;</td>
+            <td>const int* const p = &a;</td>
+            <td>La variable peut être modifiée <u>mais pas via le pointeur</u></td>
+        </tr>
+        <tr>
+            <td>const int a;</td>
+            <td>const int* _____ p = &a;</td>
+            <td>Le pointeur peut être redirigé mais ne peut pas modifier la valeur de l'entier constant</td>
+        </tr>
+        <tr>
+            <td>_____ int a;</td>
+            <td>const int* _____ p = &a;</td>
+            <td>Le pointeur peut être redirigé et ne peut pas modifier pas la valeur de l'entier qui peut
+                être modifiée ailleurs.</td>
+        </tr>
+        <tr style="color: orangered">
+            <td>const int a;</td>
+            <td>_____ int* const p = &a;</td>
+
+            <td>Un pointeur vers un entier non constant ne peut pas pointer vers une constante.</td>
+        </tr>
+        <tr>
+            <td>_____ int a;</td>
+            <td>_____ int* const p = &a;</td>
+            <td>Un pointeur constant vers un entier modifiable ne peut pas être redirigé mais peut
+                modifier
+                la
+                valeur pointée.</td>
+        </tr>
+        <tr style="color: orangered">
+            <td>const int a;</td>
+            <td>_____ int* _____ p = &a;</td>
+            <td>Un pointeur modifiable vers un entier non constant ne peut pas pointer vers une
+                constante.
+            </td>
+        </tr>
+        <tr>
+            <td>_____ int a;</td>
+            <td>_____ int* _____ p = &a;</td>
+            <td>Tout est modifiable.</td>
+        </tr>
+    </table>
+    Pointeur constant : c'est le pointeur qui est constant
+</body>
+
+</html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <title>Opérateurs Opérandes</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <link rel="stylesheet" href="Math2.css">
+    <style>
+        .buttonLink,
+        .buttonLink:link {
+            color: #ffc300;
+            text-decoration: none;
+            font-size: 20px;
+            font-weight: 400;
+        }
+
+        .buttonLink:hover {
+            font-weight: 900;
+            text-decoration: underline;
+        }
+
+        .buttonLink:visited {
+            color: goldenrod;
+        }
+
+        table.operoper th,
+        table.operoper td {
+            font-weight: bold;
+            padding: 10px;
+        }
+        table.operoper tbody tr td:nth-child(1) {color: tomato;}
+        table.operoper tbody tr td:nth-child(2) {color: seagreen;}
+        table.operoper tbody tr td:nth-child(3) {color: steelblue;}
+        table.operoper tbody tr td:nth-child(4) {color: goldenrod;}
+        table.operoper tbody tr td:nth-child(5) {color: lightcoral;}
+    </style>
+</head>
+
+<body>
+    <h1>Opérateurs et Opérandes</h1>
+
+    <section>
+        <h2>Terminologie</h2>
+        <table class="operoper">
+            <thead>
+                <tr>
+                    <th>opérande 1</th>
+                    <th>opérateur</th>
+                    <th>opérande 2</th>
+                    <th>relation</th>
+                    <th>résultat</th>
+                </tr>
+                <tr>
+                    <th>operand 1</th>
+                    <th>operator</th>
+                    <th>operand 2</th>
+                    <th>relation</th>
+                    <th>result</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td style="padding: 2px; background-color: #444;" colspan="5"></td></tr>
+                <tr>
+                    <td>terme 1</td>
+                    <td>addition</td>
+                    <td>terme 2</td>
+                    <td>égale</td>
+                    <td>somme</td>
+                </tr>
+                <tr>
+                    <td>addend</td>
+                    <td>addition</td>
+                    <td>addend</td>
+                    <td>equals</td>
+                    <td>sum</td>
+                </tr>
+                <tr><td style="padding: 2px; background-color: #444;" colspan="5"></td></tr>
+                <tr>
+                    <td>diminuende</td>
+                    <td>soustraction</td>
+                    <td>soustracteur</td>
+                    <td>égale</td>
+                    <td>différence</td>
+                </tr>
+                <tr>
+                    <td>minuend</td>
+                    <td>subtraction</td>
+                    <td>subtrahend</td>
+                    <td>equals</td>
+                    <td>difference</td>
+                </tr>
+                <tr><td style="padding: 2px; background-color: #444;" colspan="5"></td></tr>
+                <tr>
+                    <td>facteur 1</td>
+                    <td>multiplication</td>
+                    <td>facteur 2</td>
+                    <td>égale</td>
+                    <td>produit</td>
+                </tr>
+                <tr>
+                    <td>factor</td>
+                    <td>multiplication</td>
+                    <td>factor</td>
+                    <td>equals</td>
+                    <td>product</td>
+                </tr>
+                <tr><td style="padding: 2px; background-color: #444;" colspan="5"></td></tr>
+                <tr>
+                    <td>dividende</td>
+                    <td>division</td>
+                    <td>diviseur</td>
+                    <td>égale</td>
+                    <td>quotient</td>
+                </tr>
+                <tr>
+                    <td>dividend</td>
+                    <td>division</td>
+                    <td>divisor</td>
+                    <td>equals</td>
+                    <td>quotient</td>
+                </tr>
+                <tr><td style="padding: 2px; background-color: #444;" colspan="5"></td></tr>
+                <tr>
+                    <td>dividende</td>
+                    <td>modulo</td>
+                    <td>module</td>
+                    <td>égale</td>
+                    <td>reste</td>
+                </tr>
+                <tr>
+                    <td>dividend</td>
+                    <td>modulo</td>
+                    <td>modulus</td>
+                    <td>equals</td>
+                    <td>remainder</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section id="operateurs">
+        <h2>Désambiguïsation des opérateurs et opérandes</h2>
+
+        <table>
+            <tr>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th>bool</th>
+                <th>scalaire</th>
+                <th>vecteur</th>
+                <th>matrice</th>
+                <th>ensemble</th>
+                <th>fonction</th>
+                <th>relation</th>
+            </tr>
+            <tr>
+                <th>\[ + \]</th>
+                <th>\[ a + b \]</th>
+                <th>\[ A + B \]</th>
+                <td></td>
+                <td>addition</td>
+                <td>addition</td>
+                <td>addition</td>
+                <td>addition</td>
+                <td>addition</td>
+                <td>addition</td>
+            </tr>
+            <tr>
+                <th>\[ \]</th>
+                <th>\[ ab \]</th>
+                <th>\[ AB \]</th>
+                <td></td>
+                <td>produit</td>
+                <td>-</td>
+                <td>produit</td>
+                <td>produit cartésien</td>
+                <td></td>
+                <td></td>
+            </tr>
+            </tr>
+            <tr>
+                <th>\[ \cdot \]</th>
+                <th>\[ a \cdot b \]</th>
+                <th>\[  \]</th>
+                <td></td>
+                <td>produit</td>
+                <td>produit scalaire</td>
+                <td>-</td>
+                <td>produit cartésien</td>
+                <td>produit</td>
+                <td>\[ \]</td>
+            </tr>
+            <tr>
+                <th>\[ \times \]</th>
+                <th>\[ a \times b\]</th>
+                <th>\[ A \times B \]</th>
+                <td></td>
+                <td>produit</td>
+                <td>produit vectoriel*</td>
+                <td>produit</td>
+                <td>produit cartésien</td>
+                <td>produit</td>
+                <td>\[ \]</td>
+            <tr>
+                <th>\[ ^{-1} \]</th>
+                <th>\[ a^{-1} \]</th>
+                <th>\[ A^{-1} \]</th>
+                <td></td>
+                <td>inverse</td>
+                <td>inverse</td>
+                <td>inverse</td>
+                <td></td>
+                <td>réciproque</td>
+                <td>inverse</td>
+            </tr>
+            <tr>
+                <th>\[ ' \]</th>
+                <th>\[ a' \]</th>
+                <th>\[ \]</th>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>dérivée</td>
+                <td></td>
+            </tr>
+            <tr>
+                <th>\[ \circ \]</th>
+                <th>\[ a \circ b \]</th>
+                <th>\[ A \circ B \]</th>
+                <td>\[ \]</td>
+                <td>\[ \]</td>
+                <td>\[ \]</td>
+                <td>produit de Hadamard</td>
+                <td>\[ \]</td>
+                <td>composition</td>
+                <td>composition</td>
+            </tr>
+            <tr>
+                <th>\[ \left| ~ \right| \]</th>
+                <th>\[ \left| a \right| \]</th>
+                <th>\[ \left| A \right| \]</th>
+                <td>\[ \]</td>
+                <td>valeur absolue</td>
+                <td></td>
+                <td>déterminant</td>
+                <td>cardinal</td>
+                <td></td>
+                <td>cardinal</td>
+            </tr>
+            <tr>
+                <th>\[ \hat{} \]</th>
+                <th>\[ \hat{a} \]</th>
+                <th>\[ \]</th>
+                <td>\[ \]</td>
+                <td></td>
+                <td>normalisé</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr>
+                <th>\[ \left\| ~ \right\| \]</th>
+                <th>\[ \left\| a \right\| \]</th>
+                <th>\[ \]</th>
+                <td>\[ \]</td>
+                <td></td>
+                <td>magnitude</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr>
+                <th>\[ \overline{} \]</th>
+                <th>\[ \overline{a} \]</th>
+                <th>\[ \overline{A} \]</th>
+                <td>NON</td>
+                <td>moyenne</td>
+                <td>\[ \]</td>
+                <td>\[ \]</td>
+                <td>complément</td>
+                <td></td>
+                <td>complément</th>
+            </tr>
+            <tr>
+                <td>\[ \cup \]</th>
+                <th>\[ \]</th>
+                <th>\[ A \cup B \]</th>
+                <td>OU</td>
+                <td></td>
+                <td>\[ \]</td>
+                <td>\[ \]</td>
+                <td>union</td>
+                <td></td>
+                <td>union</td>
+            </tr>
+            <tr>
+                <th>\[ \cap \]</th>
+                <th>\[ \]</th>
+                <th>\[ A \cap B \]</th>
+                <td>ET</td>
+                <td>\[ \]</td>
+                <td></td>
+                <td>\[ \]</td>
+                <td>intersection</td>
+                <td></td>
+                <td>intersection</td>
+            </tr>
+            <tr>
+                <th>\[ \bigtriangleup \]</th>
+                <th>\[ \]</th>
+                <th>\[ A \bigtriangleup B \]</th>
+                <td>XOR</td>
+                <td>\[ \]</td>
+                <td>\[ \]</td>
+                <td>\[ \]</td>
+                <td>différence exclusive</td>
+                <td></td>
+                <td>différence exclusive</td>
+            </tr>
+        </table>
+    </section>
+
+</body>

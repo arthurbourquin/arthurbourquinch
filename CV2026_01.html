@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title> blank </title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <style>
+            :root {
+                --color1: #ffc300;
+                --color2: #ea498b;
+                --lowwhite: #ddd;
+                --darkgray: #222;
+            }
+
+            body {
+                background-color: var(--darkgray);
+            }
+
+            canvas {
+                width: 80%;
+            }
+        </style>
+    </head>
+    <body>
+        <script>
+
+async function main() {
+    const googleFontsURL = [
+        "https://fonts.googleapis.com/css2?",
+        "family=Roboto:ital,wght@0,100..900;1,100..900",
+        "&family=Roboto+Slab:wght@100..900",
+        "&family=Roboto+Mono:ital,wght@0,100..700;1,100..700",
+        "&family=Bebas+Neue",
+        "&family=Oswald:wght@200..700",
+        "&display=swap"
+    ].join("");
+
+    const fontLink = document.createElement("link");
+    fontLink.rel = "stylesheet";
+    fontLink.href = googleFontsURL;
+
+    document.head.appendChild(fontLink);
+
+    await new Promise((resolve, reject) => {
+        fontLink.onload = resolve;
+        fontLink.onerror = reject;
+    });
+
+    await document.fonts.ready;
+
+
+    const profilImg = new Image();
+    profilImg.src = "https://www.arthurbourquin.ch/OuaisLesMedias/Arthur.jpg";
+    await profilImg.decode();
+
+    const PINK="#ea498b", YELLOW="#ffc300", DARK="#222", LIGHT="#ddd";
+
+    const cvs = document.createElement("canvas");
+    document.body.appendChild(cvs);
+    const ctx = cvs.getContext("2d");
+    const [W, H] = [cvs.width, cvs.height] = [2480, 3508];
+
+    const px = cm => 300 * cm / 2.54;
+    const pt = size => size * 300 / 72; // pas sûr...
+
+    const F = new Proxy({
+        family: "Roboto", weight: "600", italic: "", size: 16, lineHeight: 1.2,
+        color: "#222", color2: "#222", opacity: 1, thickness: 0,
+        align: "left", alignV: "top",
+        x: 0, y: 0, maxX: Infinity,
+        upToDate: false
+    }, {
+        set(target, property, value) {
+            target[property] = value;
+            if (property !== "upToDate") target.upToDate = false;
+            return true;
+        }
+    });
+
+    async function type(text) {
+        if(!F.upToDate) {
+            ctx.font = `${F.italic} ${F.weight} ${F.size}px '${F.family}'`;
+            ctx.fillStyle = F.color; ctx.strokeStyle = F.color2; ctx.globalAlpha = F.opacity;
+            ctx.lineWidth = F.thickness;
+            ctx.textAlign = F.align;
+            ctx.textBaseline = F.alignV;
+            F.upToDate = true;
+        }
+
+        let x = F.x, y = F.y;
+
+        const words = text.trim().split(/( +)/);
+        for(const word of words) {
+            const width = ctx.measureText(word).width;
+            if(x + width > F.maxX && x !== F.x) {
+                x = F.x;
+                y += F.size * F.lineHeight;
+            }
+            if(F.thickness !== 0) ctx.strokeText(word, x, y);
+            ctx.fillText(word, x, y);
+            x += width;
+        }
+    }
+
+    const T1 = px(2.0);
+    const T2 = px(6.5);
+    const V1 = px(1.5);
+    const V2 = px(5);
+
+    async function fTitle() {
+        F.family="Roboto", F.weight="600", F.size=pt(14), F.color=DARK
+        F.x = T1;
+    }
+    async function fDate() {
+        F.family="Roboto", F.weight="600", F.size=pt(14), F.color=DARK        
+        F.x = T1 + px(2);
+    }
+    async function fRole() {
+        F.family="Roboto", F.weight="600", F.size=pt(20), F.color=DARK        
+    }
+    async function fDescription() {
+        F.family="Roboto", F.weight="300", F.size=pt(12), F.color=DARK                
+    }
+
+
+
+    ctx.fillStyle = YELLOW;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#333";
+    ctx.fillRect(0, 0, W, px(6));
+    ctx.drawImage(profilImg, T1, V1, V2-V1, V2-V1);
+
+    F.x = T2;
+    F.y = V1;
+
+    F.family="Oswald"; F.weight="400"; F.color="#ddd"; F.size=pt(30);
+    await type("ARTHUR BOURQUIN");
+    F.y += px(1.55);
+    F.family="Roboto"; F.weight="300"; F.size=pt(10); F.opacity=0.5;
+    await type("arthur@tohm.ch     •     +41 78 406 57 14     •     www.tohm.ch     •     Lausanne");
+    F.y += px(.9);
+    F.size=pt(14); F.weight="400"; F.opacity=1;
+    await type("Enseignant motion design & VFX");
+
+    F.x = T1;
+    F.y = px(8);
+    await fTitle()
+    await type("EXPÉRIENCDES PROFESSIONNELLES");
+    F.y += px(1);
+    await fDate()
+    await type("2015 - aujourd'hui");
+    await fRole();
+    await type("Indépendant")
+
+
+
+}
+
+main();
+
+
+
+
+
+        </script>
+    </body>
+</html>

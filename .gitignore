@@ -1,0 +1,46 @@
+# comment /!\ only at start of line! /!\
+# "abc"      -> files AND folders, recursive
+# "abc/"     ->      ONLY folders, recursive
+# "/abc"     -> file   OR folder,  ONLY root -> not recursive
+# "/abc/"    ->      ONLY folder,  ONLY root -> not recursive
+# "*.abc"    -> files and folders ending by .abc, recursive
+# "a/**/b"   -> "**" = 0+ intermediary folders
+# "a[xyz]b"  -> one char among x, y, z (matches "axb", "ayb", "azb")
+# "a[!xyz]b" -> one char except x, y, z (matches "anb" but NOT "axb")
+# "a?b"      -> "?" = exactly one any char (matches "axb", "a1b" but NOT "ab" nor "a12b")
+
+
+# old files
+/_old/
+
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+
+# Node
+node_modules/
+npm-debug.log*
+.npm/
+.next/
+.vite/
+coverage/
+
+# Secrets / config locale (le plus important)
+.env
+.env.*
+!.env.example
+
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

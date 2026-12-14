@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <title>Math</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <link rel="stylesheet" href="Math.css">
+    <style>
+        .buttonLink,
+        .buttonLink:link {
+            color: #ffc300;
+            text-decoration: none;
+            font-size: 20px;
+            font-weight: 400;
+        }
+
+        .buttonLink:hover {
+            font-weight: 900;
+            text-decoration: underline;
+        }
+
+        .buttonLink:visited {
+            color: goldenrod;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Notes de Math d'Arthur</h1>
+    <h3>Apprenez bien et faites gaffe aux fautes</h3>
+
+    <section>
+        <a class="buttonLink" href="https://www.arthurbourquin.ch/MathGeometrie.html" class="menuBouton">Géométrie</a>
+        <a class="buttonLink" href="https://www.arthurbourquin.ch/MathCombinatoire.html"
+            class="menuBouton">Combinatoire</a>
+        <a class="buttonLink" href="https://www.arthurbourquin.ch/MathTrigo.html" class="menuBouton">Trigo</a>
+        <a class="buttonLink" href="https://www.arthurbourquin.ch/MathFonctions.html" class="menuBouton">Fonctions</a>
+        <a class="buttonLink" href="https://www.arthurbourquin.ch/MathEnsembles.html" class="menuBouton">Ensembles</a>
+        <a class="buttonLink" href="https://www.arthurbourquin.ch/MathMatrices.html" class="menuBouton">Matrices</a>
+        <a class="buttonLink" href="https://www.arthurbourquin.ch/MathSeries.html" class="menuBouton">Séries</a>
+        <a class="buttonLink" href="https://www.arthurbourquin.ch/MathDeriveesIntegrales.html"
+            class="menuBouton">Dérivées et intégrales</a>
+        <a class="buttonLink" href="https://www.arthurbourquin.ch/MathVecteurs.html" class="menuBouton">Vecteurs</a>
+    </section>
+
+
+
+
+    <section id="ide. rem.">
+        <h2>Identités remarquables</h2>
+        <div class="row">
+            <div class="memoCard">
+                \[ \begin{aligned}
+                (a \green± b)^2 &= a^2 \green±2 ab + b^2 \\[1.5em]
+                a^2 - b^2 &= (a + b)(a - b) \\[1.5em]
+                (a \green± b)^3 &= a^3 \green± 3 a^2 b + 3 a b^2 \green± b^3 \\[1.5em]
+                a^3 \green± b^3 &= (a \green± b)(a^2 \red∓ ab + b^2)
+                \end{aligned} \]
+            </div>
+            <div class="memoCard">
+                \[
+                ax^2 + bx + c = 0 \\[1.5em]
+                x = \frac{-b \green± \sqrt{b^2 - 4ac}}{2a} \\[1.5em]
+                a(x - x_1)(x - x_2) = 0 \\[1.5em]
+                Discriminant : b^2 - 4ac
+                \]
+            </div>
+        </div>
+    </section>
+
+    <section id="log">
+        <h2>Logarithmes</h2>
+        <div class="row">
+            <div class="memoCard">
+                \[
+                x = a^{log_a(x)} \\[1.5em]
+                log_a(a) = 1 \\[1.5em]
+                b ~ log_a(a^b) = 1
+                \]
+            </div>
+            <div class="memoCard">
+                \[
+                a^{b}=c \\[1.5em]
+                log_a\,(c)=b=\frac{log_x\,(c)}{log_x(a)} \\[1.5em]
+                log_x \, (c) = b \; log_x\,(a)
+                \]
+            </div>
+            <div class="memoCard">
+                \[
+                log(a b) = log(a) + log(b) \\[1.5em]
+                log(\frac{a}{b}) = log(a) - log(b)
+                \]
+            </div>
+        </div>
+        <h3>Calculs de taux</h3>
+        <div class="memoCard">
+            \[
+            A = P(1 + r)^{n} \\[1.5em]
+            P = \frac{A}{(1 + r)^n} \\[1.5em]
+            r = \sqrt[n]{\frac{A}{P}} - 1 \\[1.5em]
+            n = \frac{log \frac{A}{P}}{log(1 + r)} \\[1.5em]
+            \]
+        </div>
+
+    </section>
+
+    <section id="complexes">
+        <h2>Euler et nombres complexes</h2>
+        <div class="row">
+            <div class="memoCard">
+                \[
+                e^{i \theta} = cos \theta + i \sin \theta \\[1.5em]
+                e^{i \pi} + 1 = 0 \\[1.5em]
+                e^{i 2 k \pi} = 1 \\[1.5em]
+                e^{i \pi} \cdot e^{i 2 k \pi} = 0
+                \]
+            </div>
+            <div class="memoCard">
+                \[
+                (a + i b )( c + i d) = a c - b d + i(b c + a d) \\[1.5em]
+                (a + i b) + (c + i d) = (a + c) + i(b + d) \\[1.5em]
+                (a + i b) - (c + i d) = (a + c) - i(b + d)
+                \]
+            </div>
+        </div>
+    </section>
+
+
+    <section id="stats">
+        <h2>Statistiques</h2>
+        <table>
+            <tr>
+                <th>Ensemble</th>
+                <th>Set</th>
+                <th style="width: 70px;">{1, 3, 4, 7}</th>
+                <td></td>
+            </tr>
+            <tr>
+                <td>Somme</td>
+                <td>Sum</td>
+                <td>15</td>
+                <td>\[\sum_{i=1}^{n}x_i\]</td>
+            </tr>
+            <tr>
+                <td>Moyenne</td>
+                <td>Average</td>
+                <td>3.75</td>
+                <td>\[\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i\]</td>
+            </tr>
+            <tr>
+                <td>Mode</td>
+                <td>Mode</td>
+                <td>nul</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>Etendue</td>
+                <td>Range</td>
+                <td>6</td>
+                <td>\[x_{max}- x_{min}\]</td>
+            </tr>
+            <tr>
+                <td>Ecart Moyen</td>
+                <td>Mean Deviation</td>
+                <td>1.75</td>
+                <td>\[\frac{1}{n} \sum_{i=1}^{n} |x_i - \bar{x}|\]</td>
+            </tr>
+            <tr>
+                <td>Variance</td>
+                <td>Variance</td>
+                <td>
+                <td>\[V = \frac{1}{n} \sum_{i=1}^{n} (x_i - \bar{x})^2\]</td>
+            </tr>
+            <tr>
+                <td>Ecart Type</td>
+                <td>Standard Deviation</td>
+                <td></td>
+                <td>\[\sigma = \sqrt{V} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} (x_i - \bar{x})^2}\]</td>
+            </tr>
+            <tr>
+                <th>Autres</th>
+                <th></th>
+                <th></th>
+                <th></th>
+            </tr>
+            <tr>
+                <td>Somme des Ecarts</td>
+                <td>Sum of Deviations</td>
+                <td></td>
+                <td>\[\sum_{i=1}^{n} |x_i - \bar{x}|=0\]</td>
+            </tr>
+            <tr>
+                <td>Somme des Carres des Ecarts</td>
+                <td>Sum of Squared Deviations</td>
+                <td></td>
+                <td>\[\sum_{i=1}^{n} (x_i - \bar{x})^2\]</td>
+            </tr>
+        </table>
+    </section>
+
+</body>
+
+</html>

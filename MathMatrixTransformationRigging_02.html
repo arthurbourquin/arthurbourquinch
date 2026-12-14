@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title> 3D Rigging & Transformation Matrix </title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+            rel="stylesheet">
+        <link
+            href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+            rel="stylesheet">
+        <title>Math</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+            integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+            integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+            crossorigin="anonymous"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+            integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+            onload="renderMathInElement(document.body);"></script>
+        <style>
+            body {
+                font-family: 'Roboto', 'Verdana';
+                color: #ddd;
+                background-color: #222;
+                font-weight: 300;
+            }
+            b {font-weight: 600;}
+            hr {
+                border-top: 3px dotted #444;
+                border-bottom: 0;
+                border-right: 0;
+                border-left: 0;
+            }
+            h1 {
+                font-family: 'Roboto Slab';
+                font-size: 2.4em;
+                font-weight: 100;
+                color: salmon;
+            }
+            h2 {
+                font-family: 'Roboto Slab';
+                font-size: 2em;
+                font-weight: 400;
+                color: sandybrown;
+            }
+            h3 {
+                font-family: 'Roboto';
+                font-size: 1.7em;
+                font-weight: 600;
+                color: mediumseagreen;
+            }
+            h4 {font-size: 1.44em;  }
+            h5 {font-size: 1.2em;   }
+            h6 {font-size: 1em;     margin: 0;}
+            p {
+                line-height: 1.44em;
+            }
+
+            section {
+                border-left: 1px solid #444;
+                padding-left: 10px;
+                margin-bottom: 100px;
+            }
+
+            table {
+                border-collapse: collapse;
+            }
+            td {
+                border: 1px solid #444;
+            }
+
+            input {
+                color: #ddd;
+                background-color: #222;
+                border: 1px solid #444;
+            }
+
+
+            .latex {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <h1> 3D Rigging & Transformation Matrix </h1>
+
+        See general notation at page bottom.
+
+        <section>
+
+            <h2> Arthur IK </h2>
+            <h3> Description </h3>
+            <p>
+                2 bones constrained by 3 handlers.<br>
+                Direct arithmetic evaluation.<br>
+                User makes sure 3 handlers are not aligned.<br>
+                Not a standard IK.
+            </p>
+
+            <h3> Math </h3>
+
+            <h6> Given: </h6>
+            <p>
+                Shoulder location \( S \),
+                Hand location \( H \),
+                Pole location \( P \) <br>
+                Arm length \( a \),
+                Forearm length \( f \)<br>
+            </p>
+
+            <h6> Placing Arm </h6>
+            
+            <p>
+                Transformation matrice &ensp;
+                \( \mathbf{A} = \mathbf{S} \cdot \mathbf{L} \cdot \mathbf{R} \)
+            </p>
+            <p>
+                Translation matrice is simply &ensp;
+                \(
+                \mathbf{S} =
+                \begin{bmatrix}
+                1 & 0 & 0 & S_x \\
+                0 & 1 & 0 & S_y \\
+                0 & 0 & 1 & S_z \\
+                0 & 0 & 0 & 1
+                \end{bmatrix}
+                \)
+            </p>
+            <p>
+                Local space matrix &ensp;
+                \(
+                \mathbf{L} =
+                \begin{bmatrix}
+                \mathbf{l_{x_x}} & \mathbf{l_{y_x}} & \mathbf{l_{z_x}} & 0 \\
+                \mathbf{l_{x_y}} & \mathbf{l_{y_y}} & \mathbf{l_{z_y}} & 0 \\
+                \mathbf{l_{x_z}} & \mathbf{l_{y_z}} & \mathbf{l_{z_z}} & 0 \\
+                0   & 0   & 0   & 1
+                \end{bmatrix}
+                \)
+                &emsp;
+                \(
+                \begin{cases}
+                \mathbf{l_x} ~=~ \mathbf{l_y} \times \mathbf{l_z} \\
+                \mathbf{l_y} ~=~ \text{normalize}( \overrightarrow{SH} ) \\
+                \mathbf{l_z} ~=~ \text{normalize}( \overrightarrow{SP} \times \overrightarrow{SH} )
+                \end{cases}
+                \)
+            </p>
+            <p>
+                Rotation matrix &ensp;
+                \(
+                \mathbf{R} =
+                \begin{bmatrix}
+                \cos \theta & -\sin \theta & 0 & 0 \\
+                \sin \theta & \cos \theta  & 0 & 0\\
+                0           & 0            & 1 & 0 \\
+                0           & 0            & 0 & 1
+                \end{bmatrix}
+                \)
+            </p>
+            <p>
+                Angle oppsite to forearm &ensp;
+                \(
+                \theta = 
+                \arccos \frac{a^2 + d^2 - f^2}{2 a d}
+                =
+                \arccos \frac{
+                    \overrightarrow{SH} \cdot \overrightarrow{SP}
+                }{
+                    \| \overrightarrow{SH} \| \cdot \| \overrightarrow{SP} \|
+                }
+                \)
+            </p>
+            <p>
+                Shoulder - hand distance &ensp;
+                \( d = \| \overrightarrow{SH} \| \)
+            </p>
+            <br><br>
+
+            <h6> Placing forearm </h6>
+            <p>
+                Transformation matrix &emsp;
+                \( \mathbf{F} = \mathbf{A} \cdot \mathbf{T} \cdot \mathbf{R} \)
+            </p>
+            <p>
+                Translation matrix is simply &emsp;
+                \(
+                \mathbf{T} =  
+                \begin{bmatrix}
+                1 & 0 & 0 & 0 \\
+                0 & 1 & 0 & f \\
+                0 & 0 & 1 & 0 \\
+                0 & 0 & 0 & 1
+                \end{bmatrix}
+                \)
+            </p>
+            <p>
+                Rotation matrix &ensp;
+                \(
+                \mathbf{R} =
+                \begin{bmatrix}
+                \cos \gamma' & -\sin \gamma' & 0 & 0 \\
+                \sin \gamma' & \cos \gamma'  & 0 & 0 \\
+                0            & 0             & 1 & 0 \\
+                0            & 0             & 0 & 1
+                \end{bmatrix}
+                \)
+            </p>
+            <p>
+                Rotation angle &ensp;
+                \( \gamma' = -\pi + \gamma  \)
+                &ensp;
+                ( \( -\pi \) to make forearm aiming at arm origin )
+            </p>
+            <p>
+                Elbow angle &ensp;
+                \( \gamma = \arccos \frac{a^2 + b^2 - c^2}{2 a b} \)
+            </p>
+
+        </section>
+
+        <section>
+
+            <h2> Arthur Track To Constraint </h2>
+            <h3> Description </h3>
+            <p>
+                Connect an object A to another object B, 
+                taking B local space for defining A roll.<br>
+                This is neither a standard "Track To" nor a "Damped Track" constraint
+                and closer to a universal joint rig.<br>
+                <b>Vizualisation:</b><br>
+                1. A copy all transformations of object B<br>
+                2. A rotate on his X local axis by \( \beta \)<br>
+                3. A rotate on his Z local axis by \( \alpha \)<br>
+                A is looking at object B<br>
+                4. Translate A on his -Y axis of distance \( l \) (length of the bone)
+            </p>
+            
+
+            <h3> Maths </h3>
+            <p>
+                \( \mathbf{A} = \mathbf{O} \cdot \mathbf{R} \)
+            <p>
+            </p>
+                \( \mathbf{R} = \mathbf{R_X} \cdot \mathbf{R_Z} \)
+            <p>
+            </p>
+                \(
+                \mathbf{R_Z} = 
+                \begin{bmatrix}
+                c & -s & 0 & 0 \\
+                s &  c & 0 & 0 \\
+                0 &  0 & 1 & 0 \\
+                0 &  0 & 0 & 1
+                \end{bmatrix}
+                \quad;\quad
+                \begin{cases}
+                s = \sin \alpha \\
+                c = \cos \alpha
+                \end{cases}
+                \)
+            <p>
+            </p>
+
+                \(
+                \mathbf{R_X} = 
+                \begin{bmatrix}
+                1 & 0 &  0 & 0 \\
+                0 & c & -s & 0 \\
+                0 & s &  c & 0 \\
+                0 & 0 &  0 & 1
+                \end{bmatrix}
+                \quad;\quad
+                \begin{cases}
+                s = \sin \beta \\
+                c = \cos \beta
+                \end{cases}
+                \)
+            <p>
+            </p>
+
+                \(
+                \begin{cases}
+                \alpha = \arccos (\hat{d} \cdot \hat{z}) \\[0.5em]
+                \beta = \text{arctan2} (d_y, d_x)
+                \end{cases}
+                \)
+            <p>
+            </p>
+
+                \( 
+                \hat{d} = \frac{Q}{\|Q\|} 
+                \quad;\quad
+                \hat{z} = (0,0,1)
+                \)
+            <p>
+            </p>
+
+                \(
+                \mathbf{Q} = \mathbf{A}^{-1} \cdot \mathbf{B}
+                \)
+
+            </p>
+        </section>
+
+        <section>
+
+            <h2> Arthur Wrist Rig </h2>
+
+            <h3> Description </h3>
+
+            <p>
+                Connect forearm tip to hand.<br>
+                Hand and elbow fully drive forearm tip, including its roll.<br>
+            </p>
+
+            <h3> Math </h3>
+            <h6> Given: </h6>
+            <p>
+                Elbow position \( E \)<br>
+                Hand object transformation matrix \( \mathbf{H} \) with position \( H \)<br>
+                Optional connector object transformation matrix \( \mathbf{C} \)<br>
+            </p>
+
+            <h6> Solving: </h6>
+            <p>
+                Forearm tip transformation matrix &ensp;
+                \( \mathbf{F} = \mathbf{E} \cdot \mathbf{R} \cdot \mathbf{T} \)
+            </p>
+            <p>
+                Elbow transformation matrix simply given by &ensp;
+                \(
+                \mathbf{E} =
+                \begin{bmatrix}
+                1 & 0 & 0 & E_x \\
+                0 & 1 & 0 & E_y \\
+                0 & 0 & 1 & E_z \\
+                0 & 0 & 0 & 1 \\
+                \end{bmatrix}
+                \)
+            </p>
+            <p>
+                Let build transformation matrix \( \mathbf{R} \) with normalized vectors, so &emsp;
+                \( \| \mathbf{r_x} \| = \| \mathbf{r_y} \| = \| \mathbf{r_z} \| = 1 \)
+            </p>
+            <p>
+                Forearm Y direction axis is directyl given by elbow and hand positions: &emsp;
+                \( \mathbf{r_y} = \frac{H - E}{\| H - E \|} \)
+            </p>
+            <p>
+                Due to orthogonalities: &ensp;
+                \(
+                \begin{cases}
+                \mathbf{c_x} \perp \mathbf{c_z} \\
+                \mathbf{c_x} = \mathbf{r_x} \\
+                \mathbf{c_z} = \mathbf{h_z}
+                \end{cases}
+                \)               
+                \(
+                \quad\Rightarrow\quad
+                \mathbf{r_x} \perp \mathbf{h_z}
+                \quad\Rightarrow\quad
+                \mathbf{r_x} = \text{normalize}( \mathbf{r_y} \times \mathbf{h_z} ) 
+                \)               
+            </p>
+            <p>
+                Deducing &ensp;
+                \( \mathbf{r_z} = \mathbf{r_x} \times \mathbf{r_y} \)
+            </p>
+            <p>
+                \(
+                \mathbf{R} =
+                \begin{bmatrix}
+                \mathbf{r_{x_x}} & \mathbf{r_{y_x}} & \mathbf{r_{z_x}} & 0 \\
+                \mathbf{r_{x_y}} & \mathbf{r_{y_y}} & \mathbf{r_{z_y}} & 0 \\
+                \mathbf{r_{x_z}} & \mathbf{r_{y_z}} & \mathbf{r_{z_z}} & 0 \\
+                0      & 0      & 0      & 1      \\
+                \end{bmatrix}
+                \)
+            </p>
+            <p>
+                Translation matrix is simply &ensp;
+                \(
+                \mathbf{T} =
+                \begin{bmatrix}
+                1 & 0 & 0 & 0 \\
+                0 & 1 & 0 & l \\
+                0 & 0 & 1 & 0 \\
+                0 & 0 & 0 & 1 \\
+                \end{bmatrix}
+                \)
+            </p>
+            <p>
+                Distance from forearm to hand: &ensp;
+                \( l = \| H - O \| \)
+            </p>
+
+            <br><br>
+            
+            <h6> Calculating oprional C </h6>
+
+            <p>
+                Building local space &ensp;
+                \(
+                \mathbf{c_x} = \mathbf{a_x}
+                \quad;\quad
+                \mathbf{c_z} = \text{normalize}( \mathbf{b_z} )
+                \quad;\quad
+                \mathbf{c_y} = \mathbf{c_z} \times \mathbf{c_x}
+                \)
+            </p>
+            <p>
+                Building matrix &ensp;
+                \(
+                \mathbf{C} =
+                \begin{bmatrix}
+                \mathbf{c_{x_x}} & \mathbf{c_{y_x}} & \mathbf{c_{z_x}} & B_x \\
+                \mathbf{c_{x_y}} & \mathbf{c_{y_y}} & \mathbf{c_{z_y}} & B_y \\
+                \mathbf{c_{x_z}} & \mathbf{c_{y_z}} & \mathbf{c_{z_z}} & B_z \\
+                0      & 0      & 0      & 1      \\
+                \end{bmatrix}
+                \)
+            </p>
+
+        </section>
+
+        <section>
+            <h2> General notations </h2>
+            <h6> Matrix </h6>
+            <p>
+                Transformation martix 4 by 4 &emsp;
+                \( \mathbf{M}  =
+                \begin{bmatrix}
+                \mathbf{m_{x_x}} & \mathbf{m_{y_x}} & \mathbf{m_{z_x}} & M_x \\
+                \mathbf{m_{x_y}} & \mathbf{m_{y_y}} & \mathbf{m_{z_y}} & M_y \\
+                \mathbf{m_{x_z}} & \mathbf{m_{y_z}} & \mathbf{m_{z_z}} & M_z \\
+                0      & 0      & 0      & 1      \\
+                \end{bmatrix}
+                \)
+            </p>
+            <p>
+                where <br>
+                \( \mathbf{m_x} \), \( \mathbf{m_x} \) and \( \mathbf{m_x} \)
+                are 3 by 3 orthogonal vectors expressing local space axes
+                when normalized.<br>
+                \( M \) is a 3D point expressing local space origin
+            </p>
+            <p>
+                In formulas, points are column vectors &emsp;
+                \(
+                P = 
+                (x, y, z, w)^\top = 
+                \begin{bmatrix}
+                x \\ y \\ z \\ w
+                \end{bmatrix}
+                \)
+            </p>
+        </section>
+
+        <section>
+
+            <h2> Knowledge </h2>
+            <hr>
+
+            <h3> Fundamental </h3>
+            <p>
+                Given a transformation matrix \( \mathbf{T} \)
+                and a point \( P \), transformed point \( P' \)
+                is given by 
+                \[ P' = \mathbf{T} \cdot P \]
+                \[
+                \begin{bmatrix}
+                P'_x \\[.5em] P'_y \\[.5em] P'_z \\[.5em] 0
+                \end{bmatrix}
+                =
+                \begin{bmatrix}
+                \mathbf{t_{11}} & \mathbf{t_{12}} & \mathbf{t_{13}} & \mathbf{t_{14}} \\[.5em]
+                \mathbf{t_{21}} & \mathbf{t_{22}} & \mathbf{t_{23}} & \mathbf{t_{24}} \\[.5em]
+                \mathbf{t_{31}} & \mathbf{t_{32}} & \mathbf{t_{33}} & \mathbf{t_{34}} \\[.5em]
+                \mathbf{t_{41}} & \mathbf{t_{42}} & \mathbf{t_{43}} & \mathbf{t_{44}} \\[.5em]
+                \end{bmatrix}
+                \cdot
+                \begin{bmatrix}
+                P_x \\[.5em] P_y \\[.5em] P_z \\[.5em] 0
+                \end{bmatrix}
+                \]
+                Warning: points must be column vectors and may need to be transposed.
+                \[
+                (x, y, z, w)^\top = 
+                \begin{bmatrix}
+                x \\ y \\ z \\ w
+                \end{bmatrix}
+                \]
+            </p>
+            <hr>
+
+            <h3> Combination </h3>
+            <p>
+                <h6> Given: </h6>
+                3 transformation matrices 
+                \( \mathbf{T_1} \), \( \mathbf{T_2} \), \( \mathbf{T_3} \)<br>
+                A point \( P_0 \)
+            </p>
+            <p>
+                We have &emsp;
+                \(
+                P_1 = \mathbf{T_1} \cdot P_0
+                \quad;\quad
+                P_2 = \mathbf{T_2} \cdot P_1
+                \quad;\quad
+                P_3 = \mathbf{T_3} \cdot P_2
+                \)
+                &emsp; so
+                <br><br>
+                \[ P_3 ~=~ \mathbf{T_3} \cdot \mathbf{T_2} \cdot \mathbf{T_1} \cdot P \]
+            </p>
+            <hr>
+
+            <h3> Transforming in local space </h3>
+            <p>
+                <h6> Given: </h6>
+                Object P of transformation matrix \( \mathbf{P} \) <br>
+                Object C of transformation matrix \( \mathbf{C} \) <br>
+                Transformation matrix \( \mathbf{T} \) <br>
+                We want to transform C by T but in P space.
+                <br><br>
+                \[
+                \mathbf{C'} = \mathbf{P} \cdot \mathbf{T} \cdot \mathbf{P}^{-1} \cdot \mathbf{C}
+                \]
+            </p>
+
+            <hr>
+
+            <h3> World / Local </h3>
+            <p>
+                Express world coordinate \(P_W \) in \( \mathbf{M} \) local space: &emsp;
+                \( \mathbf{M}^{-1} \cdot P_W \)
+            </p>
+            <p>
+                Express \( \mathbf{M} \) local coordinate \( P_L \) in world space: &emsp;
+                \( \mathbf{M} \cdot P_L \)
+            </p>
+
+        </section>
+
+    </body>
+</html>

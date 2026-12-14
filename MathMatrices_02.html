@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Matrices</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <link rel="stylesheet" href="Math3.css">
+    <style>
+        .monoSquare {
+            font-family: Roboto Mono, Courier new;
+            letter-spacing: .5ch;
+            line-height: 1.5ch;
+        }
+
+        .lightBorder {
+            border: 1px solid #444;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .putLatexToLeft {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .eventCellsTable td {
+            text-align: center;
+            width: 80px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <h1>Matrices</h1>
+
+    <section>
+    
+        <h3>Algèbre matriciel</h3>
+    
+        <div class="memoCard">
+            \[ \begin{aligned}
+
+            & \begin{aligned}
+            & A_{m \times n} + B_{m \times n} ~~;~~ A_{m \times n} - B_{m \times n} && m,n \in \mathbb{Z}^*
+            \\[1em]
+            & A_{m \times n} \times B_{n \times o} \gray{~~= A B} && m,n,o \in \mathbb{Z}^*
+            \end{aligned}
+            \\[1em]
+            & AB \neq BA
+            \\[1em]
+            & M^{-1} ~~\Longleftrightarrow~~ |M| \neq 0 \quad;\quad \red{\frac{A}{B} \quad \text{non définit}}
+            \\[1em]
+            & |M| \neq 0
+            ~~\Longleftrightarrow~~
+            M, M^\top, M^k \text{ sont inversibles}
+            \\[1em]
+            & M M^{-1} = I \quad 
+            \gray{ = M^{-1} M 
+            \quad;\quad 
+            M_{n \times n}, ~~ I_{n \times n}, ~~
+            \left| M \right| \neq 0
+            }
+
+            \end{aligned} \]
+        </div>
+
+        <h3>Egalités</h3>
+
+        <div class="memoCard">
+            \[ \begin{aligned}
+
+            & \text{Les sympas} \\[1em]
+            
+            & 
+            (A + B)^\top = A^\top + B^\top
+            \quad;\quad
+            (\lambda A^\top) = \lambda A^\top
+            \quad;\quad
+            (M^\top)^k = (M^k)^\top
+            \\[1em]
+            &
+            M^n M^m = M^{m+n}
+            \quad;\quad
+            (M^n)^m = M^{mn}
+            \\[1em]
+            &
+            \left| M \right| \left| N \right| = \left| M N \right|
+            \quad;\quad
+            \left| M^k \right| = \left| M \right|^k
+            \quad;\quad
+            \left |M^\top \right| = \left| M \right|
+            \quad;\quad
+            \left| M^{-1} \right| = \left| M \right|^{-1} = \frac{1}{\left| M \right|}
+            \gray{\quad \text{matrices carrées}}
+            \\[2em]
+
+            & \text{Les piégeuses} \\[1em]
+
+            &
+            (\orange{A}\blue{B})^\top = \blue{B}^\top \orange{A}^\top 
+            \quad;\quad
+            (\orange{A}\blue{B})^{-1} = \blue{B}^{-1} \orange{A}^{-1}
+            \\[1em]
+            & \left| \lambda A \right| = \lambda^\orange{n} |A|
+            \gray{\quad \text{matrices carrées de taille } n}
+
+            \end{aligned} \]
+        </div>
+    </section>
+
+
+
+
+    <section>
+
+        <h2>Matrices carrées</h2>
+
+        <span>Matrice carrée...</span>
+        <div class="flexRow">
+            <div class="flexCol flexCentered">
+                <span>&nbsp;<br>&nbsp;</span>
+                <div>
+                    \[
+                    \begin{bmatrix}
+                    \orange{\alpha} & \orange{\beta} & \orange{\dots} & \orange{\gamma} \\
+                    \orange{\delta} & \orange{\epsilon} & \orange{\dots} & \orange{\zeta} \\
+                    \orange{\vdots} & \orange{\vdots} & \orange{\ddots} & \orange{\vdots} \\
+                    \orange{\eta} & \orange{\theta} & \orange{\dots} & \orange{\iota}
+                    \end{bmatrix}
+                    \]
+                </div>
+            </div>
+            <div class="flexCol flexCentered">
+                <span>...triangulaire<br>supérieure</span>
+                <div>
+                    \[
+                    \begin{bmatrix}
+                    \orange{\alpha} & \orange{\beta} & \orange{\dots} & \orange{\gamma} \\
+                    0 & \orange{\epsilon} & \orange{\dots} & \orange{\zeta} \\
+                    \vdots &\vdots & \orange{\ddots} & \orange{\vdots} \\
+                    0 & 0 & \dots & \orange{\iota}
+                    \end{bmatrix}
+                    \]
+                </div>
+            </div>
+            <div class="flexCol flexCentered">
+                <span>...triangulaire<br>inférieure</span>
+                <div>
+                    \[
+                    \begin{bmatrix}
+                    \orange{\alpha} & 0 & \dots & 0 \\
+                    \orange{\delta} & \orange{\epsilon} & \dots & 0 \\
+                    \orange{\vdots} & \orange{\vdots} & \orange{\ddots} & \vdots \\
+                    \orange{\eta} & \orange{\theta} & \orange{\dots} & \orange{\iota}
+                    \end{bmatrix}
+                    \]
+                </div>
+            </div>
+            <div class="flexCol flexCentered">
+                <span>...diagonale<br>&nbsp;</span>
+                <div>
+                    \[
+                    \begin{bmatrix}
+                    \orange{\alpha} & 0 & \dots & 0 \\
+                    0 & \orange{\epsilon} & \dots & 0 \\
+                    \vdots &\vdots & \orange{\ddots} & \vdots \\
+                    0 & 0 & \dots & \orange{\iota}
+                    \end{bmatrix}
+                    \]
+                </div>
+            </div>
+            <div class="flexCol flexCentered">
+                <span>...identité<br>&nbsp;</span>
+                <div>
+                    \[
+                    \begin{bmatrix}
+                    \orange{1} & 0 & \dots & 0 \\
+                    0 & \orange{1} & \dots & 0 \\
+                    \vdots &\vdots & \orange{\ddots} & \vdots \\
+                    0 & 0 & \dots & \orange{1}
+                    \end{bmatrix}
+                    \]
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <section>
+
+        <h2>Déterminant (matrice carrée)</h2>
+
+        <div>
+            \[
+            \left| M \right| 
+            \quad=\quad
+            \det (M)
+            \quad=\quad
+            \sum_{i=1}^{n}
+            \left( 
+                a_{ij}
+                \cdot
+                (-1)^{i+j}
+                \cdot
+                \left| M_{ij} \right|
+            \right)
+            \]            
+        </div>
+
+        <p></p>
+        <p>
+            Le déterminant d'une matrice est la somme
+            <span class="latexOrange">pondérée</span>
+            <span class="latexBlue">signée</span>
+            de
+            certains de ses propres 
+            <span class="latexGreen">déterminants</span>
+        </p>
+        <div>
+            \[
+            \sum_{i=1}^{n}
+            \left( 
+                \orange{a_{1j}}
+                \cdot
+                \blue{(-1)^{i+1}}
+                \cdot
+                \green{\left| M_{1j} \right|}
+            \right)
+            \]
+        </div>
+
+        <p>Exemple</p>
+        <div>
+            \[
+
+            \left|
+            \begin{array}{l}
+            a & b & c \\ d & e & f \\ g & h & i
+            \end{array}
+            \right|
+
+            \quad=\quad
+
+            a 
+            \left|
+            \begin{array}{l}
+            e & f \\ h & i
+            \end{array}
+            \right|
+            ~~-~~
+
+            b
+            \left|
+            \begin{array}{l}
+            d & f \\ g & i
+            \end{array}
+            \right|
+            ~~+~~
+
+            c
+            \left|
+            \begin{array}{l}
+            d & e \\ g & h
+            \end{array}
+            \right|
+
+            \]
+        </div>
+
+        <p>où</p>
+        <div>
+            \[
+            \left|
+            \begin{array}{l}
+            \alpha & \beta \\ \gamma & \delta
+            \end{array}
+            \right|
+            \quad=\quad
+            \alpha \delta - \beta \gamma
+             \]
+        </div>
+
+
+        <p></p>
+        <p></p>
+        <div class="memoCard">
+            <h4>Formule utilisée ici VS formule générale</h4>
+            <div>
+                \[
+                \sum_{i=1}^{n}
+                \left( 
+                    a_{ij}
+                    \cdot
+                    (-1)^{i+j}
+                    \cdot
+                    \left| M_{ij} \right|
+                \right)
+
+                \quad\quad\text{VS}\quad\quad
+
+                \sum_{i=1}^{n}
+                \left( 
+                    a_{1j}
+                    \cdot
+                    (-1)^{i+1}
+                    \cdot
+                    \left| M_{ij} \right|
+                \right)
+                \]
+            </div>
+            <p>
+                La formule utilisée ici est plus simple et est une forme de 
+                la formule générale.<br>
+                Elle est plus simple car elle prend toujours les mêmes
+                couples <i>scalaire-mineur</i> et les signes sont
+                simplement alternés en commençant par \( + \).
+            </p>
+            <p>
+                La formule générale permet de choisir les lignes et colonnes
+                les plus simples pour les calculs.<br>
+            </p>
+            <p>
+                Rappel utile : \( \left| M \right| = \left| M^\top \right| \)
+            </p>
+        </div>            
+
+
+        <p></p>
+        <p>
+            Le déterminant d'une matrice triangulaire
+            est le produit des éléments de sa diagonale
+        </p>
+        <div>
+            \[
+
+            \left|
+            \begin{array}{l}
+            \orange{\alpha} & \orange{\beta} & \orange{\dots} & \orange{\gamma} \\
+            0 & \orange{\epsilon} & \orange{\dots} & \orange{\zeta} \\
+            \vdots &\vdots & \orange{\ddots} & \orange{\vdots} \\
+            0 & 0 & \dots & \orange{\iota}
+            \end{array}
+            \right|
+
+            \quad=\quad
+
+            \left|
+            \begin{array}{l}
+            \orange{\alpha} & 0 & \dots & 0 \\
+            \orange{\delta} & \orange{\epsilon} & \dots & 0 \\
+            \orange{\vdots} & \orange{\vdots} & \orange{\ddots} & \vdots \\
+            \orange{\eta} & \orange{\theta} & \orange{\dots} & \orange{\iota}
+            \end{array}
+            \right|
+
+            \quad=\quad
+
+            \prod_{i=1}^n M_{ii} 
+
+            \quad=\quad
+
+            \orange{\alpha \cdot \epsilon \cdot \ldots \cdot \iota}
+
+            \]
+        </div>
+
+    </section>
+
+
+
+    <section>
+        <h2>Mineur</h2>
+        <p>
+            Le mineur est le <b><i>déterminent</i></b> d'une sous-matrice.
+        </p>
+        <div>
+            \[
+            M = 
+            \begin{bmatrix}
+            \orange{a} & b & c \\ d & \blue{e} & \blue{f} \\ g & \blue{h} & \blue{i}
+            \end{bmatrix}
+
+            \quad;\quad
+
+            \orange{
+            \text{élément } c_{11} = a
+            }
+
+            \quad;\quad
+
+            \blue{
+            \text{mineur }
+            M_{11} = 
+            \left|
+            \begin{array}{l}
+            e & f \\ h & i
+            \end{array}
+            \right|
+            }
+            \]
+        </div>
+    </section>
+
+
+    <section>
+        <h2>Cofacteur</h2>
+        <p>
+            Le cofacteur le mineur signé.
+        </p>
+        <div>
+            \[
+            c = (-1)^{i+j} \left| M_{ij} \right|
+            \]
+        </div>
+    </section>
+
+
+    <section>
+
+        <h2>Matrice inverse</h2>
+
+        <div>
+            \[
+            M^{-1} = \frac{1}{|M|}C^\top
+            \]
+        </div>
+
+
+        <p></p>
+        <p>
+            Avec la matrice des cofacteurs \( C \),
+            la matrice des signes \( S \) et
+            la matrice des mineurs \( N \).
+        </p>
+        <div>
+            \[ \begin{aligned}
+
+            &
+            C = S \odot N
+            \\[1em]
+
+            &
+            S = \left( (-1)^{i+j} \right)_{\substack{1 \le i \le n \\ 1 \le j \le n}}
+            \\[1em]
+
+            &
+            N = (\left| M_{ij} \right|)_{\substack{1 \le i \le n \\ 1 \le j \le n}}
+
+            \end{aligned} \]
+        </div>
+
+
+        <p></p>
+        <p>Matrice de taille 2</p>
+        <div>
+            \[
+            \left[ \begin{array}{cc} a & b \\ c & d \end{array} \right]^{-1}
+            \quad=\quad
+            \frac{1}{ad - bc}
+            \left[ \begin{array}{cc} d & -b \\ -c & a \end{array} \right]
+            \]
+        </div>
+        <button onclick="{
+            const elm = document.getElementById('invertSize2MatrixExample_Div');
+            elm.style.display = elm.style.display === 'none' ? 'flex' : 'none';
+        }">Exemple matrice de taille 2</button>
+        <div id="invertSize2MatrixExample_Div" class="putLatexToLeft memoCard" style="display: none;">
+            \[
+            \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}^{-1}
+            ~~=~~
+            \frac{1}{4 - 6}
+            \begin{bmatrix} 4 & -2 \\ -3 & 1 \end{bmatrix}
+            ~~=~~
+            - \frac{1}{2}
+            \begin{bmatrix} 4 & -2 \\ -3 & 1 \end{bmatrix}
+            ~~=~~
+            \underline{\underline{
+            \begin{bmatrix} -2 & 1 \\ \tfrac{3}{2} & -\frac{1}{2} \end{bmatrix}
+            }}
+            \]
+            <p></p>
+            <span>Vérification avec \( MM^{-1} = I \)</span>
+            \[
+            \blue{\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}}
+            \orange{\begin{bmatrix} -2 & 1 \\ \tfrac{3}{2} & -\frac{1}{2} \end{bmatrix}}
+            ~~=~~
+            \orange{- \frac{1}{2}}
+            \blue{\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}}
+            \orange{\begin{bmatrix} 4 & -2 \\ -3 & 1 \end{bmatrix}}
+            
+            \\[2em]
+            =~~
+            - \frac{1}{2}
+            \begin{bmatrix}
+            1 \cdot 4 - 3 \cdot 2 & 
+            1(-2) + 2 \cdot 1
+            \\
+            3 \cdot 4 + 4(-3) &
+            3(-2) + 4 \cdot 1
+            \end{bmatrix}
+
+            \\[2em]
+            =~~
+            - \frac{1}{2}
+            \begin{bmatrix}
+            -2 & 0
+            \\
+            0 & -2
+            \end{bmatrix}
+
+            ~~=~~
+            \begin{bmatrix}
+            1 & 0
+            \\
+            0 & 1
+            \end{bmatrix}
+            = I_2
+            \]
+        </div>
+
+        <button onclick="{
+            const elm = document.getElementById('invertSize3MatrixExample_Div');
+            elm.style.display = elm.style.display === 'none' ? 'flex' : 'none';
+        }">Exemple matrice de taille 3</button>
+        <div id="invertSize3MatrixExample_Div" class="putLatexToLeft memoCard" style="display: none;">
+            \[
+            M = 
+            \begin{bmatrix}
+            1 & 2 & 3 \\ 2 & 2 & 3 \\ 3 & 3 & 3
+            \end{bmatrix}
+            \]
+
+            <p></p>
+            <span>
+                On peut construire la matrice  \( \mathcal{M} \) des mineurs
+                car on devra de toutes façons
+                le faire et on peut utiliser quelques mineurs pour 
+                le calcul du déterminent de \( M \).
+            </span>
+
+            \[
+            \begin{array}{l}
+            \left| M_{11} \right| &=&  2 \cdot 3 - 3 \cdot 3 &=& 6 - 9 &=&  -3 \\
+            \left| M_{12} \right| &=&  2 \cdot 3 - 3 \cdot 3 &=& 6 - 9 &=&  -3 \\
+            \left| M_{13} \right| &=&  2 \cdot 3 - 3 \cdot 2 &=& 6 - 6 &=&   0 \\
+            \left| M_{21} \right| &=&  2 \cdot 3 - 3 \cdot 3 &=& 6 - 9 &=&  -3 \\
+            \left| M_{22} \right| &=&  1 \cdot 3 - 3 \cdot 3 &=& 3 - 9 &=&  -6 \\
+            \left| M_{23} \right| &=&  1 \cdot 3 - 3 \cdot 2 &=& 3 - 6 &=&  -3 \\
+            \left| M_{31} \right| &=&  2 \cdot 3 - 2 \cdot 3 &=& 6 - 6 &=&   0 \\
+            \left| M_{32} \right| &=&  1 \cdot 3 - 2 \cdot 3 &=& 3 - 6 &=&  -3 \\
+            \left| M_{33} \right| &=&  1 \cdot 2 - 2 \cdot 2 &=& 2 - 4 &=&  -2 \\
+            \end{array}
+            \]
+
+            \[
+            \mathcal{M} =
+            \begin{bmatrix}
+            -3 & -3 & 0 \\
+            -3 & -6 & -3 \\
+            0 & -3 & -3
+            \end{bmatrix}
+            \]
+
+            \[ \begin{aligned}
+
+            &
+            \left| M \right|
+            ~~=~~
+            M_{11} \mathcal{M}_{11} - M_{12} \mathcal{M}_{12} + M_{13} \mathcal{M}_{13}
+            ~~=~~
+            \\[1em]
+            & 1(-3) - 2(-3) + 3(0) ~~=~~ -3 + 6 + 0 ~~=~~ 3
+            \\[1em]
+            & \left| M \right| ~~=~~ 3
+
+            \end{aligned} \]
+
+            \[
+            S = 
+            \begin{bmatrix}
+            1 & -1 & 1 \\ -1 & 1 & -1 \\ 1 & -1 & 1
+            \end{bmatrix}
+            \]
+
+            \[
+            C = S \odot \mathcal{M} =
+            \begin{bmatrix}
+            -3 & 3 & 0 \\ 
+            3 & -6 & 3 \\ 
+            0 & 3 & -2
+            \end{bmatrix}
+            \quad\Rightarrow\quad
+            C^\top =
+            \begin{bmatrix}
+            -3 & 3 & 0 \\ 
+            3 & -6 & 3 \\ 
+            0 & 3 & -2
+            \end{bmatrix}
+            \]
+
+            \[
+            M^{-1}
+            ~~=~~
+            \frac{1}{\left| M \right|} C^\top
+            ~~=~~
+
+            \underline{\underline{
+            \frac{1}{3}
+            \begin{bmatrix}
+            -3 & 3 & 0 \\ 
+            3 & -6 & 3 \\ 
+            0 & 3 & -2
+            \end{bmatrix}
+            }}
+
+            ~~=~~
+
+            \underline{\underline{
+            \begin{bmatrix}
+            -1 & 1 & 0 \\ 
+            1 & -2 & 1 \\ 
+            0 & 1 & -\frac{2}{3}
+            \end{bmatrix}
+            }}
+
+            \]
+
+            <p></p>
+            <span>Vérification avec \( MM^{-1} = I \)</span>
+
+            \[
+            MM^{-1} = 
+            \begin{bmatrix}
+            1 & 2 & 3 \\ 2 & 2 & 3 \\ 3 & 3 & 3
+            \end{bmatrix}
+            \begin{bmatrix}
+            -1 & 1 & 0 \\ 
+            1 & -2 & 1 \\ 
+            0 & 1 & -\frac{2}{3}
+            \end{bmatrix}
+            \]
+            <table class="eventCellsTable">
+                <tr><td></td><td></td><td></td><td>-1</td><td>1</td><td>0</td></tr>
+                <tr><td></td><td></td><td></td><td>1</td><td>-2</td><td>1</td></tr>
+                <tr><td></td><td></td><td></td><td>0</td><td>1</td><td>-2/3</td></tr>
+                <tr><td>1</td><td>2</td><td>3</td><td>-1 +2 +0</td><td>+1 -4 +3</td><td>0 +2 -2</td></tr>
+                <tr><td>2</td><td>2</td><td>3</td><td>-2 +2 +0</td><td>+2 -4 +3</td><td>0 +2 -2</td></tr>
+                <tr><td>3</td><td>3</td><td>3</td><td>-3 +3 +0</td><td>+3 -6 +3</td><td>0 +3 -2</td></tr>
+            </table>
+
+            \[
+            \begin{bmatrix}
+            1 & 0 & 0 \\
+            0 & 1 & 0 \\
+            0 & 0 & 1
+            \end{bmatrix}
+            ~~=~~
+            I_3
+
+            \]
+        </div>
+    </section>
+
+
+    <section>
+
+        <h3>Règle de Cramer</h3>
+
+        <div class="latex">
+            \[ \begin{aligned}
+
+            & \begin{aligned}
+
+            & M \times \mathbf{x} = \blue{\mathbf{b}}
+
+            \quad\Longleftrightarrow\quad
+
+            & \begin{bmatrix}
+            a & b & c \\
+            d & e & f \\
+            g & h & i
+            \end{bmatrix}
+            \begin{bmatrix}
+            x_1 \\
+            x_2 \\
+            x_3
+            \end{bmatrix}
+            =
+            \blue{
+            \begin{bmatrix}
+            b_1 \\
+            b_2 \\
+            b_3
+            \end{bmatrix}
+            }
+
+            \quad\Longleftrightarrow\quad
+
+            \begin{cases}
+            & ax_1 + bx_2 + cx_3 = \blue{b_1} \\
+            & dx_1 + ex_2 + fx_3 = \blue{b_2} \\
+            & gx_1 + hx_2 + ix_3 = \blue{b_3}
+            \end{cases}
+
+            \end{aligned}
+            \\[3em]
+
+            & \begin{aligned}
+            & x_k = \frac{\left| A_k \right|}{\left| A \right|}
+            \quad;\quad
+            x_1 = \frac{\left|
+            \begin{matrix}
+            \blue{b_1} & b & c \\
+            \blue{b_2} & e & f \\
+            \blue{b_3} & h & i
+            \end{matrix} \right|}{\left| A \right|}, \quad
+            x_2 = \frac{\left|
+            \begin{matrix}
+            a & \blue{b_1} & c \\
+            d & \blue{b_2} & f \\
+            g & \blue{b_3} & i
+            \end{matrix} \right|}{\left| A \right|}, \quad
+            x_3 = \frac{\left|
+            \begin{matrix}
+            a & b & \blue{b_1} \\
+            d & e & \blue{b_2} \\
+            g & h & \blue{b_3}
+            \end{matrix} \right|}{\left| A \right|}
+
+            \end{aligned}
+
+            \end{aligned} \]
+        </div>
+
+        <table class="center">
+            <tr>
+                <td style="width: 100px;"></td>
+                <td style="width: 150px;">homogène</td>
+                <td style="width: 150px;">inhomogène</td>
+            </tr>
+            <tr>
+                <td></td>
+                <th>\[ \mathbf{b} = \mathbf{0} \]</th>
+                <th>\[ \mathbf{b} \neq \mathbf{0} \]</th>
+            </tr>
+            <tr>
+                <th>\[ |A| \neq 0 \]</th>
+                <td>\[ \mathbf{x} = \mathbf{0} \]</td>
+                <td>\[ \mathbf{x} = A^{-1}\mathbf{b} \]</td>
+            </tr>
+            <tr>
+                <th>\[ |A| = 0 \]</th>
+                <td>\[ \infty \]</td>
+                <td>\[ 0 ~ ou ~ \infty \]</td>
+            </tr>
+        </table>
+    </section>
+
+
+    <section>
+        <h3>Gauss-Jordan</h3>
+
+        Système d'équation : &nbsp;&nbsp;&nbsp;
+        \( M \times \mathbf{x} = \mathbf{b} \\[0.5em] \)
+
+        <flexSpace2></flexSpace2>
+        Matrice augmentée : &nbsp;&nbsp;&nbsp;
+        \( \overline{M} = [M ~ | ~ \mathbf{b}] \)
+
+        <flexSpace2></flexSpace2>
+        <h4>Procédure</h4>
+        <flexSpace2></flexSpace2>
+
+        1. Matrice augmentée (forme générale) <br>
+        <i>augmented matrix (general form)</i>
+        <div>
+            \[ \begin{bmatrix}
+            2 & -1 & 3 & 4 & | & 7 \\[.5em]
+            4 & 2 & -1 & 3 & | & 5 \\[.5em]
+            -2 & 3 & 4 & 1 & | & -2 \\[.5em]
+            6 & -4 & 2 & 5 & | & 11
+            \end{bmatrix} \]
+        </div>
+
+        2. Matrice échelonnée <br>
+        <i>row echelon matrix</i>
+        <div>
+            \[ \begin{bmatrix}
+            \blue{3} & 2 & -1 & 5 & | & 8 \\[.5em]
+            \orange{0} & \blue{4} & 3 & -2 & | & 6 \\[.5em]
+            \orange{0} & \orange{0} & \blue{2} & 7 & | & -3 \\[.5em]
+            \orange{0} & \orange{0} & \orange{0} & \blue{5} & | & 10
+            \end{bmatrix} \]
+        </div>
+
+        3. Matrice échelonnée normalisée <br>
+        <i>normalized row echelon matrix</i>
+        <div>
+            \[ \begin{bmatrix}
+            \green{1} & 2/3 & -1/3 & 5/3 & | & 8/3 \\[.5em]
+            \orange{0} & \green{1} & 3/4 & -1/2 & | & 3/2 \\[.5em]
+            \orange{0} & \orange{0} & \green{1} & 7/2 & | & -3/2 \\[.5em]
+            \orange{0} & \orange{0} & \orange{0} & \green{1} & | & 2
+            \end{bmatrix} \]
+        </div>
+
+        4. Matrice échelonnée réduite (forme canonique) <br>
+        <i>reduced row echelon matrix (canonical form)</i>
+        <div>
+            \[ \begin{bmatrix}
+            \green{1} & \orange{0} & \orange{0} & \orange{0} & | & 3 \\[.5em]
+            \orange{0} & \green{1} & \orange{0} & \orange{0} & | & -1 \\[.5em]
+            \orange{0} & \orange{0} & \green{1} & \orange{0} & | & 5 \\[.5em]
+            \orange{0} & \orange{0} & \orange{0} & \green{1} & | & 2
+            \end{bmatrix} \]
+        </div>
+
+        <span>&nbsp;</span>
+        <span>&nbsp;</span>
+        <span>&nbsp;</span>
+        <h3>Note programmation</h3>
+        <div style="max-width: 400px;">
+            <p>
+                En Gauss-Jordan, à chaque étape on divise par le pivot
+                (l'élément diagonal). Si ce pivot est très petit,
+                on divise par un quasi-zéro → les valeurs explosent
+                (erreurs d'arrondi flottant énormes).
+            </p>
+            <p>
+                La technique pour éviter ça s'appelle le pivotage partiel
+                (ou pivot partiel) :
+                <ul>
+                    <li>
+                        À chaque étape, on cherche le plus grand élément
+                        en valeur absolue dans la colonne
+                    </li>
+                    <li>
+                        On échange les lignes pour le mettre en position de pivot.
+                    </li>
+                </ul>
+            </p>
+            <p>
+                Il y a aussi le pivotage total (ou pivot complet) : 
+                on cherche le plus grand élément dans toute la sous-matrice
+                restante (lignes ET colonnes), encore plus stable mais plus 
+                coûteux.
+            </p>
+            <p>
+                Aller plus loin :
+                <ul>
+                    <li>float + pivot</li>
+                    <li>fraction</li>
+                    <li>fraction + simplification (PGCD, Euclide)</li>
+                    <li>Bareiss</li>
+                </ul>
+            </p>
+        </div>
+    </section>
+
+
+    <line-break4></line-break4>
+
+    <section id="matricesDeRelations">
+        <h2>Matrices de Relations</h2>
+        <line-break2></line-break2>
+        
+        <h3>Exemple</h3>
+        <div class="memoCard">
+            <div class="row">
+                <div>
+                    \[ \begin{aligned}
+                    & A = \{ a,b,c \} \\[0.5em]
+                    & B = \{ x,y \} \\[0.5em]
+                    & R = \{ (b,x),(c,x),(c,y) \} \\[0.5em]
+                    & R \subseteq A \times B
+                    \end{aligned} \]
+                </div>
+                <table>
+                    <tr>
+                        <th>\[ R \]</th>
+                        <th>x</th>
+                        <th>y</th>
+                    </tr>
+                    <tr>
+                        <th>a</th>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <th>b</th>
+                        <td>✔</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <th>c</th>
+                        <td>✔</td>
+                        <td>✔</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <h3>Propriétés</h3>
+        <div class="row">
+            <div class="memoCard">
+                <h4>Réflexivité</h4>
+                <table class="TableCarree">
+                    <tr>
+                        <td>1</td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td>1</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td>1</td>
+                    </tr>
+                </table>
+                \[ aRa \]
+            </div>
+
+            <div class="memoCard">
+                <h4>Symétrie</h4>
+                <table class="TableCarree">
+                    <tr>
+                        <td></td>
+                        <td>●</td>
+                        <td>▲</td>
+                    </tr>
+                    <tr>
+                        <td>●</td>
+                        <td></td>
+                        <td>■</td>
+                    </tr>
+                    <tr>
+                        <td>▲</td>
+                        <td>■</td>
+                        <td></td>
+                    </tr>
+                </table>
+                \[ aRb \Leftrightarrow bRa \]
+            </div>
+
+            <div class="memoCard">
+                <h4>Antisymétrie</h4>
+                <table class="TableCarree" style="color: yellowgreen">
+                    <tr>
+                        <td></td>
+                        <td>●</td>
+                        <td>▲</td>
+                    </tr>
+                    <tr>
+                        <td>○</td>
+                        <td></td>
+                        <td>■</td>
+                    </tr>
+                    <tr>
+                        <td>△</td>
+                        <td>□</td>
+                        <td></td>
+                    </tr>
+                </table>
+                \[ aRb \Leftrightarrow b\cancel{R}a \]
+            </div>
+
+            <div class="memoCard">
+                <h4>Transitivité</h4>
+                <table class="TableCarree" style="color: steelblue;">
+                    <tr>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>1</td>
+                    </tr>
+                </table>
+                \[ R^2 \subseteq R \]
+            </div>
+            <div class="memoCard">
+                <h4>Ordre partiel</h4>
+                <div style="text-align: left;">
+                    <ul>
+                        <li>Réflexive</li>
+                        <li style="text-decoration: line-through; color: grey">Symétrique</li>
+                        <li>Antisymétrique</li>
+                        <li>Transitive</li>
+                        <li style="text-decoration: line-through; color: grey">Tous les éléments<br>sont comparables
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="memoCard">
+                <h4>Ordre total</h4>
+                <div style="text-align: left;">
+                    <ul>
+                        <li>Réflexive</li>
+                        <li style="text-decoration: line-through; color: grey">Symétrique</li>
+                        <li>Antisymétrique</li>
+                        <li>Transitive</li>
+                        <li>Tous les éléments<br>sont comparables</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="memoCard">
+                <h4>Equivalence</h4>
+                <div style="text-align: left;">
+                    <ul>
+                        <li>Réflexive</li>
+                        <li>Symétrique</li>
+                        <li style="text-decoration: line-through; color: grey">Antisymétrique</li>
+                        <li>Transitive</li>
+                        <li style="color: grey;">Tous les éléments<br>sont comparables</li>
+                    </ul>
+                </div>
+                <span style="color: steelblue;">\[ [a]_R \;,\; [b]_R \]</span>
+            </div>
+        </div>
+        <table>
+            <tr>
+                <th></th>
+                <th>Refl.</th>
+                <th>Sym.</th>
+                <th>Ant.</th>
+                <th>Tran.</th>
+                <th>Tout.</th>
+                <th>exemple<br>classique</th>
+            </tr>
+            <tr>
+                <td>relation d'ordre total</td>
+                <td>✔</td>
+                <td></td>
+                <td>✔</td>
+                <td>✔</td>
+                <td>✔</td>
+                <td>\[ \le \]</td>
+            </tr>
+            <tr>
+                <td>relation d'ordre partiel</td>
+                <td>✔</td>
+                <td></td>
+                <td>✔</td>
+                <td>✔</td>
+                <td></td>
+                <td>\[ \subseteq \]</td>
+            </tr>
+            <tr>
+                <td>relation d'équivalence</td>
+                <td>✔</td>
+                <td>✔</td>
+                <td></td>
+                <td>✔</td>
+                <td>~</td>
+                <td>\[ = \]</td>
+            </tr>
+        </table>
+
+        <h3>Exemple de calcul de la transitivité</h3>
+        <div class="memoCard">
+            <p>
+                Vide = 0 (pour la lisibilité)<br>
+                En blanc : cette valeur et aucune autre<br>
+                Vide : n'importe quelle valeur<br>
+                Forme pleine et même forme pleine = même valeur<br>
+                Forme pleine et même forme vide = valeur opposée<br>
+                <span style="color: yellowgreen;">En vert, cette valeur ou 0</span><br>
+                <span style="color: steelblue;">En bleu, valeurs exemples</span>
+            </p>
+            <div class="col">
+                \[ \begin{aligned}
+                & R^2 \subseteq R
+                \end{aligned} \]
+            </div>
+
+            <div class="row">
+                <div class="memoCard" style="color: steelblue;">
+                    <table class="TableCarree">
+                        <tr>
+                            <td>1</td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td>1</td>
+                            <td>1</td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td>1</td>
+                            <td>1</td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>1</td>
+                            <td></td>
+                            <td></td>
+                            <td>1</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>1</td>
+                            <td>1</td>
+                            <td>1</td>
+                            <td></td>
+                            <td>1</td>
+                        </tr>
+                    </table>
+                    \[ M(R) \\[0.5em]
+                    - \]
+                </div>
+
+                <div class="memoCard" style="color: steelblue;">
+                    <table class="TableCarree">
+                        <tr>
+                            <td>1</td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td>2</td>
+                            <td>2</td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td>2</td>
+                            <td>2</td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td></td>
+                            <td></td>
+                            <td>1</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>3</td>
+                            <td>3</td>
+                            <td></td>
+                            <td>1</td>
+                        </tr>
+                    </table>
+                    \[ M(R)^2 \\[0.5em]
+                    - \]
+                </div>
+
+                <div class="memoCard" style="color: steelblue;">
+                    <table class="TableCarree">
+                        <tr>
+                            <td>1</td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td>1</td>
+                            <td>1</td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td>1</td>
+                            <td>1</td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>1</td>
+                            <td></td>
+                            <td></td>
+                            <td>1</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>1</td>
+                            <td>1</td>
+                            <td>1</td>
+                            <td></td>
+                            <td>1</td>
+                        </tr>
+                    </table>
+                    \[ M(R^2) \\[0.5em]
+                    M(R \circ R) \]
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+</body>
+
+</html>

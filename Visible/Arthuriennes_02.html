@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Arthuriennes</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <link rel="stylesheet" href="Math2.css">
+    <style>
+        body {
+            font-family: Roboto Slab, Arial;
+            color: #ddd;
+            background-color: #222;
+        }
+
+        #graphs {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            margin: 30px;
+            gap: 20px;
+        }
+
+        .graphBloc {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+            box-shadow: 0 0 10px #111;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Arthuriennes</h1>
+    <div>
+        Fonctions que Arthur il pense que c'est bien<br>
+        Taille des graphiques : <input id="graphSizeInput" type="number" value="100">
+    </div>
+
+    <div id="graphs"></div>
+
+    <div class="row">
+        <div class="memoCard">\[ a_i = - \frac{a^2}{1 - a^2}\text{sign}(a) \]</div>
+
+        <div class="memoCard">
+            \[ \begin{aligned}
+            & \text{HLG3:} \\
+            & a = 0.17883277 \\
+            & b = 1 - 4a =  0.28466892 \\
+            & c = 0.5 - a \ln(4a) = 0.55991073
+            \end{aligned}
+            \]
+        </div>
+
+        <div class="memoCard">
+            \[ \begin{aligned}
+            & \text{S-Log3:} \\
+            & a = 171.2102946929 \\
+            & b = 95 \\
+            & c = 0.01125 \\
+            & d = 1023 \\
+            & e = 420 \\
+            & f = 261.5 \\
+            & g = 0.01 \\
+            & h = 0.18
+            \end{aligned} \]
+        </div>
+
+        <div class="memoCard">
+            \[ \begin{aligned}
+            & \text{ACES cct:} \\
+            & a = 0.0078125 \\
+            & b = 9.72 \\
+            & c = 17.52 \\
+            & d = 10.5402377416545 \\
+            & e = 0.0729055341958355 \\
+            & f = 0.155251141552511
+            \end{aligned} \]
+        </div>
+
+        <div class="memoCard">
+            \[ \begin{aligned}
+            & \text{sRGB:} \\
+            & a = 12.92 \\
+            & b = 0.0031308 \\
+            & c = 1.055 \\
+            & d = 2.4 \\
+            & e = 0.055 \\
+            & f = 0.04045
+            \end{aligned} \]
+        </div>
+
+        <div class="memoCard">
+            \[ \begin{aligned}
+            & \text{Rec.709:} \\
+            & a = 4.5 \\
+            & b = 0.018 \\
+            & c = 1.099 \\
+            & d = 0.45 \\
+            & e = 0.099 \\
+            & f = 0.081
+            \end{aligned} \]
+        </div>
+    </div>
+
+    <script>
+
+
+        function map(val,fromMin,fromMax,toMin,toMax) {
+            return (val-fromMin)*(toMin-toMax)/(fromMin-fromMax)+toMin;
+        }
+
+        function col(hex_or_any_string) {
+            function h(h) { return parseInt(h,16); }
+            function h1(hh) { return h(hh[0])*17; }
+            function h2(hh) { return h(hh[0])*16 + h(hh[1]); }
+            const hex = hex_or_any_string.replace(/[^\da-fA-F]/g, "");
+            let [r,g,b,a] = [240,166,0,255]; // default color to be changer below if needed
+            const l = hex.length;
+            switch(l) {
+                case 1: r = g = b = h1(hex); break;
+                case 2: r = g = b = h2(hex); break;
+                case 4: a=h1(hex[3]);
+                case 3: r=h1(hex[0]), g=h1(hex[1]), b=h1(hex[2]); break;
+                case 8: a=h2(hex[6]+hx[7]);
+                case 6: r=h2(hex), g=h2(hex[2]+hex[3]), b=h2(hex[4]+hex[5]); break;
+                default: break;
+            }
+            return [r,g,b,a];
+        }
+
+        function _draw_function(buf, H, W, C, func, range, color, samples, invertY) {
+            const f = new Function(`x`, `return ${func}`);
+            while(color.length < C) color.push(255);
+            function drawPoint(x,y) {
+                for(let c = 0; c < C; c++)
+                    buf[(H*y + x)*C + c] = color[c];
+            }
+            for(let i = 0; i < samples; i++) {
+                const x = map(Math.random(),0,1,range.minX,range.maxX);
+                try {
+                    const y = f(x);
+                    const px = map(x,range.minX,range.maxX,0,W);
+                    const py = invertY ?
+                        map(y,range.minY,range.maxY,H,0) :
+                        map(y,range.minY,range.maxY,0,H);
+                    drawPoint(Math.round(px),Math.round(py));
+                } catch { continue }
+            }
+        }
+
+        function _draw_function_code(buf, H, W, C, func, range, color, samples, invertY) {
+            const f = new Function(`x`, func);
+            while(color.length < C) color.push(255);
+            function drawPoint(x,y) {
+                for(let c = 0; c < C; c++)
+                    buf[(H*y + x)*C + c] = color[c];
+            }
+            for(let i = 0; i < samples; i++) {
+                const x = map(Math.random(),0,1,range.minX,range.maxX);
+                try {
+                    const y = f(x);
+                    const px = map(x,range.minX,range.maxX,0,W);
+                    const py = invertY ?
+                        map(y,range.minY,range.maxY,H,0) :
+                        map(y,range.minY,range.maxY,0,H);
+                    drawPoint(Math.round(px),Math.round(py));
+                } catch { continue }
+            }
+        }
+        
+        function drawFunction(
+            canvas, funcStr, 
+            color="steelblue", axes=true, guides=true, 
+            range={minX:-2, maxX:2, minY:-2, maxY:2},
+            samples=1e5, invertY=true,
+            codeMode
+        )
+        {
+            const ctx = canvas.getContext("2d");
+            const W = canvas.width; const H = canvas.height;
+            const [minX, maxX, minY, maxY] = [range.minX,range.maxX,range.minY,range.maxY];
+
+            ctx.clearRect(0,0,W,H)
+
+            function wcx(x){return map( x, minX,maxX, 0,W )}
+            function wcy(y){return map( y, minY,maxY, 0,H )}
+
+            function line(fromX, fromY, toX, toY) {
+                fromY = invertY ? H-fromY : fromY;
+                toY = invertY ? H-toY : toY;
+                ctx.beginPath();
+                ctx.moveTo(fromX, fromY);
+                ctx.lineTo(toX, toY);
+                ctx.stroke();
+            }
+
+            if(guides) {
+                const tmp = ctx.strokeStyle;
+                ctx.strokeStyle = "#444";
+                const s = 5; // size in pixels
+                [1, Math.PI, Math.PI*2].forEach(val => {
+                    line(  wcx(val),   wcy(0)-s,   wcx(val),   wcy(0)+s   ); // x pos
+                    line(  wcx(-val),  wcy(0)-s,   wcx(-val),  wcy(0)+s   ); // x neg
+                    line(  wcx(0)-s,   wcy(val),   wcx(0)+s,   wcy(val)   ); // y pos
+                    line(  wcx(0)-s,   wcy(-val),  wcx(0)+s,   wcy(-val)  ); // y neg
+                })
+                ctx.strokeStyle = tmp;
+            }
+
+            if(axes) {
+                const tmp = ctx.strokeStyle;
+                ctx.strokeStyle = "#777";
+                line( wcx(0),     wcy(minY),  wcx(0),     wcy(maxY) );  // X
+                line( wcx(minX),  wcy(0),     wcx(maxX),  wcy(0)    );  // Y
+                ctx.strokeStyle = tmp;
+            }
+
+            const imageData = ctx.getImageData(0,0,W,H);
+            const data = imageData.data;
+            const colorArr = col(color);
+            if(codeMode)
+                _draw_function_code(data,H,W,4,funcStr,range,colorArr,samples,invertY);
+            else
+                _draw_function(data,H,W,4,funcStr,range,colorArr,samples,invertY);
+            ctx.putImageData(imageData,0,0);
+        }
+
+        const rangeInput = document.getElementById("rangeInput");
+        const samplingInput = document.getElementById("samplingInput");
+        const sizeInput = document.getElementById("sizeInput");
+        const canvas = document.getElementById("canvas");
+
+        function DRAW(){
+            try {
+                const r = parseFloat(rangeInput.value,10);
+                const range = {minX:-r,maxX:r,minY:-r,maxY:r};
+                const samples = 10**parseInt(samplingInput.value,10);
+                const funcStr = document.getElementById("textarea").value;
+                const codeMode = document.getElementById("codeModeInput").checked;
+                drawFunction(canvas,funcStr,"#ffc300",true,true,range,samples,true,codeMode);
+            } catch (err) {}
+        }
+
+        const colors = { red: "#e83b30", brown: "#7a4b38", orange: "#f16d20", yellow: "#f0a600", lightGreen: "#67ae40", darkGreen: "#1b7e4e", cyan: "#30bcd1", blue: "#424dec", purple: "#a161cb", pink: "#f78d90", light: "#dddddd", dark: "#222222" };
+
+        function GRAPH(funcStr, latex="", size=256, color="#ffd300", axes=true, guides=true, range={minX:-2, maxX:2, minY:-2, maxY:2}) {
+            const div = document.createElement("div");
+            div.className = "graphBloc";
+            const canvas = document.createElement("canvas");
+            canvas.width = canvas.height = size;
+            drawFunction(canvas, funcStr, color, axes, guides, range, 1e5, true);
+            const span = document.createElement("span");
+            span.innerText = latex === "" ? funcStr : latex;
+            div.appendChild(span);
+            div.innerHTML += "<br>";
+            div.appendChild(canvas);
+            document.getElementById("graphs").appendChild(div);
+        }
+
+        function createAllGraphes() {
+            document.getElementById("graphs").innerHTML = "";
+            const size = Number(document.getElementById("graphSizeInput").value);
+            const range2 = {minX:-2, maxX:2, minY:-2, maxY:2}
+            const rangePi = {minX:-Math.PI, maxX:Math.PI, minY:-Math.PI, maxY:Math.PI}
+            const range01 = {minX:0, maxX:1, minY:0, maxY:1}
+            const range01_ = {minX:-0.02, maxX:1.02, minY:-0.02, maxY:1.02}
+
+            GRAPH(  "Math.pow( x , 2.2 )" , 
+                    "gamma 2.2", 
+                    size, colors.lightGreen, true, true, range01_);
+
+            GRAPH(  "1 - Math.pow(1-x,Math.exp(1))",
+                    "\\( 1 - (1-x)^{e^a} \\)", 
+                    size, colors.lightGreen, true, true, range01_);
+            GRAPH(  "1 - Math.pow(1-x,Math.exp(-1))" , 
+                    "\\( 1 - (1-x)^{e^{-a}} \\)", 
+                    size, colors.lightGreen, true, true, range01_);
+
+            GRAPH(  "(Math.pow(x,2))/( Math.pow(x,2) + Math.pow(1-x,2)  )" , 
+                    "\\( \\frac{x^a}{x^a + (1-x)^a} \\)", 
+                    size, colors.lightGreen, true, true, range01_);
+
+            // a_i
+            GRAPH(  "(-0.2*x)/(-0.2 + x - 1)",
+                    "\\( \\frac{a_i x}{a_i + x - 1} \\)",
+                    size, colors.lightGreen, true, true, range01_);
+            GRAPH(  "(x*(-0.2 - 1))/(-0.2 - x)",
+                    "\\( \\frac{x(a_i - 1)}{a_i - x} \\)",
+                    size, colors.lightGreen, true, true, range01_);
+
+            GRAPH(  "0.5 - Math.cos( x * Math.PI ) / 2" , 
+                    "\\( \\frac{1}{2} - \\frac{\\cos(\\pi x)}{2} \\)", 
+                    size, colors.darkGreen, true, true, range01_);
+            GRAPH(  "Math.asin( 2 * x - 1 ) / Math.PI + 0.5" , 
+                    "\\( \\frac{\\arcsin(2x-1)}{\\pi}  + \\frac{1}{2}\\)", 
+                    size, colors.darkGreen, true, true, range01_);
+            GRAPH(  "Math.sin( x * Math.PI / 2 )" , 
+                    "\\( \\sin(\\frac{\\pi}{2} x) \\)", 
+                    size, colors.darkGreen, true, true, range01_);
+            GRAPH(  "2 * Math.asin( x ) / Math.PI" , 
+                    "\\( \\frac{2}{\\pi} \\arcsin x \\)", 
+                    size, colors.darkGreen, true, true, range01_);
+
+
+            GRAPH("x" , "\\( x \\)", size, colors.yellow, true, true, range2);
+            GRAPH("Math.pow(x, 2)" , "\\( x^2 \\)", size, colors.yellow, true, true, range2);
+            GRAPH("Math.pow(x, 3) - x" , "\\( x^3 - x \\)", size, colors.yellow, true, true, range2);
+            GRAPH("Math.sqrt(x)" , "\\( \\sqrt{x} \\)", size, colors.yellow, true, true, range2);
+            GRAPH("Math.sqrt(1-x*x)", "\\( \\sqrt{1-x^2} \\)", size, colors.yellow, true, true, range2);
+            GRAPH(
+                    "1 / Math.sqrt( 1 - x*x ) - 1", 
+                    "\\( \\frac{1}{\\sqrt{1-x^2}} - 1 \\)", 
+                    size, colors.yellow, true, true, range2);
+            GRAPH("1/x" , "\\( \\frac{1}{x} \\)", size, colors.yellow, true, true, range2);
+            GRAPH("1/(x*x)" , "\\( \\frac{1}{x^2} \\)", size, colors.yellow, true, true, range2);
+            GRAPH("1/(1+x*x)" , "\\( \\frac{1}{1+x^2} \\)", size, colors.yellow, true, true, range2);
+            GRAPH(
+                    "x / ( 1 + x )" , 
+                    "\\( \\frac{x}{1+x} \\)", 
+                    size, colors.yellow, true, true, range2);
+
+            GRAPH("Math.pow(Math.E, x)" , "\\( e^x \\)", size, colors.cyan, true, true, range2);
+            GRAPH("Math.log(x)" , "\\( \\ln x \\)", size, colors.cyan, true, true, range2);
+            GRAPH("1 / Math.log(x)" , "\\( \\frac{1}{ln(x)} \\)", size, colors.cyan, true, true, range2);
+            GRAPH("Math.pow(Math.E,-x*x)" , "\\( e^{-x^2} \\)", size, colors.cyan, true, true, range2);
+            GRAPH("x*Math.log(x)" , "\\( x \\log x \\)", size, colors.cyan, true, true, range2);
+            GRAPH("1/(1+Math.pow(Math.E,-x))" , "\\( \\frac{1}{1+e^{-x}} \\)", size, colors.cyan, true, true, range2);
+
+            GRAPH("Math.sin(x)" , "\\( \\sin x \\)", size, colors.red, true, true, rangePi);
+            GRAPH("Math.cos(x)" , "\\( \\cos x \\)", size, colors.red, true, true, rangePi);
+            GRAPH("Math.tan(x)" , "\\( \\tan x \\)", size, colors.red, true, true, rangePi);
+            GRAPH("1 / Math.sin(x)" , "\\( \\frac{1}{\\sin x } \\)", size, colors.red, true, true, rangePi);
+            GRAPH("1 / Math.cos(x)" , "\\( \\frac{1}{\\cos x } \\)", size, colors.red, true, true, rangePi);
+            GRAPH("1 / Math.tan(x)" , "\\( \\frac{1}{\\tan x } \\)", size, colors.red, true, true, rangePi);
+            GRAPH("1 / Math.pow(Math.sin(x),2)" , "\\( \\frac{1}{\\sin^2 x } \\)", size, colors.red, true, true, rangePi);
+            GRAPH("1 / Math.pow(Math.cos(x),2)" , "\\( \\frac{1}{\\cos^2 x } \\)", size, colors.red, true, true, rangePi);
+            GRAPH("1 / Math.pow(Math.tan(x),2)" , "\\( \\frac{1}{\\tan^2 x } \\)", size, colors.red, true, true, rangePi);
+            GRAPH("Math.asin(x)" , "\\( \\arcsin x \\)", size, colors.red, true, true, rangePi);
+            GRAPH("Math.acos(x)" , "\\( \\arccos x \\)", size, colors.red, true, true, rangePi);
+            GRAPH("Math.atan(x)" , "\\( \\arctan x \\)", size, colors.red, true, true, rangePi);
+            GRAPH("Math.sin(x)/x" , "\\( \\frac{\\sin x}{x} \\)", size, colors.red, true, true, rangePi);
+            GRAPH("Math.tan(x)/x" , "\\( \\frac{\\tan x}{x} \\)", size, colors.red, true, true, rangePi);
+
+            GRAPH("Math.pow(x, x)" , "\\( x^x \\)", size, colors.pink, true, true, range2);
+
+            GRAPH("Math.floor( x )", "\\( \\lfloor x \\rfloor \\)", size, colors.lightGreen, true, true, range2);
+            GRAPH("x - Math.floor( x )", "\\( x - \\lfloor x \\rfloor \\)", size, colors.lightGreen, true, true, range2);
+            GRAPH("x - Math.floor( x/1.5 ) * 1.5", "\\( x - \\lfloor \\frac{x}{a} \\rfloor a \\)", size, colors.lightGreen, true, true, range2);
+            GRAPH(  "Math.abs(x - Math.floor(x) - 0.5)",
+                    "\\( | x - \\lfloor x \\rfloor - \\frac{1}{2} | \\)", 
+                    size, colors.lightGreen, true, true, range2);
+            GRAPH(  "Math.abs(x - Math.floor(x/1.5)*1.5 - 1.5/2)",
+                    "\\( | x - \\lfloor \\frac{x}{a} \\rfloor a - \\frac{a}{2} | \\)", 
+                    size, colors.lightGreen, true, true, range2);
+
+            // COLOR SPACES
+            // sRGB
+            GRAPH(  "x <= 0.0031308 ? x*12.92 : 1.055*Math.pow(x,1/2.4)-0.055",
+                    "\\[ \\text{sRGB} \\\\ \\begin{cases} ax & x \\leq b \\\\[0.5em] cx^{1/d}-e & x \\gt b \\end{cases} \\]", 
+                    size, colors.red, true, true, range01_);
+            GRAPH(  "x <= 0.04045 ? x/12.92 : Math.pow((x+0.055)/1.055,2.4)",
+                    "\\[ \\text{sRGB}^{-1} \\\\ \\begin{cases} \\frac{x}{a} & x \\leq f \\\\[0.5em] \\left(\\frac{x+e}{c}\\right)^{d} & x \\gt f \\end{cases} \\]", 
+                    size, colors.red, true, true, range01_);
+            // Rec709
+            GRAPH(  "x < 0.018 ? 4.5*x : 1.099*Math.pow(x,0.45)-0.099",
+                    "\\[ \\text{Rec.709} \\\\ \\begin{cases} ax & x \\lt b \\\\[0.5em] cx^{d}-e & x \\geq b \\end{cases} \\]", 
+                    size, colors.orange, true, true, range01_);
+            GRAPH(  "x < 0.081 ? x/4.5 : Math.pow((x+0.099)/1.099,1/0.45)",
+                    "\\[ \\text{Rec.709}^{-1} \\\\ \\begin{cases} \\frac{x}{a} & x \\lt f \\\\[0.5em] \\left(\\frac{x+e}{c}\\right)^{1/d} & x \\geq f \\end{cases} \\]", 
+                    size, colors.orange, true, true, range01_);
+            // HLG
+            GRAPH(  "x <= 1/12 ? Math.sqrt(3*x) : 0.17883277*Math.log(12*x-0.28466892)+0.55991073" , 
+                    "\\[ \\text{HLG} \\\\ \\begin{cases} \\sqrt{3x} & x \\leq 1/12 \\\\[0.5em] a\\ln(12x-b)+c & x \\gt 1/12 \\end{cases} \\]", 
+                    size, colors.yellow, true, true, range01_);
+            GRAPH(  "x <= 0.5 ? x*x/3 : (1/12)*(Math.exp((x-0.55991073)/0.17883277)+0.28466892)" , 
+                    "\\[ \\text{HLG}^{-1} \\\\ \\begin{cases} \\frac{x^2}{3} & x \\leq 0.5 \\\\[0.5em] \\frac{1}{12}\\left(e^{\\frac{x-c}{a}}+b\\right) & x \\gt 0.5 \\end{cases} \\]", 
+                    size, colors.yellow, true, true, range01_);
+            // S-Log3
+            GRAPH(  "x < 0.01125 ? (x*(171.2102946929-95)/0.01125+95)/1023 : (420+261.5*Math.log10((x+0.01)/(0.18+0.01)))/1023",
+                    "\\[ \\text{S-Log3} \\\\[0.5em] \\begin{cases}" + 
+                    "\\frac{x\\frac{a-b}{c}+b}{d} & x \\lt c \\\\[0.5em]" +
+                    "\\frac{e+f\\log_{10}\\left(\\frac{x+g}{h+g}\\right)}{d} & x \\geq c " +
+                    "\\end{cases} \\]", 
+                    size, colors.darkGreen, true, true, range01_);
+            GRAPH(  "x < 171.2102946929/1023 ? ((x*1023 - 95)*0.01125/(171.2102946929-95)) : (Math.pow(10,(x*1023-420)/261.5)*(0.18+0.01)-0.01)",
+                    "\\[ \\text{S-Log3}^{-1} \\\\[0.5em] \\begin{cases}" +
+                    "\\frac{(xd-b)c}{a-b} & x \\lt a/d \\\\[0.5em]" +
+                    "10^{\\frac{xd-e}{f}}(h+g)-g & x \\geq a/d " +
+                    "\\end{cases} \\]", 
+                    size, colors.darkGreen, true, true, range01_);
+
+            // ACES cct
+            GRAPH(  "x >= 0.0078125 ? (Math.log2(x) + 9.72) / 17.52 : 10.5402377416545 * x + 0.0729055341958355",
+                    "\\[ \\text{ACEScct} \\\\[0.5em] \\begin{cases}" +
+                    "\\frac{\\log_2(x)+b}{c} & x \\geq a \\\\[0.5em]" +
+                    "dx+e & x \\lt a " +
+                    "\\end{cases} \\]", 
+                    size, colors.pink, true, true, range01_);
+            GRAPH(  "x > 0.155251141552511 ? Math.pow(2, x * 17.52 - 9.72) : (x - 0.0729055341958355) / 10.5402377416545",
+                    "\\[ \\text{ACEScct}^{-1} \\\\[0.5em] \\begin{cases}" +
+                    "2^{xc-b} & x > f \\\\[0.5em]" +
+                    "\\frac{x-e}{d} & x \\leq f " +
+                    "\\end{cases} \\]", 
+                    size, colors.pink, true, true, range01_);
+        }
+
+        createAllGraphes();
+
+        document.getElementById("graphSizeInput").addEventListener("input", () => {
+            createAllGraphes();
+            renderMathInElement(document.getElementById("graphs"));
+        } );
+
+        </script>
+</body>

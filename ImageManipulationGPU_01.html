@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title> Image Manipulation WebGPU </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto Slab', 'Arial';
+            font-size: 12px;
+            font-weight: 300;
+            color: #ddd;
+            background-color: #222;
+            display: flex;
+            flex-direction: column;
+        }
+        b { font-weight: 700;}
+        h3 {margin: 10px 0;}
+        h4 {margin: 10px 0;}
+
+        hr {
+            border: 0.5px solid #444;
+            margin: 20px 0;
+        }
+
+        canvas {
+            border: 1px solid #444;
+            image-rendering: pixelated;
+        }
+
+
+        #theTwoMainWindows_Div {
+            display: flex;
+            flex-direction: row;
+            width: 100%;
+        }
+        #controls_Div,
+        #preview_Div {
+            display: flex;
+            flex-direction: column;
+            width: 50%;
+            gap: 15px;
+        }
+
+        .rightScroll {
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+            flex-wrap: wrap;
+            column-gap: 40px;
+            align-content: flex-start;
+            overflow-x: auto;
+            overflow-y: hidden;
+
+            padding: 10px;
+            border: 1px solid #444;
+            background-color: #0002;
+        }
+        .rightScroll > * {
+            max-width: 400px;
+        }
+
+        .rowFlexWrap {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+        }
+        .rowFlexNoWrap {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            flex-wrap: nowrap;
+        }
+        .colFlexLeft {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 5px;
+        }
+        .colFlexCenter {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+
+        #customFunction_Inp {
+            font-family: 'Roboto Mono', 'Courier New', 'Courier', 'monospace';
+            font-weight: bold;
+            font-size: 12px;
+            color: #ddd;
+            background-color: #00000022;
+            border: 1px solid #444;
+            height: 200px;
+        }
+
+
+        input{
+            font-family: 'Roboto Mono', 'Courier New', 'Courier', 'monospace';
+            color: #ddd;
+            background-color: #00000022;
+            border: 1px solid #444;
+        }
+
+        button {
+            color: #ddd;
+            background-color: #00000022;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: fit-content;
+            padding: 5px 10px;
+        }
+        button:hover {
+            color: #222;
+            background-color: #ddd;
+            border: 1px solid #222;
+        }
+
+        .titleA {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        code,
+        pre {
+            color: #5b926d;
+            background-color: #00000022;
+            font-family: 'Roboto Mono', 'Courier New', Courier, monospace;
+            font-weight: bold;
+        }
+        code {
+            padding: 0 3px;
+            white-space: pre;
+        }
+        code b {font-weight: 600; font-style: normal; color: #e87768; }
+        code i {font-weight: 600; font-style: normal; color: #ebd689; }
+        code u {font-weight: 600; font-style: normal; color: #795f54; }
+        code s {font-weight: 600; font-style: normal; color: #4a4c51; }
+        pre {
+            padding: 15px;
+            width: fit-content;
+            margin-bottom: 2px;
+            border-radius: 10px;
+        }
+
+        table {
+            border-collapse: collapse;
+        }
+        td, th {
+            border: 1px solid #ffffff22;
+            padding: 2px 5px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="rowFlexNoWrap">
+        <h1> Image Manipulation WebGPU </h1>
+        <button id="layout_Btn"> disposition </button>
+    </div>
+
+    <div id="theTwoMainWindows_Div">
+        <div id="controls_Div">
+            <div>
+                <input type="file" id="baseImageFile_Inp">
+                <input id="fontSize_Inp" type="number" value="12" style="width: 50px;">
+            </div>
+            <textarea id="customFunction_Inp">return vec4f(r, g, b, a);</textarea>
+        </div>
+        <div id="preview_Div">
+            <canvas id="finalImg_Cvs"></canvas>
+        </div>
+    </div>
+
+    <!-- Basic examples button / div -->
+
+    <button id="basicExamples_Btn"> Exemples WGSL à tester </button>
+    <div id="basicExamples_Div" class="rightScroll" style="display: none;">
+
+        <div>
+            <h4> Black & White </h4>
+            <pre class="preset">
+// basic linearization
+var rr = pow(rr, 2.2);
+var gg = pow(gg, 2.2);
+var bb = pow(bb, 2.2);
+
+// perceptual brightness
+rr *= 0.2126;
+gg *= 0.7152;
+bb *= 0.0722;
+
+// artistic
+rr *= 1.5;
+gg *= 0.5;
+bb *= 1.0;
+
+var l = rr + bb + gg;
+
+// unlinearize
+l = pow(l, 1.0/2.2);
+
+return vec4f(l, l, l, a);
+</pre>
+        </div>
+
+        <div>
+            <h4> Duotone </span>
+            <pre class="preset">
+let lum = 0.299*r + 0.587*g + 0.114*b;
+
+let ro = lum * 1.0 + (1.0-lum) * 0.05;
+let go = lum * 0.6 + (1.0-lum) * 0.10;
+let bo = lum * 0.1 + (1.0-lum) * 0.80;
+
+return vec4f(ro, go, bo, a);
+</pre>
+        </div>
+
+        <div>
+            <h4> UV ramp </span>
+            <pre class="preset">
+return vec4f(u, v, 0, a);
+</pre>
+        </div>
+
+        <div>
+            <h4> Vignette </span>
+            <pre class="preset">
+let dx = u - 0.5;
+let dy = v - 0.5;
+let dist = sqrt(dx*dx + dy*dy);
+let vign = clamp(1.0 - dist * 1.5, 0.0, 1.0);
+return vec4f(r*vign, g*vign, b*vign, a);
+</pre>
+        </div>
+
+        <div>
+            <h4> Posterize </span>
+            <pre class="preset">
+let steps = 4.0;
+let ro = floor(r * steps) / steps;
+let go = floor(g * steps) / steps;
+let bo = floor(b * steps) / steps;
+return vec4f(ro, go, bo, a);
+</pre>
+        </div>
+
+        <div>
+            <h4> Color Palette </span>
+            <pre class="preset">
+let p0 = vec3f(0.102, 0.063, 0.196);
+let p1 = vec3f(0.216, 0.118, 0.451);
+let p2 = vec3f(0.961, 0.298, 0.196);
+let p3 = vec3f(0.996, 0.682, 0.094);
+let p4 = vec3f(0.992, 0.953, 0.808);
+
+let col = vec3f(r, g, b);
+var best = p0;
+var bd = distance(col, p0);
+let d1 = distance(col, p1); 
+   if (d1 < bd) { best = p1; bd = d1; }
+let d2 = distance(col, p2); 
+   if (d2 < bd) { best = p2; bd = d2; }
+let d3 = distance(col, p3); 
+   if (d3 < bd) { best = p3; bd = d3; }
+let d4 = distance(col, p4); 
+   if (d4 < bd) { best = p4; }
+
+   return vec4f(best, a);
+</pre>
+        </div>
+
+        <div>
+            <h4> Noise </span>
+            <pre class="preset">
+var noise = vec3f(0.0, 0.0, 0.0);
+
+for (var c = 0u; c < 3u; c++) {
+    // Wang Hash (Thomas Wang, 2007)
+    var s = i + c * 1000u;
+    s = (s ^ 61u) ^ (s >> 16u);
+    s = s + (s << 3u);
+    s = s ^ (s >> 4u);
+    s = s * 0x27d4eb2du;
+    s = s ^ (s >> 15u);
+
+    noise[c] = f32(s % 256u) / 256.0;
+}
+
+let t = 0.3;
+let col = vec3f(r, g, b) * (1.0 - t) + noise * t;
+
+return vec4f(col, a);
+</pre>
+        </div>
+    </div>
+
+    <!-- Infos button / div -->
+
+    <button id="infos_Btn"> Infos </button>
+    <div id="infos_Div" class="rightScroll" style="display: none;">
+
+        <h3> Given variables </h3>
+
+        <div>
+            <code>r g b a</code>
+            &nbsp; [0,1] &nbsp; f32 &nbsp; immutable &nbsp; not linearized
+        </div>
+        <div>
+            <code>x y i W H</code>
+            &nbsp; u32 &nbsp; immutable
+        </div>
+        <div>
+            <code>u v</code>
+            &nbsp; [0,1] &nbsp; f32 &nbsp; immutable
+        </div>
+        <div>
+            return variable
+            <code>vec4f()</code>
+        </div>
+
+        <hr>
+
+        <h3> WGSL Basics </h3>
+        <br>
+
+        <h4> Primitives </h4>
+
+        <table>
+            <tr>
+                <th> name </th>
+                <th> explicit </th>
+                <th> implicit </th>
+                <th> cast </th>
+            </tr>
+            <tr>
+                <td><code>u32</code></td>
+                <td><code>78u</code></td>
+                <td><code>78</code></td>
+                <td><code>u32(v)</code></td>
+            </tr>
+            <tr>
+                <td><code>i32</code></td>
+                <td><code>78i</code></td>
+                <td></td>
+                <td><code>i32(v)</code></td>
+            </tr>
+            <tr>
+                <td><code>f32</code></td>
+                <td><code>78f</code></td>
+                <td><code>78.0</code></td>
+                <td><code>f32(v)</code></td>
+            </tr>
+            <tr>
+                <td><code>f16</code></td>
+                <td><code>78h</code></td>
+                <td></td>
+                <td><code>f16(v)</code></td>
+            </tr>
+            <tr>
+                <td><code>bool</code></td>
+                <td><code>true</code></td>
+                <td></td>
+                <td><code>bool(v)</code></td>
+            </tr>
+        </table>
+
+        <table>
+            <tr>
+                <td><code>78</code></td>
+                <td> decimal </td>
+            </tr>
+            <tr>
+                <td><code>0xF078</code></td>
+                <td> hexadecimal </td>
+            </tr>
+            <tr>
+                <td></td>
+                <td> binary is not supported </td>
+            </tr>
+        </table>
+
+        <table>
+            <tr>
+                <td><code>var</code></td>
+                <td> mutable </td>
+                <td> execution time </td>
+            </tr>
+            <tr>
+                <td><code>let</code></td>
+                <td> immutable </td>
+                <td> execution time </td>
+            </tr>
+            <tr>
+                <td><code>const</code></td>
+                <td> immutable </td>
+                <td> compilation time </td>
+            </tr>
+        </table>
+
+        <h4> Array </h4>
+        <code>array&lt;<i>T</i>, <i>N</i>&gt;</code><br>
+        <code>array&lt;u32, 4&gt;(1u, 2u, 3u);</code><br>
+        <code>const arr = array&lt;u32, 4&gt;(1u, 2u, 3u);</code>
+
+        <h4> Vector </h4>
+        <code>vec<i>NT</i></code><br>
+        <code>vec3f(1.2, 3.4, 5.6);</code><br>
+        <code>const vec = vec3f(1.2, 3.4, 5.6);</code>
+
+        <table>
+            <tr>
+                <th>1st</th>
+                <th>2nd</th>
+                <th>3rd</th>
+                <th>4th</th>
+            </tr>
+            <tr>
+                <td><code>v[0]</code></td>
+                <td><code>v[1]</code></td>
+                <td><code>v[2]</code></td>
+                <td><code>v[3]</code></td>
+            </tr>
+            <tr>
+                <td><code>v.x</code></td>
+                <td><code>v.y</code></td>
+                <td><code>v.z</code></td>
+                <td><code>v.w</code></td>
+            </tr>
+            <tr>
+                <td><code>v.r</code></td>
+                <td><code>v.g</code></td>
+                <td><code>v.b</code></td>
+                <td><code>v.a</code></td>
+            </tr>
+        </table>
+
+        <h4> Matrix (column-major!) </h4>
+        <code>mat<i>NT</i></code><br>
+        <code>mat2x3u(1, 2, 3, 4, 5, 6);</code><br>
+        <code>const M = mat2x3u(1, 2, 3, 4, 5, 6);</code><br>
+        Here: <code>M[0]</code> returns <code>vec3f</code> and 
+        <code>M[0] = vec3u(7, 8, 9)</code> modifies <code>M</code>
+        <table>
+            <tr>
+                <td><code>M[0][0]</code> -> <code>1</code></td>
+                <td><code>M[1][0]</code> -> <code>4</code></td>
+            </tr>
+            <tr>
+                <td><code>M[0][1]</code> -> <code>2</code></td>
+                <td><code>M[1][1]</code> -> <code>5</code></td>
+            </tr>
+            <tr>
+                <td><code>M[0][2]</code> -> <code>3</code></td>
+                <td><code>M[1][2]</code> -> <code>6</code></td>
+            </tr>
+        </table>
+
+        <h4> Struct </h4>
+        <code>struct</code><br>
+        <code>struct Foo { x: f32, y: f32 }</code>
+
+        <hr>
+
+        <h3> Functions </h3>
+
+        <h4> Math </h4>
+        <div>
+            <code>abs(x)</code>
+            <code>sign(x)</code>
+            <code>floor(x)</code>
+            <code>ceil(x)</code>
+            <code>round(x)</code>
+            <code>fract(x)</code>
+            <code>sqrt(x)</code>
+            <code>pow(x,y)</code>
+            <code>log(x)</code>
+            <code>log2(x)</code>
+            <code>exp(x)</code>
+            <code>exp2(x)</code>
+        </div>
+
+        <h4> Trigonometry </h4>
+        <div>
+            <code>sin(x)</code>
+            <code>cos(x)</code>
+            <code>tan(x)</code>
+            <code>asin(x)</code>
+            <code>acos(x)</code>
+            <code>atan(x)</code>
+            <code>atan2(y,x)</code>
+        </div>
+
+        <h4> Hyperbolic </h4>
+        <div>
+            <code>sinh(x)</code>
+            <code>cosh(x)</code>
+            <code>tanh(x)</code>
+            <code>asinh(x)</code>
+            <code>acosh(x)</code>
+            <code>atanh(x)</code>
+        </div>
+
+        <h4> Angles </h4>
+        <div>
+            <code>radians(deg)</code>
+            <code>degrees(rad)</code>
+        </div>
+
+        <h4> Clamp / interpolation </h4>
+        <div>
+            <code>min(a,b)</code>
+            <code>max(a,b)</code>
+            <code>clamp(x,min,max)</code>
+            <code>mix(a,b,t)</code>
+            <code>smoothstep(a,b,x)</code>
+            <code>step(edge,x)</code>
+            <code>select(b,a,cond)</code>
+        </div>
+
+        <h4> Vector </h4>
+        <div>
+            <code>dot(a,b)</code>
+            <code>cross(a,b)</code>
+            <code>length(v)</code>
+            <code>normalize(v)</code>
+            <code>distance(a,b)</code>
+            <code>reflect(e,n)</code>
+            <code>refract(e,n,eta)</code>
+            <code>faceForward(n,i,ref)</code>
+            <code>all(v)</code>
+            <code>any(v)</code>
+        </div>
+
+        <h4> Matrix </h4>
+        <div>
+            <code>transpose(M)</code>
+            <code>determinant(M)</code>
+        </div>
+
+
+        <h3> Operator </h3>
+
+        <table style="text-align: center;">
+            <tr>
+                <th></th>
+                <th> Primitive </th>
+                <th> Vector </th>
+                <th> Matrix </th>
+            </tr>
+            <tr>
+                <td><code>+</code></td>
+                <td> ✅ </td>
+                <td> ✅ </td>
+                <td> ✅ H </td>
+            </tr>
+            <tr>
+                <td><code>-</code></td>
+                <td> ✅ </td>
+                <td> ✅ </td>
+                <td> ✅ H </td>
+            </tr>
+            <tr>
+                <td><code>*</code></td>
+                <td> ✅ </td>
+                <td> ✅ </td>
+                <td> ✅ MM </td>
+            </tr>
+            <tr>
+                <td><code>/</code></td>
+                <td> ✅ </td>
+                <td> ✅ </td>
+                <td> ❌ </td>
+            </tr>
+            <tr>
+                <td><code>%</code></td>
+                <td> ✅ </td>
+                <td> ❌ </td>
+                <td> ❌ </td>
+            </tr>
+        </table>
+        <table style="text-align: center;">
+            <tr>
+                <th></th>
+                <th> Primitive </th>
+                <th> Vector </th>
+                <th> Matrix </th>
+            </tr>
+            <tr>
+                <td><code>==</code></td>
+                <td> ✅ </td>
+                <td> ✅ B </td>
+                <td> ❌ </td>
+            </tr>
+            <tr>
+                <td><code>!=</code></td>
+                <td> ✅ </td>
+                <td> ✅ B </td>
+                <td> ❌ </td>
+            </tr>
+            <tr>
+                <td><code>&lt;</code></td>
+                <td> ✅ </td>
+                <td> ✅ B </td>
+                <td> ❌ </td>
+            </tr>
+            <tr>
+                <td><code>&gt;</code></td>
+                <td> ✅ </td>
+                <td> ✅ B </td>
+                <td> ❌ </td>
+            </tr>
+            <tr>
+                <td><code>&lt;=</code></td>
+                <td> ✅ </td>
+                <td> ✅ B </td>
+                <td> ❌ </td>
+            </tr>
+            <tr>
+                <td><code>&gt;=</code></td>
+                <td> ✅ </td>
+                <td> ✅ B </td>
+                <td> ❌ </td>
+            </tr>
+        </table>
+
+        Vector compare:
+        <code>all(a == b)</code>
+        <code>any(a == b)</code>
+
+        <table style="text-align: center;">
+            <tr>
+                <th></th>
+                <th> Primitive </th>
+                <th> Vector </th>
+                <th> Matrix </th>
+            </tr>
+            <tr>
+                <td><code>&&</code></td>
+                <td> ✅ bool </td>
+                <td> ❌ </td>
+                <td> ❌ </td>
+            </tr>
+            <tr>
+                <td><code>||</code></td>
+                <td> ✅ bool </td>
+                <td> ❌ </td>
+                <td> ❌ </td>
+            </tr>
+            <tr>
+                <td><code>!</code></td>
+                <td> ✅ bool </td>
+                <td> ❌ </td>
+                <td> ❌ </td>
+            </tr>
+        </table>
+        <table style="text-align: center;">
+            <tr>
+                <th></th>
+                <th> Primitive </th>
+                <th> Vector </th>
+                <th> Matrix </th>
+            </tr>
+            <tr>
+                <td><code>&</code></td>
+                <td> ✅ int </td>
+                <td> ✅ int </td>
+                <td> ❌ </td>
+            </tr>
+            <tr>
+                <td><code>|</code></td>
+                <td> ✅ int </td>
+                <td> ✅ int </td>
+                <td> ❌ </td>
+            </tr>
+            <tr>
+                <td><code>^</code></td>
+                <td> ✅ int </td>
+                <td> ✅ int </td>
+                <td> ❌ </td>
+            </tr>
+            <tr>
+                <td><code>~</code></td>
+                <td> ✅ int </td>
+                <td> ✅ int </td>
+                <td> ❌ </td>
+            </tr>
+            <tr>
+                <td><code>&lt;&lt;</code></td>
+                <td> ✅ int </td>
+                <td> ✅ int </td>
+                <td> ❌ </td>
+            </tr>
+            <tr>
+                <td><code>&gt;&gt;</code></td>
+                <td> ✅ int </td>
+                <td> ✅ int </td>
+                <td> ❌ </td>
+            </tr>
+        </table>
+        <span>
+            H: Hadamard &emsp; 
+            MM: matrix multiplication &emsp; 
+            B: vector of booleans &emsp; 
+            int: integer only &emsp; 
+            bool: scalar operands only
+        </span>
+
+        <h4> Cast </h4>
+        <div>
+            <code>f32(x)</code>
+            <code>f16(x)</code>
+            <code>u32(x)</code>
+            <code>i32(x)</code>
+        </div>
+
+        <h4> Reverved tokens </h4>
+        <div>
+            <code>var</code>
+            <code>let</code>
+            <code>fn</code>
+            <code>return</code>
+            <code>if</code>
+            <code>else</code>
+            <code>loop</code>
+            <code>for</code>
+            <code>while</code>
+            <code>break</code>
+            <code>continue</code>
+            <code>switch</code>
+            <code>case</code>
+            <code>default</code>
+            <code>struct</code>
+            <code>type</code>
+            <code>alias</code>
+            <code>const</code>
+            <code>override</code>
+            <code>true</code>
+            <code>false</code>
+            <code>in</code>
+            <code>out</code>
+            <code>mod</code>
+            <code>and</code>
+            <code>or</code>
+            <code>not</code>
+            <code>discard</code>
+            <code>enable</code>
+            <code>requires</code>
+            <code>diagnostic</code>
+        </div>
+    </div>
+
+    <script>
+
+        // DOM WIRING
+        const customFunction_Inp = document.getElementById('customFunction_Inp');
+        const layout_Btn = document.getElementById('layout_Btn');
+        const canvas = document.getElementById('finalImg_Cvs');
+        const ctx = canvas.getContext('webgpu');
+
+
+        // UI
+        let leftRight = window.innerWidth > window.innerHeight;
+        layout_Btn.onclick = () => {
+            if(leftRight) {
+                document.getElementById('theTwoMainWindows_Div').style.flexDirection = 'row';
+                document.getElementById('controls_Div').style.width = '50%';
+                document.getElementById('preview_Div').style.width = '50%';
+            } else {
+                document.getElementById('theTwoMainWindows_Div').style.flexDirection = 'column';
+                document.getElementById('controls_Div').style.width = '100%';
+                document.getElementById('preview_Div').style.width = '100%';
+            }
+            leftRight = !leftRight;
+        };
+        layout_Btn.dispatchEvent(new Event('click'));
+        layout_Btn.dispatchEvent(new Event('click'));
+
+        document.getElementById('basicExamples_Btn').onclick = () => {
+            const div = document.getElementById('basicExamples_Div');
+            div.style.display = div.style.display==='none'? 'flex' : 'none';
+        };
+        document.getElementById('infos_Btn').onclick = () => {
+            const div = document.getElementById('infos_Div');
+            div.style.display = div.style.display==='none'? 'flex' : 'none';
+        };
+        document.getElementById('fontSize_Inp').addEventListener('input', () => {
+            customFunction_Inp.style.fontSize =
+                document.getElementById('fontSize_Inp').value + `px`;
+        });
+
+        document.querySelectorAll(".preset").forEach(elm => {
+            elm.addEventListener("click", () => {
+                customFunction_Inp.value = elm.innerText;
+                main();
+            });
+        });
+
+
+        async function loadWgslScript(wgslScriptPath) {
+            const res = await fetch(wgslScriptPath);
+            return await res.text();
+        }
+
+        async function main() {
+
+            //========//========//========//========//========//========//========//========
+            // INIT WEBGPU
+            //========//========//========//========//========//========//========//========
+
+            if (!navigator.gpu) {
+                alert("WebGPU non supporté dans ce navigateur.");
+                return;
+            }
+            const adapter = await navigator.gpu.requestAdapter();
+            if (!adapter) {
+                alert("Aucun adaptateur GPU trouvé.");
+                return;
+            }
+            const device = await adapter.requestDevice();
+            device.addEventListener('uncapturederror', () => {});
+
+
+            //========//========//========//========//========//========//========//========
+            // IMAGE UPLOAD
+            //========//========//========//========//========//========//========//========
+
+            let W = 0;
+            let H = 0;
+            let srcTexture = null;
+
+            async function loadImageToTexture(file) {
+                if (srcTexture) srcTexture.destroy();
+                const bitmap = await createImageBitmap(file);
+                W = bitmap.width;
+                H = bitmap.height;
+                srcTexture = device.createTexture({
+                    size: [W, H],
+                    format: 'rgba8unorm',
+                    usage:
+                        GPUTextureUsage.TEXTURE_BINDING |   // lisible dans le shader
+                        GPUTextureUsage.COPY_DST |          // on peut y écrire depuis CPU
+                        GPUTextureUsage.RENDER_ATTACHMENT   // nécessaire pour copyExternalImageToTexture
+                });
+                device.queue.copyExternalImageToTexture(
+                    { source: bitmap },
+                    { texture: srcTexture },
+                    [W, H]
+                );
+            }
+
+            document.getElementById('baseImageFile_Inp').onchange = async e => {
+                const file = e.target.files[0];
+                if (!file) return;
+                await loadImageToTexture(file);
+                await runCompute();
+                await renderToCanvas();
+            };
+
+            customFunction_Inp.addEventListener('input', async () => {
+                await runCompute();
+                await renderToCanvas();
+            });
+
+
+
+            //========//========//========//========//========//========//========//========
+            // COMPUTE SHADER --> plutôt COMPUTE USER FILTER ?
+            //========//========//========//========//========//========//========//========
+            // ici on demande au GPU de faire les calculs demandés par l'user
+
+            let dstTexture = null;
+
+            async function runCompute() {
+                if (!srcTexture) return;
+                try {
+
+                    // pipeline
+                    // createComputePipelineAsync()
+                    const pipeline = await device.createComputePipelineAsync({
+                        layout: 'auto',
+                        compute: { 
+                            module: device.createShaderModule({
+                                code:
+                                    (await loadWgslScript('./ImageManipulationGPU_compute.wgsl'))
+                                    .replace(`// CUSTOM CODE`, customFunction_Inp.value)
+                            }), entryPoint: 'main'
+                        }
+                    });
+
+                    // rendre la texture de destination utilisable
+                    // destroy()
+                    if (dstTexture) dstTexture.destroy();
+
+                    // initialiser la texture
+                    // createTexture()
+                    dstTexture = device.createTexture({
+                        size: [W, H],
+                        format: 'rgba8unorm',
+                        usage:
+                            GPUTextureUsage.STORAGE_BINDING |   // le shader peut y écrire
+                            GPUTextureUsage.TEXTURE_BINDING |   // lisible pour le rendu
+                            GPUTextureUsage.COPY_SRC            // on pourra la lire depuis CPU plus tard
+                    });
+
+                    // binding : on branche src et dst sur le shader
+                    // createBindGroup()
+                    const bindGroup = device.createBindGroup({
+                        layout: pipeline.getBindGroupLayout(0),
+                        entries: [
+                            { binding: 0, resource: srcTexture.createView() },
+                            { binding: 1, resource: dstTexture.createView() },
+                        ]
+                    });
+                    // createView() retourne un pointeur (vers la texture) ?
+                    // A ce stade, où est la texture (bytes) ? Côté CPU ou GPU ?
+
+                    // A partir de là je comprends plus rien...
+
+                    // enregistrement des commandes
+                    const encoder = device.createCommandEncoder();
+                    const pass = encoder.beginComputePass();
+                    pass.setPipeline(pipeline);
+                    pass.setBindGroup(0, bindGroup);
+                    pass.dispatchWorkgroups(
+                        Math.ceil(W / 8),
+                        Math.ceil(H / 8)
+                    );
+                    pass.end();
+
+                    // envoi au GPU
+                    device.queue.submit([encoder.finish()]);
+
+                } catch (e) {
+                    return; 
+                }
+            }
+
+
+
+            //========//========//========//========//========//========//========//========
+            // RENDER
+            //========//========//========//========//========//========//========//========
+
+            ctx.configure({
+                device,
+                format: navigator.gpu.getPreferredCanvasFormat(),
+            });
+
+            const renderWGSL = await loadWgslScript('./ImageManipulationGPU_render.wgsl');
+
+            const renderPipeline = await device.createRenderPipelineAsync({
+                layout: 'auto',
+                vertex:   { module: device.createShaderModule({ code: renderWGSL }), entryPoint: 'vert' },
+                fragment: { module: device.createShaderModule({ code: renderWGSL }), entryPoint: 'frag',
+                            targets: [{ format: navigator.gpu.getPreferredCanvasFormat() }] },
+                primitive: { topology: 'triangle-strip' },
+            });
+
+            const sampler = device.createSampler({ magFilter: 'nearest', minFilter: 'nearest' });
+
+            async function renderToCanvas() {
+                if (!dstTexture) return;
+                canvas.width  = W;
+                canvas.height = H;
+                const bindGroup = device.createBindGroup({
+                    layout: renderPipeline.getBindGroupLayout(0),
+                    entries: [
+                        { binding: 0, resource: dstTexture.createView() },
+                        { binding: 1, resource: sampler },
+                    ]
+                });
+                const encoder = device.createCommandEncoder();
+                const pass = encoder.beginRenderPass({
+                    colorAttachments: [{
+                        view: ctx.getCurrentTexture().createView(),
+                        loadOp:  'clear',
+                        storeOp: 'store',
+                        clearValue: { r: 0, g: 0, b: 0, a: 1 },
+                    }]
+                });
+                pass.setPipeline(renderPipeline);
+                pass.setBindGroup(0, bindGroup);
+                pass.draw(4);
+                pass.end();
+                device.queue.submit([encoder.finish()]);
+            }
+
+
+            // ===========================================
+            // SETUP
+            // ===========================================
+
+            try {
+                const response = await fetch('https://www.arthurbourquin.ch/OuaisLesMedias/aras.jpg');
+                const blob = await response.blob();
+                await loadImageToTexture(blob);
+                await runCompute();
+                await renderToCanvas();
+            } catch(e) {}
+
+            customFunction_Inp.dispatchEvent(new Event('input'));
+
+        }
+        main();
+    </script>
+</body>
+</html>

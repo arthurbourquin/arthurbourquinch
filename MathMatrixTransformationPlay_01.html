@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title> 3D Transformation Matrix </title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+            rel="stylesheet">
+        <link
+            href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+            rel="stylesheet">
+        <title>Math</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+            integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+            integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+            crossorigin="anonymous"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+            integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+            onload="renderMathInElement(document.body);"></script>
+        <style>
+            body {
+                font-family: 'Roboto', 'Verdana';
+                color: #ddd;
+                background-color: #222;
+            }
+            section {
+                border-left: 1px solid #444;
+                padding-left: 10px;
+            }
+            table {
+                border-collapse: collapse;
+            }
+            td {
+                width: 120px;
+                height: 30px;
+                text-align: center;
+                border: 1px solid #444;
+                overflow: hidden;
+                font-family: 'Roboto Mono', 'Courier new';;
+            }
+            h1 {
+                font-weight: 100;
+                color: seagreen;
+            }
+            h2 {
+                font-weight: 300;
+                color: grey;
+                letter-spacing: 2px;
+                width: 100%;
+            }
+
+            .module {
+                margin: 5px;
+                padding: 5px;
+                background-color: #00000022;
+                width: fit-content;
+                padding: 10px;
+                border-radius: 10px;
+            }
+
+            .moduleTitle {
+                font-weight: bold;
+                letter-spacing: 2px;
+                color: #ddd3;
+                font-size: 1.2em;
+                margin-bottom: 5px;
+            }
+            .moduleTitle2 {
+                font-weight: bold;
+                color: #ddd6;
+                letter-spacing: 1px;
+                font-size: 1em;
+                margin-bottom: 5px;
+            }
+            .moduleTitle3 {
+                color: #ddd;
+                font-size: 1em;
+            }
+
+            .userInputDiv {
+                display: flex;
+                flex-direction: row;
+                flex-wrap: nowrap;
+                gap: 10px;
+            }
+            .subUserInputDiv {
+                display: flex;
+                flex-direction: column;
+            }
+            .labelInput {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                padding: 5px;
+            }
+            .valueDisplayer {
+                padding: 0px 5px;
+                width: 30px;
+            }
+            input[type='range'] {
+                width: 80px;
+            }
+            input {
+                color: #ddd;
+                background-color: #222;
+                border: 1px solid #444;
+            }
+
+            .latex {
+                width: fit-content;
+            }
+        </style>
+    </head>
+    <body>
+        <h1> 3D Transformation Matrix </h1>
+
+        <section>
+
+            <h2> Play </h2>
+
+            <div class="module">
+                <div class="moduleTitle"> Transformation </div>
+                <div id="transform_Div" class="userInputDiv"></div>
+            </div>
+
+            <div class="module">
+                <div class="moduleTitle"> Point </div>
+                <div id="point_Div" class="subUserInputDiv"></div>
+            </div>
+
+            <div class="module">
+                <div class="moduleTitle"> Transformation Matrix </div>
+                <div id="matrix_Disp"></div>
+            </div>
+
+
+            <script>
+
+                //========//========//========//========//========//========//========//========
+                // NAMING
+                //========//========//========//========//========//========//========//========
+                //
+                // MATRICES
+                //
+                // Transformation Matrix `Tm` mat4x4 ; `Tm` = `Lm` * `Rm` * `Sm`
+                // Translation Matrix    `Lm` mat4x4
+                // Rotation Matrix       `Rm` mat4x4 ; `Rm` = `RXm` * `RYm` * `RZm`
+                // Scale Matrix          `Sm` mat4x4
+                //
+                //
+                // INPUTS
+                //
+                // Transform     `T`  3 x 3 values
+                //
+                // SubTransform       Location or Rotation or Scale
+                // Location      `L`  3 values
+                // Rotation      `R`  3 values
+                // Scale         `S`  3 values
+                //
+                // Axe                x, y, z, ...
+                // x             `x`  scalar
+                // y             `y`  scalar
+                // z             `z`  scalar
+
+
+                //========//========//========//========//========//========//========//========
+                // DOM WIRING
+                //========//========//========//========//========//========//========//========
+
+                const matrix_Disp = document.getElementById('matrix_Disp');
+                const transform_Div = document.getElementById('transform_Div');
+
+
+                //========//========//========//========//========//========//========//========
+                // INTERACTIVITY
+                //========//========//========//========//========//========//========//========
+
+                // USER INPUTS
+                const T = {
+                    L: {x: 0, y: 0, z: 0},
+                    R: {x: 0, y: 0, z: 0},
+                    S: {x: 1, y: 1, z: 1}
+                };
+                const TDomain = {
+                    L: {min: -1, max: 1, defaultValue: 0, factor: 1},
+                    R: {min: -1, max: 1, defaultValue: 0, factor: 2 * Math.PI},
+                    S: {min: 0,  max: 1, defaultValue: 1, factor: 1},
+                };
+                // Transformation inputs
+                // sub transform = translation or rotation or scale
+                for(const [subTransformKey, subTransformVal] of Object.entries(T)) {
+                    const subUserInputDiv = document.createElement('div');
+                    transform_Div.appendChild(subUserInputDiv);
+                    subUserInputDiv.className = 'subTransform_Div';
+                    const title =
+                        subTransformKey === 'L' ? 'Translation' :
+                        subTransformKey === 'R' ? 'Rotation (×2π)' :
+                        subTransformKey === 'S' ? 'Scale' :
+                        'Unknown subtransform type'
+                    ;
+
+                    const titleDiv = document.createElement('div');
+                    titleDiv.className = 'moduleTitle2';
+                    titleDiv.innerText = title;
+                    subUserInputDiv.appendChild(titleDiv);
+
+                    for(const axeKey of ['x','y','z']) {
+
+                        const labelInput = document.createElement('span');
+                        subUserInputDiv.appendChild(labelInput);
+                        labelInput.className = 'labelInput';
+
+                        const labelElm = document.createElement('div');
+                        labelElm.className = 'moduleTitle3';
+                        labelElm.innerText = axeKey;
+                        labelInput.appendChild(labelElm);
+
+                        const inpRange = document.createElement('input');
+                        labelInput.appendChild(inpRange);
+                        inpRange.type = 'range';
+                        inpRange.min = TDomain[subTransformKey].min;
+                        inpRange.max = TDomain[subTransformKey].max;
+                        const range = TDomain[subTransformKey].max - TDomain[subTransformKey].min;
+                        inpRange.step = range / 1000;
+                        inpRange.value = TDomain[subTransformKey].defaultValue;
+
+                        const inpNum = document.createElement('input');
+                        labelInput.appendChild(inpNum);
+                        inpNum.className = 'valueDisplayer';
+                        inpNum.value = TDomain[subTransformKey].defaultValue;
+
+                        inpRange.addEventListener('input', () => {
+                            inpNum.value = inpRange.value;
+                            T[subTransformKey][axeKey] =
+                                parseFloat(inpRange.value) *
+                                TDomain[subTransformKey].factor
+                            ;
+                            UPDATE();
+                        });
+
+                        inpNum.addEventListener('input', () => {
+                            const val = parseFloat(inpNum.value);
+                            if(isNaN(val)) return;
+                            inpRange.value = inpNum.value;
+                            T[subTransformKey][axeKey] =
+                                parseFloat(inpNum.value) *
+                                TDomain[subTransformKey].factor
+                            ;
+                            UPDATE();
+                        });
+                    }
+                }
+                // Point inputs
+                for(const axeKey of ['x','y','z']) {
+
+                    const labelInput = document.createElement('span');
+                    point_Div.appendChild(labelInput);
+                    labelInput.className = 'labelInput';
+
+                    const labelElm = document.createElement('div');
+                    labelElm.className = 'moduleTitle3';
+                    labelElm.innerText = axeKey;
+                    labelInput.appendChild(labelElm);
+
+                    const inpRange = document.createElement('input');
+                    labelInput.appendChild(inpRange);
+                    inpRange.type = 'range';
+                    inpRange.min = TDomain.L.min;
+                    inpRange.max = TDomain.L.max;
+                    const range = TDomain.L.max - TDomain.L.min;
+                    inpRange.step = range / 1000;
+                    inpRange.value = TDomain.L.defaultValue;
+
+                    const inpNum = document.createElement('input');
+                    labelInput.appendChild(inpNum);
+                    inpNum.className = 'valueDisplayer';
+                    inpNum.value = TDomain.L.defaultValue;
+
+                    inpRange.addEventListener('input', () => {
+                        inpNum.value = inpRange.value;
+                        T.L[axeKey] = parseFloat(inpRange.value);
+                        UPDATE();
+                    });
+
+                    inpNum.addEventListener('input', () => {
+                        const val = parseFloat(inpNum.value);
+                        if(isNaN(val)) return;
+                        inpRange.value = inpNum.value;
+                        T.L[axeKey] = parseFloat(inpRange.value);
+                        UPDATE();
+                    });
+                }
+
+
+                function formatNumber(f32) {
+                    const round = Math.round(f32 * 100) / 100;
+                    let str = String(round);
+                    if(round !== f32)
+                        str += '...';
+                    return str;
+                }
+
+                function displayMatrix(M, htmlContainer) {
+                    htmlContainer.innerHTML = '';
+                    const table = document.createElement('table');
+                    for(let row = 0; row < M.length; row++) {
+                        const tr = document.createElement('tr');
+                        for(let col = 0; col < M[row].length; col++) {
+                            const td = document.createElement('td');
+                            td.innerText = formatNumber(M[row][col]);
+                            tr.appendChild(td);
+                        }
+                        table.appendChild(tr);
+                    }
+                    htmlContainer.appendChild(table);
+                    return table;
+                }
+
+                function UPDATE() {
+                    const Lm = buildLocationMatrix( T.L.x, T.L.y, T.L.z);
+                    const Rm = buildRotationMatrix( T.R.x, T.R.y, T.R.z);
+                    const Sm = buildScaleMatrix(    T.S.x, T.S.y, T.S.z);
+                    const Tm = buildTransformationMatrix(Lm, Rm, Sm);
+                    displayMatrix(Tm, matrix_Disp);
+                }
+
+
+                //========//========//========//========//========//========//========//========
+                // MATRIX
+                //========//========//========//========//========//========//========//========
+
+                // MARTIX BUILD
+
+                function buildLocationMatrix(x,y,z) {
+                    const L = newM4x4(1);
+                    L[0][3] = x; L[1][3] = y; L[2][3] = z;
+                    return L;
+                }
+
+                function buildRotationMatrix(x,y,z) {
+                    const sx = Math.sin(x), cx = Math.cos(x);
+                    const sy = Math.sin(y), cy = Math.cos(y);
+                    const sz = Math.sin(z), cz = Math.cos(z);
+                    const Rx = newM4x4(1);
+                    Rx[1][1] =  cx;  Rx[1][2] = -sx;
+                    Rx[2][1] =  sx;  Rx[2][2] =  cx;
+                    const Ry = newM4x4(1);
+                    Ry[0][0] =  cy;  Ry[0][2] =  sy;
+                    Ry[2][0] = -sy;  Ry[2][2] =  cx;
+                    const Rz = newM4x4(1);
+                    Rz[0][0] =  cz;  Rz[0][1] = -sz;
+                    Rz[1][0] =  sz;  Rz[1][1] =  cz;
+                    const R = newM4x4();
+                    mat4Mults([Rx,Ry,Rz], R);
+                    return R;
+                }
+
+                function buildScaleMatrix(x,y,z) {
+                    const S = newM4x4(1);
+                    S[0][0] = x; S[1][1] = y; S[2][2] = z;
+                    return S;
+                }
+
+                function buildTransformationMatrix(L,R,S) {
+                    const M = newM4x4();
+                    mat4Mults([L,R,S], M);
+                    return M;
+                }
+
+                // MATRIX OPERATIONS
+
+                function newM4x4(type=0) {
+                    const M = new Array(4).fill().map(()=>new Array(4).fill(0));
+                    if(type===1)
+                        M[0][0] = M[1][1] = M[2][2] = M[3][3] = 1;
+                    return M;
+                }
+
+                function mat4Mult(A, B, R) {
+                    for(let i=0; i<4; i++)
+                        for(let j=0; j<4; j++)
+                            R[i][j] = 0;
+                    for(let i=0; i<4; i++)
+                        for(let j=0; j<4; j++)
+                            for(let p=0; p<4; p++)
+                                    R[i][j] += A[i][p] * B[p][j];
+                    return 0;
+                }
+
+                function matCpy(orig, copy) {
+                    for(let i=0;i<orig.length;i++)
+                        for(let j=0;j<orig[i].length;j++)
+                            copy[i][j] = orig[i][j];
+                    return 0;
+                }
+
+                function mat4Mults(M, R) {
+                    const ACC = newM4x4();
+                    matCpy(M[0], ACC);
+                    for(let i = 1; i < M.length; i++) {
+                        mat4Mult(ACC, M[i], R);
+                        matCpy(R, ACC);
+                    }
+                    return 0;
+                }
+
+                //========//========//========//========//========//========//========//========
+                // SETUP
+                //========//========//========//========//========//========//========//========
+
+                UPDATE();
+
+
+
+            </script>
+        </section>
+
+        <section>
+
+            <h2> Math </h2>
+
+            <h3> TRS - Euler XYZ - 4x4 </h3>
+
+            <p>
+                Meeting industry standards
+            </p>
+            <p>
+                <b> TRS : Translation Rotation Scale </b>
+            </p>
+            <p>
+                The transformation matrice is computed by multipling,
+                in this order, the 3 transformation sub-matrices 
+                (translation, rotation and scale matrices).
+                \[ M = T \cdot R \cdot S \]
+            </p>
+            <p>
+                <b> XYZ </b>
+            </p>
+            <p>
+                Rotation transformation (sub-)matrix is computed by multipling,
+                in this axis order, the 3 rotation transformation matrices.
+                This is called an Euler rotation, 
+                this is not a quaternion rotation nor an axis angle rotation.
+            </p>
+            <p>
+                <b> 4x4 </b>
+            </p>
+            <p>
+                All matrices are 4 by 4, meeting industry standards
+                and compputation effectiveness.
+                If it mostly serve affine transformations purpose,
+                it allows homogenous transformations and 
+                2D homographic projections.
+            </p>
+            <p>
+                We express transformation by converting 3D points \( \mathbf{p} \)
+                to 4D vectors \( \mathbf{v} \) and converting back result 
+                to 3D point as:
+                \[ \mathbf{v}' = M \cdot \mathbf{v} \]
+                where
+                \[
+                    \mathbf{p} = (x,y,z) \quad;\quad 
+                    \mathbf{v} = \begin{bmatrix} x \\ y \\ z \\ 1 \end{bmatrix}  \quad;\quad 
+                    \mathbf{v}' = \begin{bmatrix} x' \\ y' \\ z' \\ w' \end{bmatrix} \quad;\quad 
+                    \mathbf{p}' = \left( \frac{x'}{w'}, \frac{y'}{w'}, \frac{z'}{w'} \right)
+                \]
+            </p>
+            <p>
+                For affine transformation &ensp;\( w' = 1 \)&ensp; so
+                &ensp;\( \mathbf{p}' = (x',y',z') \)
+            </p>
+            <p style="color: grey;">
+                Note that for regluar 3D affine transformation,
+                we usually use:
+                \[ \mathbf{p}' = M \cdot \mathbf{p} + \mathbf{t} \]
+                with \( M \), a 3 by 3 matrix and 3D points
+                &ensp;\( \mathbf{p}' \), \( \mathbf{p} \) and \( \mathbf{t} \).
+                To be more precise and rigorous:
+                \[ {\mathbf{p}'}^\top = M \cdot \mathbf{p}^\top + \mathbf{t}^\top \]
+            </p>
+
+            <hr>
+
+            <div class="latex">
+                \[ M = T \cdot R \cdot S \]
+            </div>
+
+            <div class="latex">
+                \[
+                    T =
+                    \left[ 
+                    \begin{array}{cccc}
+                    \green{1} &  \gray{0}  &  \gray{0}  &  s_x   \\
+                    \gray{0}  &  \green{1} &  \gray{0}  &  s_y   \\
+                    \gray{0}  &  \gray{0}  &  \green{1} &  s_z   \\
+                    \gray{0}  &  \gray{0}  &  \gray{0}  &  \green{1}
+                    \end{array}
+                    \right]
+                \]
+            </div> 
+
+            <div class="latex">
+                \[ R = R_x \cdot R_y \cdot R_z \]
+            </div>
+
+            <div class="latex">
+                \[
+                    R_x =
+                    \left[ 
+                    \begin{array}{cccc}
+                    \green{1} &   \gray{0}  &   \gray{0}  &   \gray{0}  \\
+                    \gray{0}  &   c         &  -s         &   \gray{0}  \\
+                    \gray{0}  &   s         &   c         &   \gray{0}  \\
+                    \gray{0}  &   \gray{0}  &   \gray{0}  &   \green{1}
+                    \end{array}
+                    \right]
+                    \quad;\quad
+                    \begin{cases}
+                    s = \sin r_x \\
+                    c = \cos r_x 
+                    \end{cases}
+                \]
+            </div>
+            <div class="latex">
+                \[
+                    R_y =
+                    \left[ 
+                    \begin{array}{cccc}
+                    c          &  \gray{0}  &  s         &  \gray{0}  \\
+                    \gray{0}   &  \green{1} &  \gray{0}  &  \gray{0}  \\
+                    -s         &  \gray{0}  &  c         &  \gray{0}  \\
+                    \gray{0}   &  \gray{0}  &  \gray{0}  &  \green{1}
+                    \end{array}
+                    \right]
+                    \quad;\quad
+                    \begin{cases}
+                    s = \sin r_y \\
+                    c = \cos r_y 
+                    \end{cases}
+                \]
+            </div>
+
+            <div class="latex">
+                \[
+                    R_z =
+                    \left[ 
+                    \begin{array}{cccc}
+                    c         &  -s        &  \gray{0}  &  \gray{0}  \\
+                    s         &  c         &  \gray{0}  &  \gray{0}  \\
+                    \gray{0}  &  \gray{0}  &  \green{1} &  \gray{0}  \\
+                    \gray{0}  &  \gray{0}  &  \gray{0}  &  \green{1}
+                    \end{array}
+                    \right]
+                    \quad;\quad
+                    \begin{cases}
+                    s = \sin r_z \\
+                    c = \cos r_z
+                    \end{cases}
+                \]
+            </div>
+
+            <div class="latex">
+                \[
+                    S =
+                    \left[ 
+                    \begin{array}{l}
+                    t_x       &  \gray{0}  &  \gray{0}  &  \gray{0}  \\
+                    \gray{0}  &  t_y       &  \gray{0}  &  \gray{0}  \\
+                    \gray{0}  &  \gray{0}  &  t_z       &  \gray{0}  \\
+                    \gray{0}  &  \gray{0}  &  \gray{0}  &  \green{1}
+                    \end{array}
+                    \right]
+                \]
+            </div>
+
+            <h3> Compute point transformation </h3>
+
+            <div class="latex">
+                \[
+                p' = 
+                M
+                \cdot
+                \begin{bmatrix} x \\ y \\ z \\ 1 \end{bmatrix}
+                \quad;\quad p = (x,y,z)
+                \]
+            </div>
+
+
+        </section>
+
+
+    </body>
+</html>

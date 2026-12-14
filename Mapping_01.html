@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <title>Mapping</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <link rel="stylesheet" href="Math2.css">
+    <style>
+        :root {
+            /* Tohm Colors 3 */
+            --tc-red: #dd3322;
+            --tc-brown: #885533;
+            --tc-orange: #ee6611;
+            --tc-yellow: #eeaa00;
+            --tc-lightgreen: #66aa44;
+            --tc-darkgreen: #117744;
+            --tc-cyan: #2266dd;
+            --tc-purple: #aa66cc;
+            --tc-rose: #ff8899;
+
+            /* Latex basic colors */
+            --latex-red: #e00030;
+            --latex-green: #28ae7b;
+            --latex-blue: #6595ed;
+            --latex-orange: #ffa502;
+            --latex-violet: #9d39be;
+            --latex-gray: #808080;
+            --latex-pink: #ff00af;
+        }
+
+        th,
+        td {
+            border: 1px solid #444;
+            padding: 10px 20px;
+        }
+
+        th {
+            font-weight: bold;
+            background-color: #444;
+        }
+
+        
+    </style>
+</head>
+
+<body>
+
+    <h1>Mapping / Projections</h1>
+
+    <section>
+        <table>
+            <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>\( \lambda = 0 \)<br>\( \varphi = 0 \)</td>
+            </tr>
+            <tr>
+                <td><b> Geography </b></td>
+                <td>longitude<br>\( \lambda \in \left[ -\pi, \pi \right] \)</td>
+                <td>latitude<br>\( \varphi \in \left[ -\frac{\pi}{2}, \frac{\pi}{2} \right] \)</td>
+                <td>
+                    \[
+                    \begin{cases}
+                    x = r ~ \cos \lambda ~ \sin ( \varphi + \tfrac{1}{2} ) \\[0.5em]
+                    y = r ~ \sin \lambda ~ \sin ( \varphi + \tfrac{1}{2} ) \\[0.5em]
+                    z = r ~ \cos ( \varphi + \tfrac{1}{2} )
+                    \end{cases}
+                    \]
+                </td>
+                <td>
+                    \[
+                    \begin{aligned}
+                    & \lambda = \text{atan2}(y, x) \\[1em]
+                    & \varphi = \arccos(\hat{v} \cdot \hat{z}) - \tfrac{1}{2} \pi \\[1em]
+                    & r = \sqrt{x^2 + y^2 + z^2} \\[1em]
+                    & \gray{
+                        \vec{v} = (x, y, z)
+                        \quad
+                        \vec{z} = (0, 0, -1)
+                    }
+                    \end{aligned}
+                    \]
+                </td>
+                <td>pole<br>\( \vec{z} = (0,0,1) \)</td>
+                <td>\( x = -1 \)<br>\( y = 0 \)<br>\( z = 0 \)</td>
+            </tr>
+            <tr>
+                <td><b> Spherical Math </b></td>
+                <td>azimuthal angle<br>\( \theta \in \left[ -\pi, \pi \right] \)</td>
+                <td>polar angle<br>\( \varphi \in \left[ 0, \pi \right] \)</td>
+                <td>
+                    \[
+                    \begin{cases}
+                    x = r ~ \cos \theta ~ \sin \varphi \\[0.5em]
+                    y = r ~ \sin \theta ~ \sin \varphi \\[0.5em]
+                    z = r ~ \cos \varphi
+                    \end{cases}
+                    \]
+                </td>
+                <td>
+                    \[
+                    \begin{aligned}
+                    & \theta = \text{atan2}(y, x) \\[1em]
+                    & \varphi = \arccos(\hat{v} \cdot \hat{z}) \\[1em]
+                    & r = \sqrt{x^2 + y^2 + z^2} \\[1em]
+                    & \gray{
+                        \vec{v} = (x, y, z)
+                        \quad
+                        \vec{z} = (0, 0, 1)
+                    }
+                    \end{aligned}
+                    \]
+                </td>
+                <td></td>
+            </tr>
+            <tr>
+                <td><b> Spherical Physic </b></td>
+                <td>azimuthal angle<br>\( \varphi \in \left[ -\pi, \pi \right] \)</td>
+                <td>polar angle<br>\( \theta \in \left[ 0, \pi \right] \)</td>
+                <td>
+                    \[
+                    \begin{cases}
+                    x = r ~ \cos \varphi ~ \sin \theta \\[0.5em]
+                    y = r ~ \sin \varphi ~ \sin \theta \\[0.5em]
+                    z = r ~ \cos \theta
+                    \end{cases}
+                    \]
+                </td>
+                <td>
+                    \[
+                    \begin{aligned}
+                    & \varphi = \text{atan2}(y, x) \\[1em]
+                    & \theta = \arccos(\hat{v} \cdot \hat{z}) \\[1em]
+                    & r = \sqrt{x^2 + y^2 + z^2} \\[1em]
+                    & \gray{
+                        \vec{v} = (x, y, z)
+                        \quad
+                        \vec{z} = (0, 0, 1)
+                    }
+                    \end{aligned}
+                    \]
+                </td>
+                <td></td>
+            </tr>
+            <tr>
+                <td><b> General </b></td>
+                <td></td>
+                <td></td>
+                <td>
+                    \[ \orange{\text{2D}} \; \blue{\text{3D}} \; \green{\text{4D}} \; \dots \]
+                    \[
+                    \begin{cases}
+                    \orange{a = r ~ \sin \alpha} ~ \blue{\sin \beta} ~ \green{\sin \gamma} \dots \\[0.5em]
+                    \orange{b = r ~ \cos \alpha} ~ \blue{\sin \beta} ~ \green{\sin \gamma} \dots \\[0.5em]
+                    \blue{c = r ~ \cos \beta} ~ \green{\sin \gamma} \dots \\[0.5em]
+                    \green{d = r ~ \cos \gamma} \dots \\[0.5em]
+                    \dots
+                    \end{cases}
+                    \]
+                </td>
+                <td></td>
+                <td></td>
+            </tr>
+        </table>
+    </section>
+
+    <section>
+
+        <h2>Spherical / Polar / Cartesian</h2>
+
+        <table id="tableNoWrap">
+            <tr>
+                <td></td>
+                <td>system used in this page</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr>
+                <th>geography</th>
+                <th>spherical math</th>
+                <th>spherical physic</th>
+                <th>equirectangular projection</th>
+            </tr>
+            <tr>
+                <td>longitude \[ \lambda \gray{\in [-\pi, \pi]} \]</td>
+                <td>azimuthal angle \[ \theta \gray{\in [-\pi, \pi]} \]</td>
+                <td>azimuthal angle \[ \varphi \gray{\in [-\pi, \pi]} \]</td>
+                <td>
+                    lateral
+                    \[ x \gray{\in [0, \text{width}[} \]
+                    \[ u \gray{\in [0, 1]} \]
+                </td>
+            </tr>
+            <tr>
+                <td>latitude \[ \varphi \gray{\in [-\frac{\pi}{2}, \frac{\pi}{2}]} \]</td>
+                <td>polar angle \[ \varphi \gray{\in [0, \pi]} \]</td>
+                <td>polar angle \[ \theta \gray{\in [0, \pi]} \]</td>
+                <td>
+                    vertical
+                    \[ y \gray{\in [0, \text{height}[} \]
+                    \[ v \gray{\in [0, 1]} \]
+                </td>
+            </tr>
+            </tr>
+            <tr>
+                <td></td>
+                <td>radial distance \[ r \gray{\in [0, \infty[} \]</td>
+                <td>radial distance \[ r \gray{\in [0, \infty[} \]</td>
+                <td></td>
+            </tr>
+        </table>
+    </section>
+    <section>
+        <h2> Blender </h2>
+            <div>
+                <img src="https://www.arthurbourquin.ch/OuaisLesMedias/brown_photostudio_07_1k.jpg" width="256">
+                <br>
+                <img src="https://www.arthurbourquin.ch/OuaisLesMedias/SphericalEquirectangularProjection.png"
+                    width="256">
+                <br>
+                <img src="https://www.arthurbourquin.ch/OuaisLesMedias/SphericalEquirectangularProjection-NodeTree.png"
+                    width="256">
+            </div>
+            <div>
+                <img src="https://www.arthurbourquin.ch/OuaisLesMedias/SphericalEquirectangularProjection2.png"
+                    width="256">
+            </div>
+
+        <table>
+            <tr>
+                <th>a Polar to Cartesian \( f \)</th>
+                <th>a Cartesian to Polar \( f^{-1} \)</th>
+            </tr>
+            <tr>
+                <td>
+                    \[
+                    \begin{aligned}
+                    & u ~~=~~
+                    - \tfrac{1}{2} ~ r ~ \cos (\tau ~ \theta) + \tfrac{1}{2} \\[1em]
+                    & v ~~=~~
+                    \tfrac{1}{2} ~ r ~ \sin (\tau ~ \theta) + \tfrac{1}{2} \\[1em]
+                    \end{aligned}
+                    \]
+                </td>
+                <td>
+                    \[
+                    \begin{aligned}
+                    & \theta ~~=~~
+                    - \frac{\text{atan2}(v - \frac{1}{2}, u - \frac{1}{2})}{ \tau } + \tfrac{1}{2}
+                    \\[1em]
+                    & r ~~=~~
+                    2 \sqrt{(u - \tfrac{1}{2})^2 + (v - \tfrac{1}{2})^2}
+                    \end{aligned}
+                    \]
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <img src="https://arthurbourquin.ch/OuaisLesMedias/Disc.png" width="128" />
+                    <img src="https://arthurbourquin.ch/OuaisLesMedias/DiscCartesianed.png" width="128" />
+                </td>
+                <td>
+                    <img src="https://arthurbourquin.ch/OuaisLesMedias/Grass.png" width="128" />
+                    <img src="https://arthurbourquin.ch/OuaisLesMedias/GrassPolared.png" width="128" />
+                </td>
+            </tr>
+        </table>
+
+        <div>
+            <h3>arctangent 2</h3>
+            \[
+            \text{atan2}(y,x) ~~=~~
+            \begin{cases}
+            \arctan \left({\frac {y}{x}} \right) & \text{if } x \gt 0 \\[1em]
+            \arctan \left({\frac {y}{x}} \right) + \pi & \text{if } x \lt 0 \text{ and } y \geq 0 \\[1em]
+            \arctan \left({\frac {y}{x}} \right) - \pi & \text{if } x \lt 0 \text{ and } y \lt 0 \\[1em]
+            + \frac {\pi }{2} & \text{if } x = 0 \text{ and } y \gt 0 \\[1em]
+            - \frac {\pi }{2} & \text{if } x = 0 \text{ and } y \lt 0 \\[1em]
+            \text{undefined} & \text{if } x = 0 \text{ and } y = 0
+            \end{cases}
+            \]
+        </div>
+
+        <canvas id="atan2_Cvs"></canvas>
+        <script>
+            const cvs = document.getElementById('atan2_Cvs');
+            const D = cvs.width = cvs.height = 200;
+            const r = D / 2;
+            const ctx = cvs.getContext('2d');
+            ctx.fillStyle = ctx.strokeStyle = '#ddd';
+            const t = 0.2;
+            ctx.lineWidth = t;
+            ctx.font = "16px Arial";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            function drawFrac(posX,posY,num,den,sign='') {
+                ctx.fillText(`${sign} –`, posX, posY);
+                ctx.fillText(num, posX + 7, posY - 12);
+                ctx.fillText(den, posX + 7, posY + 12);
+            }
+            function drawAtgYX(posX,posY) {
+                ctx.fillText('atg –', posX, posY);
+                drawFrac(posX + 7, posY, 'y', 'x');
+            }
+            function drawAtgYXPi(posX,posY,sign) {
+                ctx.fillText(`atg – ${sign} π`, posX, posY);
+                drawFrac(posX-7, posY, 'y', 'x');
+            }
+
+            if(true) {
+                const d = 16;
+                const dd = d - 3;
+                const x = r + d;
+                const y = r - d;
+                const red = '#822'; // red
+                const green1 = '#490'; // green 1
+                const green2 = '#250'; //green 2
+                const blue1 = '#049'; // blue 1
+                const blue2 = '#025'; // blue 2
+                const black = 'black';
+
+                ctx.fillStyle = '#222';
+                ctx.fillRect(0,0,D,D);
+
+                ctx.fillStyle = red;
+                ctx.beginPath();
+                ctx.moveTo(x,y);
+                ctx.arc(x,y, r-d, 0, -Math.PI/2, true);
+                ctx.lineTo(x,y);
+                ctx.fill();
+
+                ctx.fillStyle = green1;
+                ctx.fillRect(r-dd, 0, 2*dd, r-d)
+
+                ctx.translate(r,r);
+                ctx.rotate(Math.PI/2);
+                ctx.translate(-r,-r);
+
+                ctx.fillStyle = red;
+                ctx.beginPath();
+                ctx.moveTo(x,y);
+                ctx.arc(x,y, r-d, 0, -Math.PI/2, true);
+                ctx.lineTo(x,y);
+                ctx.fill();
+
+                ctx.fillStyle = red;
+                ctx.fillRect(r-dd, 0, 2*dd, r-d)
+
+                ctx.translate(r,r);
+                ctx.rotate(Math.PI/2);
+                ctx.translate(-r,-r);
+
+                ctx.fillStyle = blue2;
+                ctx.beginPath();
+                ctx.moveTo(x,y);
+                ctx.arc(x,y, r-d, 0, -Math.PI/2, true);
+                ctx.lineTo(x,y);
+                ctx.fill();
+
+                ctx.fillStyle = blue1;
+                ctx.fillRect(r-dd, 0, 2*dd, r-d)
+
+                ctx.translate(r,r);
+                ctx.rotate(Math.PI/2);
+                ctx.translate(-r,-r);
+
+                ctx.fillStyle = green2;
+                ctx.beginPath();
+                ctx.moveTo(x,y);
+                ctx.arc(x,y, r-d, 0, -Math.PI/2, true);
+                ctx.lineTo(x,y);
+                ctx.fill();
+
+                ctx.fillStyle = green2;
+                ctx.fillRect(r-dd, 0, 2*dd, r-d)
+
+                ctx.translate(r,r);
+                ctx.rotate(Math.PI/2);
+                ctx.translate(-r,-r);
+
+                ctx.fillStyle = black;
+                ctx.fillRect(r-dd, r-dd, 2*dd, 2*dd)
+
+                ctx.fillStyle = '#ddd';
+                ctx.fillText('atg', 3*r/2, r);
+                ctx.fillText('atg + π', r/2, 0.7*r);
+                ctx.fillText('atg - π', r/2, 3*r/2);
+                drawFrac(r, r/3, 'π', '2', '+');
+                drawFrac(r, r+2*r/3, 'π', '2', '-');
+            }
+        </script>
+    </section>
+
+</html>

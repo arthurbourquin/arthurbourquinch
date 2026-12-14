@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>  WebGPU 2D Simple </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto Slab', 'Arial';
+            font-size: 12px;
+            font-weight: 300;
+            color: #ddd;
+            background-color: #222;
+        }
+        b { font-weight: 700;}
+
+        canvas {
+            border: 1px solid #444;
+        }
+
+        textarea {
+            color: seagreen;
+            background-color: #111;
+            border: 1px solid #444;
+            width: 100%;
+            height: 100px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <h1> WebGPU 2D Simple </h1>
+
+    <input id="baseImageFile_Inp" type="file" accept="image">
+    <button id="resetCustomFunction_Btn"> reset </button>
+    <br>
+
+    <textarea id="customFunction_Inp">return vec4f(r, g, b, a)</textarea>
+
+    <script>
+        async function WEBGPU2DSIMPLE() {
+            //========//========//========//========//========//========//========//========
+            // ELEMENTS DU DOM
+            //========//========//========//========//========//========//========//========
+
+            const canvas = document.createElement('canvas');
+            document.body.appendChild(canvas);
+            const ctx = canvas.getContext('webgpu');
+
+            const baseImageFile_Inp = document.getElementById('baseImageFile_Inp');
+            const customFunction_Inp = document.getElementById('customFunction_Inp');
+            const resetCustomFunction_Btn = document.getElementById('resetCustomFunction_Btn');
+
+
+
+            //========//========//========//========//========//========//========//========
+            // WEB GPU
+            //========//========//========//========//========//========//========//========
+
+
+
+            // --- VARIABLES GLOBALES ------------------------------------------------------
+
+            let W = 0;
+            let H = 0;
+            let srcTexture = null; // remplie par loadImageToTexture, lue par runCompute
+            let dstTexture = null; // écrite par runCompute, lue par renderToCanvas
+
+
+
+            // --- INIT WEBGPU -------------------------------------------------------------
+
+            // navigator est déjà fourni par l'environnement JS.
+            if (!navigator.gpu) {
+                alert("WebGPU non supporté dans ce navigateur.");
+                return;
+            }
+            // L'adapter n'est qu'une étape intermédiaire pour obtenir le device.
+            const adapter = await navigator.gpu.requestAdapter();
+            if (!adapter) {
+                alert("Aucun adaptateur GPU trouvé.");
+                return;
+            }
+            // device est l'objet central : c'est lui qui pilote depuis le CPU/JS
+            // tout ce qui va être exécuté côté GPU/wgsl.
+            const device = await adapter.requestDevice();
+            // Pour fait taire la console :
+            device.addEventListener('uncapturederror', () => {});
+
+
+
+            // --- IMAGE UPLOAD ------------------------------------------------------------
+
+            // Loader l'image / la texture directement dans la VRAM.
+            async function loadImageToTexture(bitmap) {
+                // Libération de la mémoire en VRAM  ~free().
+                if (srcTexture) srcTexture.destroy();
+                W = bitmap.width;
+                H = bitmap.height;
+                // Allocation mémoire en VRAM et typage  ~malloc()
+                srcTexture = device.createTexture({
+                    size: [W, H],
+                    // Stockage en uint8 mais normalisé / dénormalisé à l'accès :
+                    // si on demande [i] qui vaut 78 en stockage, on récupère ~0.305 en f32
+                    // si on assigne 0.305 à [i], on stockera 78 en uint8
+                    // assigner  1.2 -> stock 255
+                    // assigner -0.3 -> stock 0
+                    format: 'rgba8unorm',
+                    usage:
+                        GPUTextureUsage.TEXTURE_BINDING | // Lisible depuis un shader
+                        GPUTextureUsage.COPY_DST |        // On peut y écrire depuis CPU
+                        GPUTextureUsage.RENDER_ATTACHMENT // Pour copyExternalImageToTexture
+                });
+                // Ecriture  ~memcpy()
+                device.queue.copyExternalImageToTexture(
+                    { source: bitmap },      // Source
+                    { texture: srcTexture }, // Destination
+                    [W, H]
+                    // Pas de redimentionnement possible (faire côté CPU)
+                );
+            }
+
+            baseImageFile_Inp.onchange = async e => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const bitmap = await createImageBitmap(file);
+                await loadImageToTexture(bitmap); // Charger la nouvelle image en VRAM
+                await runCompute();               // Exécuter / appliquer le filtre (GPU)
+                await renderToCanvas();           // Exécuter le rendu / afficher (GPU)
+                // Entre ces trois appels, les textures restent identifiées par leurs
+                // @binding ; il n'y a donc rien à recharger manuellement en VRAM.
+            };
+
+            customFunction_Inp.addEventListener('input', async () => {
+                await runCompute();
+                await renderToCanvas();
+            });
+
+
+
+            // --- RESET CUSTOM CODE -------------------------------------------------------
+
+            resetCustomFunction_Btn.onclick = () => {
+                customFunction_Inp.value = 'return vec4f(r, g, b, a);';
+                customFunction_Inp.dispatchEvent(new Event('input'));
+            }
+
+
+
+
+            // --- GET SHADER CODE ---------------------------------------------------------
+
+            async function getWgslCode(path) {
+                const response = await fetch(path);
+                const code = await response.text();
+                return code;
+            }
+
+
+
+            // --- RENDER SHADER -----------------------------------------------------------
+
+            ctx.configure({
+                device,
+                format: navigator.gpu.getPreferredCanvasFormat(),
+            });
+
+            const wgslRenderCode = await getWgslCode('./WebGpu2DSimple_Render.wgsl');
+
+            // pipeline définit la séquence d'exécution côté GPU.
+            const renderPipeline = await device.createRenderPipelineAsync({
+                // layout: 'auto' laisse createRenderPipelineAsync déduire le layout
+                // à partir des @group/@binding présents dans le code wgsl.
+                layout: 'auto', 
+                // vertex et fragment sont des fonctions.
+                vertex:   {
+                    module: device.createShaderModule({code: wgslRenderCode}),
+                    entryPoint: 'vert'
+                },
+                fragment: {
+                    module: device.createShaderModule({code: wgslRenderCode}),
+                    entryPoint: 'frag',
+                    targets: [{ format: navigator.gpu.getPreferredCanvasFormat() }]
+                    // targets VS passes
+                    // Un même pipeline (coûteux à compiler) peut être réutilisé sur
+                    // plusieurs passes différentes tant que le format des textures
+                    // cibles correspond à ce qui a été déclaré dans targets.
+                    // Le GPU valide juste la compatibilité de format entre les deux
+                    // à l'exécution.
+                },
+                // topology dit au rasterizer comment assembler les vertices consécutifs
+                // émis par vert() en triangles.
+                // Avec triangle-strip et 4 vertices (indices 0,1,2,3), le rasterizer forme
+                // les triangles (0,1,2) puis (1,2,3) -> un quad plein écran, sans buffer de
+                // vertices ni index buffer : vert() génère les positions lui-même à partir
+                // de vertex_index.
+                primitive: { topology: 'triangle-strip' }
+            });
+
+            const sampler = device.createSampler({
+                magFilter: 'nearest', // agrandissement
+                minFilter: 'nearest'  // réduction
+                // seules valeurs possibles : nearest et linear
+            });
+            // A ce stade, texture, sampler et shaders wgsl sont en VRAM, mais rien
+            // ne précise encore à quel binding chacun correspond.
+
+            async function renderToCanvas() {
+                if (!dstTexture) return;
+                canvas.width  = W;
+                canvas.height = H;
+                // Le binding est *le contrat* entre toutes les entités de "où est quoi"
+                // en VRAM.
+                // Autant en wgsl qu'en JS, tout doit être correctement "branché".
+                // On peut voir les @binding comme des adresses logiques en VRAM.
+                const bindGroup = device.createBindGroup({
+                    // Le layout est déduit automatiquement (pipeline.layout = 'auto'),
+                    // ce qui suppose des déclarations wgsl du type :
+                    // @group(0) @binding(0) var src : texture_2d<f32>;
+                    // @group(0) @binding(1) var smp : sampler;
+                    layout: renderPipeline.getBindGroupLayout(0), // 0 est l'index
+                    entries: [
+                        { binding: 0, resource: dstTexture.createView() },
+                        { binding: 1, resource: sampler },
+                    ]
+                });
+                const encoder = device.createCommandEncoder();
+                // Une seule pass ici puisqu'on n'a qu'une seule cible à écrire,
+                // même logique pour colorAttachments qui ne contient qu'une entrée.
+                const pass = encoder.beginRenderPass({
+                    colorAttachments: [{
+                        // Une view c'est un peu comme un cast de buffer, on va interpréter
+                        // une zone de bytes en mémoire ; aussi (par exemple avec les
+                        // mipmap) on va pas regarder la même zone.
+                        view: ctx.getCurrentTexture().createView(),
+                        loadOp:  'clear', // Au load, on clear la texture avec clearValue.
+                        storeOp: 'store', // Garder le résultat (inutile quand transitoire).
+                        clearValue: { r: 0, g: 0, b: 0, a: 1 },
+                    }]
+                });
+                pass.setPipeline(renderPipeline);
+                pass.setBindGroup(0, bindGroup);
+                pass.draw(4); // Dans ce petit exemple 2D, on appelle 4 fois vertex()
+                pass.end();
+                device.queue.submit([encoder.finish()]); // Envoie le tout au GPU
+            }
+
+
+
+            // --- COMPUTE SHADER ---
+
+            async function runCompute() {
+                if (!srcTexture) return;
+                try {
+                    const baseWgslCode = await getWgslCode('./WebGpu2DSimple_Compute.wgsl');
+                    const userCode = customFunction_Inp.value;
+                    const wgslCode = baseWgslCode.replace('return vec4f(r, g, b, a);', userCode);
+
+                    const pipeline = await device.createComputePipelineAsync({
+                        layout: 'auto',
+                        compute: { 
+                            module: device.createShaderModule({code: wgslCode}),
+                            entryPoint: 'main'
+                        }
+                    });
+                    if (dstTexture) dstTexture.destroy();
+                    dstTexture = device.createTexture({
+                        size: [W, H],
+                        format: 'rgba8unorm',
+                        usage:
+                            GPUTextureUsage.STORAGE_BINDING |   // le shader peut y écrire
+                            GPUTextureUsage.TEXTURE_BINDING |   // lisible pour le rendu
+                            GPUTextureUsage.COPY_SRC            // on pourra la lire depuis CPU plus tard
+                    });
+                    const bindGroup = device.createBindGroup({
+                        layout: pipeline.getBindGroupLayout(0),
+                        entries: [
+                            { binding: 0, resource: srcTexture.createView() },
+                            { binding: 1, resource: dstTexture.createView() },
+                        ]
+                    });
+                    const encoder = device.createCommandEncoder();
+                    const pass = encoder.beginComputePass();
+                    pass.setPipeline(pipeline);
+                    pass.setBindGroup(0, bindGroup);
+                    // dispatchWorkgroups(x, y) lance ceil(W/8) * ceil(H/8) workgroups.
+                    // Le "8" ici doit correspondre à @workgroup_size déclaré dans Compute.wgsl
+                    // (probablement @workgroup_size(8,8)).
+                    pass.dispatchWorkgroups(
+                        Math.ceil(W / 8),
+                        Math.ceil(H / 8)
+                    );
+                    pass.end();
+                    device.queue.submit([encoder.finish()]);
+
+                } catch (e) {
+                    console.error(e);
+                    return; 
+                }
+            }
+
+
+            //========//========//========//========//========//========//========//========
+            // SETUP
+            //========//========//========//========//========//========//========//========
+
+
+            let response = await fetch('https://www.arthurbourquin.ch/OuaisLesMedias/aras.jpg');
+            if(!response.ok)
+                response = await fetch('../../img/aras.jpg');
+            if(!response.ok) {
+                console.warn('impossible to load image.');
+                return;
+            }
+            const blob = await response.blob();
+            const bitmap = await createImageBitmap(blob);
+            await loadImageToTexture(bitmap);
+            await runCompute();
+            await renderToCanvas();
+
+        }
+
+        WEBGPU2DSIMPLE();        
+    </script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title> Unicode </title>
+        <meta charset="UTF-8">
+        <style>
+            body {
+                font-family: Arial;
+                color: #ddd;
+                background-color: #222;
+            }
+            #symbols_Div {
+                display: flex;
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 2px;
+            }
+            .bloc {
+                display: flex;
+                flex-direction: row;
+                flex-wrap: nowrap;
+                gap: 5px;
+                border: 1px solid #444;
+            }
+            .bloc:hover {
+                border: 1px solid goldenrod;
+            }
+            .symbol,
+            .code {
+                min-width: 30px;
+                padding: 5px;
+                text-align: center;
+                background-color: #0002;
+            }
+            .code {
+                color: #555;
+            }
+
+            input {
+                color: #ddd;
+                background-color: #222;
+                border: 1px solid #444;
+                width: 50px;
+            }
+
+            button {
+                color: #222;
+                background-color: #ddd;
+                border: 1px solid #ddd;
+                padding: 3px 10px;
+                border-radius: 7px;
+                margin: 2px;
+                font-weight: bold;
+            }
+            button:hover {
+                color: #222;
+                background-color: goldenrod;
+            }
+        </style>
+    </head>
+    <body>
+
+        <div id="presetsButtonDiv"></div>
+
+        <span>
+            from
+            <input id="from" value="0">
+            count
+            <input id="count" value="100">
+        </span>
+
+        <div id="symbols_Div"></div>
+
+
+        <script>
+            const symbols_Div = document.getElementById('symbols_Div');
+            const from = document.getElementById('from');
+            const count = document.getElementById('count');
+
+            function getVal(inp) {
+                const val = parseInt(inp.value, 10);
+                try {
+                    String.fromCodePoint(val);
+                    return val;
+                } catch {;}
+            }
+
+            [from,count].forEach(inp => {
+                inp.addEventListener('input', () => {
+                    const val = getVal(inp);
+                    if(val) {
+                        inp.value = val;
+                        updateUnicodeTable();
+                    } else {
+                        inp.value = 0;
+                    }
+                });
+                inp.addEventListener('wheel', e => {
+                    e.preventDefault();
+                    const val = parseInt(inp.value);
+                    let d = e.deltaY > 0 ? 10 : -10;
+                    if (e.ctrlKey)  d *= 100;
+                    if (e.metaKey)  d *= 100;
+                    if (e.shiftKey) d *= 10;
+                    inp.value = Math.min(Math.max(val + d, 0), 0x10FFFF);
+                    updateUnicodeTable();
+                })
+            });
+
+            function updateUnicodeTable() {
+                const f = getVal(from);
+                const c = getVal(count);
+                symbols_Div.innerHTML = '';
+                for(let i = f; i < f+c; i++) {
+                    const c = String.fromCodePoint(i);
+                    if(c) {
+                        const bloc = document.createElement('span');
+                        symbols_Div.appendChild(bloc);
+                        bloc.className = 'bloc';
+                        const symbol = document.createElement('span');
+                        symbol.className = 'symbol';
+                        symbol.innerText = c;
+                        bloc.appendChild(symbol);
+                        const code = document.createElement('span');
+                        code.className = 'code';
+                        code.innerText = i.toString(16).toUpperCase();
+                        bloc.appendChild(code);
+                        bloc.addEventListener('click', () => {
+                            navigator.clipboard.writeText(symbol.textContent);
+                        });
+                    }
+                }
+            }
+
+            const presetsButtonDiv = document.getElementById('presetsButtonDiv');
+            // Plages utiles
+            const ranges = {
+                emojis:      { from: 0x1F600, count: 80 },   // 😀😁😂🤣😃😄😅😆😉😊
+                arrows:      { from: 0x2190, count: 48 },    // ←↑→↓↔↕↖↗↘↙
+                symbols:     { from: 0x2600, count: 80 },    // ☀☁☂☃☄★☆☯☮☪
+                dingbats:    { from: 0x2700, count: 80 },    // ✀✁✂✃✄✅✆✇✈✉
+                math:        { from: 0x2200, count: 64 },    // ∀∁∂∃∄∅∆∇∈∉
+                greek:       { from: 0x0390, count: 64 },    // αβγδεζηθικλμνξο
+                box:         { from: 0x2500, count: 80 },    // ─━│┃┄┅┆┇┈┉┊┋
+                cyrillic:    { from: 0x0400, count: 80 },    // АБВГДЕЁЖЗИЙКЛ
+                arabic:      { from: 0x0600, count: 80 },    // ءآأؤإئابةتث
+                cjk:         { from: 0x4E00, count: 80 },    // 一丁丂七丄丅丆万
+            };
+            for(const [k,r] of Object.entries(ranges)) {
+                const btn = document.createElement('button');
+                presetsButtonDiv.appendChild(btn);
+                btn.innerText = k;
+                const f = r.from;
+                const c = r.count;
+                btn.onclick = () => {
+                    from.value = f;
+                    count.value = c;
+                    updateUnicodeTable();
+                }
+            }
+
+            updateUnicodeTable();
+        </script>
+    </body>
+</html>

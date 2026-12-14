@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title> Apprendre par coeur </title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="preconnect" hreferW="https://fonts.googleapis.com">
+        <link rel="preconnect" hreferW="https://fonts.gstatic.com" crossorigin>
+        <link hreferW="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+        <style>
+            body {
+                background-color: #222;
+                color: #ddd;
+                font-family: 'Roboto Slab';
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+                font-size: 14px;
+                line-height: 16px;
+            }
+            textarea {
+                background-color: #222;
+                color: #ddd;
+                border: 1px solid #444;
+                width: 100%;
+                font-size: 14px;
+                line-height: 16px;
+            }
+            button {
+                background-color: #888;
+                color: #222;
+                border: 0px;
+                border-radius: 7px;
+                padding: 7px;
+                font-family: 'Roboto Slab';
+                font-weight: 700;
+            }
+            button:hover {
+                background-color: #ddd;
+            }
+            #display_Div {
+                border: 1px solid #444;
+                min-height: 30px;
+                width: 100%;
+                white-space: pre;
+            }
+            input {
+                background-color: #222;
+                color: #ddd;
+                border: 1px solid #444;
+            }
+
+            .bar {
+                display: flex;
+                flex-direction: row;
+                width: 100%;
+                gap: 5px;
+            }
+            .stack {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+            }
+            .sideBySide {
+                display: flex;
+                flex-direction: row;
+                gap: 2px;
+                align-items: center;
+            }
+
+            .debug {
+                font-size: x-small;
+                padding: 2px;
+                border-radius: 0;
+            }
+
+            .icon {
+                filter: brightness(0) opacity(0.8);
+                width: 24px;
+                height: 24px;
+            }
+
+            .iconBtn {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-around;
+            }
+        </style>
+    </head>
+    <body>
+
+        <h1> Apprendre par coeur </h1>
+
+        <div>
+            <div>
+                <input id="showCorrectLine_Cbx" type="checkbox"> Montrer si faux
+                &emsp;
+                Tolérance à l'erreur
+                <input id="errorTolerance_Inp" type="number" style="width: 70px;" step="10" value="10"> %
+            </div>
+        </div>
+
+        <div class="bar">
+            <div id="display_Div"></div>
+            <div class="stack">
+                <button id="showText_Btn" class="iconBtn">
+                    <div> Voir le texte <br> en cours </div>
+                    <img src="https://www.arthurbourquin.ch/OuaisLesMedias/eye.svg" class="icon">
+                </button>
+                <button id="getBackText_Btn" class="iconBtn">
+                    <div> Récupérer le texte en cours </div>
+                </button>
+            </div>
+        </div>
+
+        <div class="bar">
+            <textarea id="line_Inp"></textarea>
+            <button id="submitLine_Btn"> Soumettre la ligne </button>
+        </div>
+
+        <div class="bar">
+            <textarea id="text_Inp"></textarea>
+            <div class="stack">
+                <button id="submitNewText_Btn" class="iconBtn">
+                     <div> Commencer <br> à apprendre <br> ce texte </div>
+                    <img src="https://www.arthurbourquin.ch/OuaisLesMedias/glasses.svg" class="icon">
+                </button>
+                <button id="saveText_Btn"> Télécharger ce texte </button>
+                <input id="fileName_Inp" type="text">
+                <button id="importTextFile_Btn"> Charger un nouveau texte </button>
+                <input id="textFile_Inp" type="file" accept="txt" style="display: none;">
+            </div>
+        </div>
+
+
+        <button id="showDebug_Btn" class="debug"> debug </button>
+        <div id="debug_Div" style="display: none;">
+            <button id="giveText_Btn" class="debug"> Give text </button>
+            <button id="runTest1_Btn" class="debug"> Run Test 1 </button>
+            <button id="runTest2_Btn" class="debug"> Run Test 2 </button>
+            <button id="runTest3_Btn" class="debug"> Run Test 3 </button>
+            <button id="runTest4_Btn" class="debug"> Run Test 4 </button>
+            <button id="runTest5_Btn" class="debug"> Run Test 5 </button>
+        </div>
+
+        <script>
+
+            //========//========//========//========//========//========//========//========
+            // DOM WIRING
+            //========//========//========//========//========//========//========//========
+
+            // display result            
+            const display_Div = document.getElementById('display_Div');
+
+            // inputs
+            const line_Inp = document.getElementById('line_Inp');
+            const text_Inp = document.getElementById('text_Inp');
+            const showText_Btn = document.getElementById('showText_Btn');
+            const errorTolerance_Inp = document.getElementById('errorTolerance_Inp');
+
+            // text
+            const submitNewText_Btn = document.getElementById('submitNewText_Btn');
+            const submitLine_Btn = document.getElementById('submitLine_Btn');
+            const getBackText_Btn = document.getElementById('getBackText_Btn');
+            const saveText_Btn = document.getElementById('saveText_Btn');
+            const fileName_Inp = document.getElementById('fileName_Inp');
+            const textFile_Inp = document.getElementById('textFile_Inp');
+
+            const CBX = {
+                showCorrectLine: document.getElementById('showCorrectLine_Cbx'),
+                // verifySpaces:
+                // verifyPunctuation:
+                // verifyAccents:
+                // verifyCase:
+            }
+
+            // debug
+            const showDebug_Btn = document.getElementById('showDebug_Btn');
+            const debug_Div = document.getElementById('debug_Div');
+            const giveText_Btn = document.getElementById('giveText_Btn');
+            const runTest1_Btn = document.getElementById('runTest1_Btn');
+            const runTest2_Btn = document.getElementById('runTest2_Btn');
+            const runTest3_Btn = document.getElementById('runTest3_Btn');
+            const runTest4_Btn = document.getElementById('runTest4_Btn');
+            const runTest5_Btn = document.getElementById('runTest5_Btn');
+
+            
+
+            //========//========//========//========//========//========//========//========
+            // GLOBAL VARIABLES
+            //========//========//========//========//========//========//========//========
+
+            let fullText_Str = '';
+            let textToWrite_Arr;
+            const defaultFimeName = 'apprendre_par_coeur.txt';
+            fileName_Inp.value = defaultFimeName;
+
+
+
+            //========//========//========//========//========//========//========//========
+            // FUNCTIONS
+            //========//========//========//========//========//========//========//========
+
+            // FORMATING
+
+            // string:        "a Bc - d" 
+            // weignted line: [["a", 0], ["b", 2], ["c", 3], ["d", 7]]
+            function getWeightedLine(str) {
+                // format (string)
+                str = str.toLowerCase();
+                str = str.normalize('NFD').replace(/[\u0300-\u036f]/g, "");
+                // build (weighted line)
+                let i = 0;
+                let wLine = str.split('').map(c => [c, i++, true]); // char, index, flag
+                // filter (weighted line)
+                wLine = wLine.filter(([c,i]) => !/\s/.test(c));
+                wLine = wLine.filter(([c,i]) => !/[\p{P}\p{S}]/u.test(c));
+                // return (weighted line)
+                return wLine;
+            }
+
+            function getString(wLine, chars=true) {
+                if(chars)
+                    return wLine.map(([c,i]) => c).join('');
+                else
+                    return wLine.map(([c,i]) => i % 10).join('');
+            }
+
+
+            // EVALUATION
+
+            function evaluateLine(line) {
+                const LOG = true;
+                if(textToWrite_Arr.length === 0)
+                    return;
+                const ref = textToWrite_Arr[0];
+
+                console.log(`${line}\n${ref}`);
+
+                const refW = getWeightedLine(ref);
+                const lineW = getWeightedLine(line);
+
+                const tolerance = parseFloat(errorTolerance_Inp.value);
+                const allowedError = Math.round(refW.length * tolerance)
+                let allowedErrorLeft = allowedError;
+
+                // char by char evaluation
+                let i = 0;
+                let log = '';
+                while(i < lineW.length && i < refW.length) {
+                    lc = lineW[i][0];
+                    rc = refW[i][0];
+                    log += lc + rc + ' ';
+                    if(lc !== rc)
+                        allowedErrorLeft--;
+                    refW[i][2] = false;
+                    if(allowedErrorLeft < 0)
+                        break;
+                    i++;
+                }
+                console.log(log);
+                i--;
+                const zeroMatch = i === -1;
+                const li = zeroMatch
+                    ? 0
+                    : lineW[i][1];
+                const ri = zeroMatch
+                    ? 0
+                    : refW[i][1];
+
+                const reachRefEnd = i === refW.length - 1;
+                const reachLineEnd = i === lineW.length - 1;
+
+                console.log(
+                    `${reachRefEnd ? 'reach ref end' : 'doesnt reach ref end'}` +
+                    ` ; ` +
+                    `${reachLineEnd ? 'reach line end' : 'doesnt reach line end'}`,
+                    i
+                );
+
+                const correctColor = `seagreen`;
+                const mitigateColor = `goldenrod`;
+                const wrongColor = `tomato`;
+                const answer = `grey`;
+
+                // zero match
+                if(zeroMatch) {
+                    display_Div.innerHTML +=
+                        `<span style="color: ${wrongColor}">${line} ✗</span>`;
+                } else
+                // full match
+                if(reachLineEnd && reachRefEnd) {
+                    display_Div.innerHTML +=
+                        `<span style="color:${correctColor}">${ref} ✔</span>`;
+                    textToWrite_Arr.shift();
+                    if(textToWrite_Arr.length === 0)
+                        display_Div.innerHTML +=
+                            `<br><span style="color:${correctColor}">✔ ✔ ✔</span>`;                    
+                } else
+                // full match but more
+                if(reachRefEnd && !reachLineEnd) {
+                    display_Div.innerHTML +=
+                        `<span style="color:${mitigateColor}">${ref.slice(0, ri + 1)}</span>` + 
+                        `<span style="color:${wrongColor}">${line.slice(li + 1)} ✗</span> `;
+                } else
+                // partial match, partial missing
+                if(!reachRefEnd && reachLineEnd) {
+                    display_Div.innerHTML +=
+                        `<span style="color:${mitigateColor}">${ref.slice(0, ri + 1)}</span>` +
+                        `<span style="color:${wrongColor}"> . . . ✗</span> `;
+                } else
+                // partial match, partial wrong 
+                if(!reachRefEnd && !reachLineEnd) {
+                    display_Div.innerHTML +=
+                        `<span style="color:${mitigateColor}">${ref.slice(0, ri + 1)}</span>` +
+                        `<span style="color:${wrongColor}>${line.slice(li + 1)} ✗ </span>`;
+                }
+
+                if(zeroMatch || !(reachLineEnd && reachRefEnd))
+                    display_Div.innerHTML += `<span style="color: #444"> ${ref} </span> `;
+                display_Div.innerHTML += `<br>`;
+            }
+
+            function evaluate(userInput) {
+                for(const line of userInput.split('\n'))
+                    evaluateLine(line);
+            }
+
+
+            // TRANSFERS
+
+            function submitNewText() {
+                fullText_Str = text_Inp.value;
+                textToWrite_Arr =
+                    text_Inp.value
+                    .split('\n')
+                    .filter(line => line.trim() !== '');
+                textToWrite_Arr = textToWrite_Arr.filter(line => !/^[\s\p{P}\p{S}]*$/u.test(line));
+                if(textToWrite_Arr.length === 0) {
+                    alert(`Aucun texte n'a été récupéré...`);
+                    fullText_Str = '';
+                    textToWrite_Arr = null;
+                    return;
+                }
+                display_Div.innerHTML = '';
+                text_Inp.value = '';
+            }
+
+            function getBackText() {
+                text_Inp.value = fullText_Str;
+            }
+
+            function submitLine() {
+                const userInput = line_Inp.value;
+                line_Inp.value = '';
+                evaluate(userInput);
+            }
+
+            function submitCorrectLine() {
+                if(textToWrite_Arr && textToWrite_Arr.length !== 0)
+                    evaluate(textToWrite_Arr[0])
+            }
+
+            function downloadText() {
+                const text = fullText_Str;
+                const blob = new Blob([text], {type: "text/plain;charset=utf-8"});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                const userFileName = fileName_Inp.value;
+                a.download = userFileName === ''
+                    ? defaultFimeName
+                    : userFileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+
+
+            //========//========//========//========//========//========//========//========
+            // UI TRIGGERS
+            //========//========//========//========//========//========//========//========
+
+            // load file
+            textFile_Inp.onchange = async e => {
+                const file = e.target.files[0];
+                if (!file) {
+                    alert('Fichier non reçu...');
+                    return;
+                }
+                const text = await file.text();
+                if(!text || text === '') {
+                    alert('Texte vide...');
+                    return;
+                }
+                text_Inp.value = fullText_Str = text;
+            };
+            importTextFile_Btn.onclick = () => {textFile_Inp.click();};
+
+            // save (download) text
+            saveText_Btn.onclick = () => {
+                if(text_Inp.value === '') {
+                    const getCurrentText = confirm(
+                        `Aucun texte dans la zone de texte.\n\n` +
+                        `Récupérer le texte en cours ?`);
+                    if(getCurrentText) getBackText();
+                    else return;
+                }
+                downloadText();
+            }
+
+            // submit line
+            submitLine_Btn.onclick = () => {submitLine();}
+            line_Inp.addEventListener('keydown', event => {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    if(!event.altKey) {
+                        submitLine();
+                    } else {
+                        submitCorrectLine();
+                    }
+                }
+            });
+
+
+            // resize input text textarea
+            text_Inp.addEventListener('input', () => {
+                const count = text_Inp.value.split('\n').length;
+                const textSize = (count + 1) * 16;
+                const maxSize = 500;
+                const size = Math.min(textSize, maxSize)
+                arg = `${size}px`;
+                text_Inp.style.height = arg;
+            });
+
+            // submit text
+            submitNewText_Btn.onclick = () => {submitNewText();}
+
+            // get back text
+            getBackText_Btn.onclick = () => {
+                if(!textToWrite_Arr) alert('Pas de texte');
+                else getBackText();
+            }
+
+            // show text
+            showText_Btn.onclick = () => {
+                if(!textToWrite_Arr) alert('Pas de texte');
+                else alert(textToWrite_Arr.join('\n'));
+            }
+
+
+
+            //========//========//========//========//========//========//========//========
+            // DEBUG & TESTS
+            //========//========//========//========//========//========//========//========
+
+            const CHARSOBJ = {
+                az: `abcdefghijklmnopqrstuvwxyz`,
+                AZ: `ABCDEFGHIJKLMNOPQRSTUVWXYZ`,
+                dgit: '1234567890',
+                spce: ` \t`,
+                pnct: `,.!?';:()`,
+                symb: `@#$%^&*+=[]{}/|<>~€£¥§©®™°±×÷\``,
+                acc1: `ÀÁÂÃÄÅàáâãäåÆæĀāĂăĄąÈÉÊËèéêëĒēĔĕĖėĘęĚěÌÍÎÏìíîïĨĩĪīĬĭĮįİıĴĵÒÓÔÕÖØòóôõöøŒœŌōŎŏŐőÙÚÛÜùúûüŨũŪūŬŭŮůŰűŲų`,
+                acc2: `ÇçĆćĈĉĊċČčÐðÑñÝýÿŸÞþßĎďĐđĜĝĞğĠġĢģĤĥĦħĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŉŊŋŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŴŵŶŷŹźŻżŽž`,
+                smly: `😀😃😄😁😅😂🤣😊😇🥰😍🤩😘😗☺️😚😙🥲😋😛😜🤪😝🤑🤗🤭🤫🤔🤐🤨😐😑😶😏😒🙄😬🤥😌😔😪🤤😴`
+            }
+            const CHARSARR = Object.values(CHARSOBJ);
+            const CHARSSTR = CHARSARR.join('');
+
+            // tests
+
+            const CBXSTATE = {};
+
+            async function storeSate() {
+                for(const [key,inp] of Object.entries(CBX))
+                    CBXSTATE[key] = inp.checked;
+                return true;
+            }
+            async function restoreState() {
+                for(const [key,inp] of Object.entries(CBX))
+                    inp.checked = CBXSTATE[key];
+                return true;
+            }
+
+            async function wait(ms) {return new Promise(resolve => setTimeout(resolve, ms));}
+
+            async function auto_submitNewText(text, delay) {
+                await wait(delay);
+                text_Inp.value = text;
+                await wait(delay);
+                submitNewText();
+            }
+
+            async function auto_submitLine(line, delay) {
+                if(line.trim() === '')
+                    return
+                await wait(delay);
+                line_Inp.value = line;
+                await wait(delay);
+                submitLine();
+            }
+
+
+            async function autoTest1(delay=500) {
+                // zero match
+                // full match
+                // full match but more
+                // partial match, partial missing
+                // partial match, partial wrong 
+                storeSate();
+                for(const [key,inp] of Object.entries(CBX))
+                    CBX[key].checked = false;
+                await auto_submitNewText(
+                    `Testing A\n` +
+                    `Testing B\n` +
+                    `Testing C\n` +
+                    `Testing D\n` +
+                    `Testing E\n`
+                );
+                await auto_submitLine(`qxwythz`); 
+                await auto_submitLine(`testing A`);
+                await auto_submitLine(`Testing BBBB`);
+                await auto_submitLine(`Testing B`);
+                await auto_submitLine(`Test`);
+                await auto_submitLine(`Testing C`);
+                await auto_submitLine(`Testing D test`);
+                await auto_submitLine(`Testing D`);
+                await auto_submitLine(`Test occurence E`);
+                await auto_submitLine(`Testing E`);
+                console.log(display_Div.innerHTML);
+                restoreState();
+            }
+
+            async function autoTest2(delay=500) {
+                storeSate();
+                for(const [key,inp] of Object.entries(CBX))
+                    CBX[key].checked = false;
+                await auto_submitNewText(
+                    `Une tomate\n` +
+                    `\n` +
+                    `Il fait chaud\n` +
+                    `èéî`
+                );
+                await auto_submitLine(`Une torpille`);
+                await auto_submitLine(`Une tomate`);
+                await auto_submitLine(`Il fait chaud`);
+                await auto_submitLine(`èéî`);
+                console.log(display_Div.innerHTML);
+                restoreState();
+            }
+
+            async function autoTest3(delay=500) {
+                storeSate();
+                for(const [key,inp] of Object.entries(CBX))
+                    CBX[key].checked = false;
+                const text = CHARSARR.join('\n');
+                await auto_submitNewText(text);
+                for(const chars of CHARSARR)
+                    await auto_submitLine(chars);
+                console.log(display_Div.innerHTML);
+                restoreState();
+            }
+
+            async function autoTest4(delay=500) {
+                storeSate();
+                for(const [key,inp] of Object.entries(CBX))
+                    CBX[key].checked = false;
+                function newRandomString(size, singleLine) {
+                    let str = '';
+                    for(let i = 0; i < size; i++) {
+                        str += CHARSSTR[Math.floor(Math.random() * CHARSSTR.length)];
+                        if(singleLine && Math.random() < 1 / 30)
+                            str += '\n';
+                    }
+                    return str;
+                }
+                const text = newRandomString(1000, true);
+                console.log('submitted text', text);
+                await auto_submitNewText(text);
+                const lines = textToWrite_Arr.length;
+                for(let i = 0; i < lines; i++) {
+                    await auto_submitLine(newRandomString(100, false));
+                    await auto_submitLine(textToWrite_Arr[0]);
+                }
+                console.log(display_Div.innerHTML);
+                restoreState();
+            }
+
+            async function autoTest5(delay=500) {
+                storeSate();
+                for(const [key,inp] of Object.entries(CBX))
+                    CBX[key].checked = false;
+                await auto_submitNewText(',\na');
+                await auto_submitLine('a');
+                restoreState();
+            }
+
+            showDebug_Btn.onclick = () => {
+                const cur = getComputedStyle(debug_Div).display;
+                debug_Div.style.display = cur === 'none' ? 'block' : 'none';
+            }
+            giveText_Btn.onclick = () => {
+                text_Inp.value = 
+                    `Il faut croire que oui.\n` +
+                    `Mais pas croire que les ordinateurs non.`;
+            }
+            runTest1_Btn.onclick = () => {autoTest1(0);}
+            runTest2_Btn.onclick = () => {autoTest2(0);}
+            runTest3_Btn.onclick = () => {autoTest3(0);}
+            runTest4_Btn.onclick = () => {autoTest4(0);}
+            runTest5_Btn.onclick = () => {autoTest5(0);}
+
+            autoTest1();
+
+
+        </script>
+    </body>
+</html>

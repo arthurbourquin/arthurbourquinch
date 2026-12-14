@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <title>Arthur Bourquin – CV</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #222;
+            --dimed: #888;
+            --accent: #cf4e4e; /*rouge #e83b30  jaune #ffc300 */
+            --paper: #fff;
+            --rule: #e4e4e4;
+        }
+        * { box-sizing: border-box; }
+        html { background: #efefef; }
+        body {
+            margin: 0;
+            color: var(--ink);
+            font: 10.5pt/1.5 "Roboto", "Helvetica Neue", Helvetica, Arial, sans-serif;
+        }
+        .page {
+            max-width: 210mm;
+            margin: 0 auto;
+            padding: 16mm 16mm 14mm;
+            background: var(--paper);
+        }
+
+        header {
+            margin-bottom: 80px;
+        }
+        h1 {
+            margin: 0;
+            font: 700 40pt/1 "Roboto", "Arial Narrow", "Helvetica Neue Condensed", Impact, "Helvetica Neue", Arial, sans-serif;
+            letter-spacing: 0.01em;
+        }
+        .role { margin: 6px 0 10px; font-size: 13pt; font-weight: 600; }
+        .contact {
+            font-family: "Roboto Mono", monospace;
+            font-size: small;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 22px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            color: var(--dimed);
+        }
+        .contact a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--rule); }
+        .contact a:hover { border-color: var(--ink); }
+
+        section {
+            display: grid;
+            grid-template-columns: 34mm 1fr;
+            gap: 0 18px;
+            padding: 12px 0;
+            border-top: 1px solid var(--rule);
+            break-inside: avoid;
+        }
+        h2 {
+            margin: 0;
+            font-size: 11pt;
+            font-weight: 700;
+            padding-left: 8px;
+            line-height: 1.3;
+            align-self: start;
+            color: var(--accent);
+        }
+        .body > :first-child { margin-top: 0; }
+        .body > :last-child { margin-bottom: 0; }
+        p { margin: 0 0 8px; }
+        ul { margin: 4px 0 10px; padding-left: 18px; }
+        li { margin-bottom: 3px; }
+
+        .festival { color: #222; text-decoration: none; }
+
+        .entry { margin-bottom: 12px; }
+        .entry:last-child { margin-bottom: 0; }
+        .entry h3 { margin: 0; font-size: 10.5pt; font-weight: 700; }
+        .entry .meta { color: var(--dimed); font-weight: 400; }
+
+        .edu { list-style: none; padding: 0; margin: 0; }
+        .edu li { display: grid; grid-template-columns: 22mm 1fr; gap: 10px; margin-bottom: 5px; }
+        .edu .y { color: var(--dimed); }
+
+        .prix {white-space: nowrap;}
+        .prix::before {
+            content: "";
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            margin-left: 5px;
+            margin-right: 5px;
+            vertical-align: 1px;
+        }
+        .films { list-style: none; padding: 0; margin: 0; }
+        .films li { margin-bottom: 9px; }
+        .films .who { display: block; color: var(--dimed); font-size: 9pt; }
+
+        .videoTitle {
+            font-weight: bold;
+            font-style: italic;
+        }
+
+        .sep {
+            display: inline-block;
+            width: 3px;
+            height: 1em;
+            background: var(--accent);
+            vertical-align: middle;
+            margin: 0 5px
+        }
+
+        .dimed {
+            color: var(--dimed);
+        }
+
+        dl { margin: 0; }
+        dt { font-weight: 700; margin-top: 6px; }
+        dt:first-child { margin-top: 0; }
+        dd { margin: 0; }
+
+        @media (max-width: 640px) {
+            .page { padding: 18px 16px; }
+            section { grid-template-columns: 1fr; gap: 8px; }
+            h1 { font-size: 32pt; }
+        }
+
+        @page {
+            size: A4;
+            margin: 14mm 16mm;
+        }
+        @media print {
+            html { background: none; }
+            .page { max-width: none; padding: 0; }
+            body { font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            a { color: inherit; }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+
+        <header>
+            <h1>Arthur Bourquin</h1>
+            <p class="role">Enseignant motion design &amp; VFX, réalisateur</p>
+            <ul class="contact">
+                <li><a href="mailto:arthur@tohm.ch">arthur@tohm.ch</a></li>
+                <li><a href="tel:+41784065714">+41 78 406 57 14</a></li>
+                <li><a href="https://www.tohm.ch">www.tohm.ch</a></li>
+                <li>Lausanne</li>
+            </ul>
+        </header>
+
+        <section>
+            <h2>Profil</h2>
+            <div class="body">
+                <p>
+                    Enseignant en motion design, VFX et 3D (en école et en privé).
+                    <span class="sep">&nbsp;</span>
+                    Réalisateur indépendant ; commandes institutionnelles
+                    (UNIL, HES-SO, tl, Car Postal) et courts-métrages régulièrement primés en festival.
+                    <span class="sep">&nbsp;</span>
+                    J'enseigne à partir de projets concrets,
+                    avec une exigence de rigueur technique et artistique.
+                    <span class="sep">&nbsp;</span>
+                    Intérêt prononcé pour le code et les scripts,
+                    souvent intégré dans des réalisations artistiques.
+                </p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Enseignement</h2>
+            <div class="body">
+                <div class="entry">
+                    <h3>Enseignant Motion Design &amp; VFX, LMDM, Nyon <span class="meta">2019–2024, 40 %</span></h3>
+                    <ul>
+                        <li>
+                            Classes de 4 à 6 étudiants de 20 à 25 ans,
+                            niveau dernière année de Bachelor,
+                            avec accompagnement ponctuel de projets de Master
+                        </li>
+                        <li>
+                            After Effects :
+                            introduction, animation typographique, synchronisation de voix off,
+                            motion graphics, interfaces futuristes, génériques,
+                            compositing 2D avec Particular
+                        </li>
+                        <li>
+                            Compositing et VFX :
+                            keying, tracking 2D/3D, initiation à Nuke
+                        </li>
+                        <li>
+                            Blender :
+                            une semaine de Grease Pencil (animation et rendu) ;
+                            reprise de modèles 3D d'étudiants de l'année précédente
+                            (texturés, shadés, parfois rigés) pour les animer et les
+                            intégrer à des prises de vues réelles
+                        </li>
+                        <li>
+                            Projets de synthèse combinant plusieurs disciplines,
+                            de la conception au rendu final
+                        </li>
+                    </ul>
+                </div>
+                <div class="entry">
+                    <h3>Cours privés ponctuels</h3>
+                    <ul>
+                        <li>
+                            En indépendant ou via structure tierce
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>Palmarès<br>(courts-métrages)</h2>
+            <div class="body">
+                <ul>
+                    <li>
+                        <span class="videoTitle">Randonnée Étoile</span> réalisé entièrement seul
+                        <span class="prix">Prix du VIFFF</span>
+                        <span class="prix">Prix du public</span>
+                        <span class="dimed">Vevey International Funny Film Festival (VIFFF) Tournez-Court 2026</span>
+                    </li>
+                    <li>
+                        <span class="videoTitle">Terminaraison</span> coréalisé à trois
+                        <span class="prix">Prix du jury</span>
+                        <span class="dimed">VIFFF Tournez-Court 2025</span>
+                        <span class="prix">Prix du public</span>
+                        <span class="dimed">Cindrom 2025</span>
+                    </li>
+                    <li>
+                        <span class="videoTitle">Crépuscule</span> storyboard et animation 2D/3D
+                        <span class="prix">Meilleur film</span>
+                        <span class="prix">Meilleurs effets/graphismes</span>
+                        <span class="dimed">48 Hour Film Project (48HFP) Genève 2023</span>
+                        <span class="prix">Best graphic design</span>
+                        <span class="dimed">finale mondiale Filmapalooza, Lisbonne</span>
+                    </li>
+                    <li>
+                        <span class="videoTitle">Le Passage</span> réalisation du générique
+                        <span class="prix">Meilleur graphisme</span>
+                        <span class="prix">Meilleur scénario</span>
+                        <span class="dimed">48HFP Genève 2021</span>
+                    </li>
+                    <li>
+                        <span class="videoTitle">Un Für Tuts, Tutti Pour Uno</span>
+                        <span class="prix">Meilleur film</span>
+                        <span class="dimed">48HFP Genève 2020</span>
+                    </li>
+                    <li>
+                        <span class="videoTitle">Un Été Étouffant</span> écriture, effets numériques et générique
+                        <span class="prix">Meilleur film</span>
+                        <span class="prix">Prix du public</span>
+                        <span class="dimed">48HFP Lausanne 2018</span>
+                    </li>
+                    <li>
+                        <span class="videoTitle">Les Cosmorégulateurs</span>
+                        <span class="prix">Court du mois</span>
+                        <span class="prix">Arkaös d'Or</span>
+                        <span class="dimed">Arkaös 2008</span>
+                        <span class="prix">Prix du public</span>
+                        <span class="dimed">Festival de la Maison d'Ailleurs</span>
+                        <span class="prix">Prix du public</span>
+                        <span class="dimed">Festival Prototype, Paris</span>            
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>Expérience professionnelle</h2>
+            <div class="body">
+                <div class="entry">
+                    <h3>Indépendant, Tohm Studio, Lausanne <span class="meta">2015–aujourd'hui</span></h3>
+                    <p>
+                        Vidéos de communication, motion design, VFX, montage et habillage sonore,
+                        de la conception à la livraison, ou sur une tâche technique précise.
+                    </p>
+                    <p>
+                        <strong>Clients directs :</strong>
+                        UNIL, HES-SO Valais,
+                        Cité des Métiers du Grand Genève, Car Postal, TL, BCV, PMI, FICC.<br>
+                        <strong>Clients via agences :</strong>
+                        Paramount Pictures, CIO, Mövenpick, Richemont, RTS, Red Cross, Canal+.
+                    </p>
+                </div>
+                <div class="entry">
+                    <h3>Motion Designer 2D/3D, Ramon + Pedro, Lausanne <span class="meta">2013–2015</span></h3>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>Formation</h2>
+            <div class="body">
+                <ul class="edu">
+                    <li><span class="y">2025</span><span>Informatique logicielle, HEIG-VD, Yverdon. 1<sup>re</sup> année, tous les modules validés sauf un ; interruption volontaire</span></li>
+                    <li><span class="y">2012</span><span>Master européen, bande dessinée et arts séquentiels, EPAC, Saxon</span></li>
+                    <li><span class="y">2011</span><span>Formation After Effects, CadSchool, Genève</span></li>
+                    <li><span class="y">2007–2010</span><span>Bachelor européen, bande dessinée et arts séquentiels, EPAC, Saxon</span></li>
+                    <li><span class="y">2006</span><span>Stage en bande dessinée, Buche, Gnénat, Genève</span></li>
+                    <li><span class="y">2004–2006</span><span>Maturité technique, architecture, EET, Genève</span></li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>Compétences</h2>
+            <div class="body">
+                <dl>
+                    <dt>Logiciels</dt>
+                    <dd>
+                        After Effects (maîtrise avancée)
+                        <span class="sep">&nbsp;</span>
+                        Blender (modélisation/sculpt, texturing/shading, rigging, animation, simulation, script, rendu)
+                        <span class="sep">&nbsp;</span>
+                        Photoshop, Premiere Pro, Illustrator, Audition, InDesign
+                        <span class="sep">&nbsp;</span>
+                        Nuke (bases), Cinema 4D (notions)
+                        <span class="sep">&nbsp;</span>
+                        Krita, Gimp, InkScape, ffmpeg
+                    </dd>
+                    <dt>Programmation</dt>
+                    <dd>
+                        JavaScript, HTML/CSS, C, C++, Python ;
+                        pratique autodidacte orientée mathématiques et géométrie
+                    </dd>
+                    <dt>Langues</dt>
+                    <dd>
+                        Français (langue maternelle)
+                        <span class="sep">&nbsp;</span>
+                        anglais (très bon niveau technique et professionnel)
+                    </dd>
+                    <dt>Savoir-être</dt>
+                    <dd>
+                        Autonomie, rigueur, créativité, résolution de problèmes
+                    </dd>
+                </dl>
+            </div>
+        </section>
+
+        <section>
+            <h2>Divers</h2>
+            <div class="body"><p>Séjour de six mois à Taïwan (2016)</p></div>
+        </section>
+
+        <section>
+            <h2>Références</h2>
+            <div class="body"><p>Sur demande</p></div>
+        </section>
+
+    </main>
+</body>
+</html>

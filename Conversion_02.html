@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <title> Conversions </title>
+    <style>
+        body,
+        input {
+            color: #ddd;
+            background: #222;
+        }
+
+        input {
+            border: 1px solid #444;
+            font-family: 'Courier New', Courier, monospace;
+            width: 100%;
+        }
+
+        table {
+            border-collapse: collapse;
+        }
+        td:nth-child(1) {
+            width: fit-content;
+            padding: 5px 15px;
+            text-align: right;
+        }
+        td:nth-child(2) {
+            width: 500px;
+            padding: 5px 15px;
+            text-align: right;
+        }
+
+    </style>
+</head>
+
+<body>
+    <table>
+        <tr>
+            <td> Décimal </td>
+            <td><input type="text" id="dec_Inp"></input></td>
+        </tr>
+        <tr>
+            <td> Hexadécimal </td>
+            <td><input type="text" id="hex_Inp"></input></td>
+        </tr>
+        <tr>
+            <td> Binaire little endian </td>
+            <td><input type="text" id="binLit_Inp"></input></td>
+        </tr>
+        <tr>
+            <td> Binaire big endian </td>
+            <td><input type="text" id="binBig_Inp"></input></td>
+        </tr>
+        <tr>
+            <td> ASCII char </td>
+            <td><input type="text" id="ascii_Inp"></input></td>
+        </tr>
+    </table>
+
+    <script>
+
+        const dec_Inp    = document.getElementById('dec_Inp');
+        const hex_Inp    = document.getElementById('hex_Inp');
+        const binLit_Inp = document.getElementById('binLit_Inp');
+        const binBig_Inp = document.getElementById('binBig_Inp');
+        const ascii_Inp  = document.getElementById('ascii_Inp');
+
+        const inputs = [dec_Inp, hex_Inp, binLit_Inp, binBig_Inp, ascii_Inp];
+
+        // Helpers
+
+        function byteArray_from_unit(uint) {
+            const arr = [];
+            while(uint > 0) {
+                arr.push(uint & 0xFF);
+                uint >>>= 8;
+            }
+            return arr;
+        }
+        function uint_from_byteArray(arr) {
+            let uint = 0;
+            for(let i = arr.length - 1; i >= 0; i--)
+                uint += arr[i] << (i * 8);
+            return uint;
+        }
+        function reverseEndianess(uint) {
+            const arr = byteArray_from_unit(uint);
+            arr.reverse();
+            return uint_from_byteArray(arr);
+        }
+
+        // Parsing
+
+        function uint_from_decStr(value) {
+            return parseInt(value, 10);
+        }
+        function uint_from_hexStr(value) {
+            return parseInt(value, 16);
+        }
+        function uint_from_binStr(value, littleEndian=true) {
+            value = value.replace(/\s+/g, '');
+            let result = parseInt(value, 2);
+            if(littleEndian)
+                return result;
+            else
+                return reverseEndianess(result);
+        }
+        function uint_from_asciiStr(val) {
+            return val.charCodeAt(0);
+        }
+
+        // Formatting
+
+        function decStr_from_uint(val) {
+            return val.toString(10);
+        }
+        function hexStr_from_uint(val) {
+            return val.toString(16).toUpperCase();
+        }
+        function binStr_from_uint(val, littleEndian=true) {
+            let arr = byteArray_from_unit(val);
+            if(!littleEndian)
+                arr.reverse();
+            function fOctet(octet) {
+                const pad = 8 - octet.length;
+                const o = ''.padStart(pad, '0') + octet;
+                return o[0]+o[1]+o[2]+o[3]+ ' ' +o[4]+o[5]+o[6]+o[7];
+            }
+            arr = arr.map(o=>fOctet(o.toString(2)));
+            return arr.join('  ');
+        }
+        function asciiStr_from_uint(val) {
+            return String.fromCharCode(val);
+        }
+
+        const a = '10';
+        const b = 65;
+        console.log(
+            uint_from_decStr(a),
+            uint_from_hexStr(a),
+            uint_from_binStr(a, true),
+            uint_from_binStr(a, false),
+            uint_from_asciiStr(a),
+            decStr_from_uint(b),
+            hexStr_from_uint(b),
+            '\n\n',
+            binStr_from_uint(b, true),
+            '\n\n',
+            binStr_from_uint(b, false),
+            '\n\n',
+            asciiStr_from_uint(b)
+        );
+
+        inputs.forEach(inp => {
+            inp.addEventListener('input', () => {
+                let value;
+                switch(inp) {
+                    case dec_Inp:
+                        value = uint_from_decStr(inp.value);
+                        break;
+                    case hex_Inp:
+                        value = uint_from_hexStr(inp.value);
+                        break;
+                    case binLit_Inp:
+                        value = uint_from_binStr(inp.value, true);
+                        break;
+                    case binBig_Inp:
+                        value = uint_from_binStr(inp.value, false);
+                        break;
+                    case ascii_Inp:
+                        value = uint_from_asciiStr(inp.value);
+                        break;
+                    default: ;
+                }
+                if(inp !== dec_Inp)    dec_Inp.value    = decStr_from_uint(value);
+                if(inp !== hex_Inp)    hex_Inp.value    = hexStr_from_uint(value);
+                if(inp !== binLit_Inp) binLit_Inp.value = binStr_from_uint(value, true);
+                if(inp !== binBig_Inp) binBig_Inp.value = binStr_from_uint(value, false);
+                if(inp !== ascii_Inp)  ascii_Inp.value  = asciiStr_from_uint(value);
+                if(value < 0)
+                    for(const inp of [binLit_Inp, binBig_Inp, ascii_Inp])
+                        inp.value = '';
+            })
+        });
+
+
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Dokdo&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Midi to After Effects</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            font-family: Roboto Slab;
+            color: #ddd;
+            background-color: #222;
+        }
+
+        .col {
+            display: flex;
+            flex-direction: column;
+        }
+        .rowCentered {
+            display: flex;
+            flex-direction: row;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 10px;
+        }
+        .rowStart {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        textarea {
+            color: #ddd;
+            background-color: #222;
+            border: 1px solid #444;
+            width: 95vw;
+            height: 600px;
+        }
+        input[type=file] {
+            width: 150px;
+        }
+        input[type=number] {
+            color: #ddd;
+            background-color: #222;
+            border: 1px solid #444;
+            width: 50px;
+            text-align: center;
+        }
+        input[type=text] {
+            color: #ddd;
+            background-color: #222;
+            border: 1px solid #444;
+            width: 200px;
+        }
+
+        .BoxBox {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 5px;
+            color: salmon;
+            border: 1px solid darkslateblue;
+            border-radius: 7px;
+            padding: 5px;
+            margin: 2px;
+        }
+        .BoxBoxTitle {
+            color: darkslateblue;
+        }
+        .control {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        button {
+            font-family: Roboto Slab;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: salmon;
+            background-color: darkslateblue;
+            width: fit-content;
+            padding: 3px 10px;
+            border: 3px solid #222;
+            border-radius: 10px;
+            box-shadow: 7px 2px 0px salmon;
+            margin: 0px 7px 2px 0px;
+        }
+        button:hover {
+            color: #ddd;
+        }
+
+        canvas {
+            border: 1px solid darkslateblue;
+        }
+        
+        </style>
+</head>
+
+<body>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tonejs/midi@2.0.26/build/Midi.js"></script>
+    <script>
+
+async function MAIN() {
+
+    // = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = 
+    //   GLOBAL VARIABLES
+    // = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = 
+
+    const emptyStr  = "nothing yet...";
+    const emptyJson = {"info": emptyStr};
+
+    let MIDI_JSON_OBJ   = emptyJson;    // generated from tone.js at midi input
+    let MIDI_JSON_STR   = emptyStr;     // stringified MIDI_JSON_OBJ
+    let AUGM_JSON_OBJ   = emptyJson;    // augmented MIDI_JSON_OBJ
+    let AUGM_JSON_STR   = emptyStr;
+    let BASE_JSX_STR    = emptyStr;     // jsx script without midi / json datas
+    let FINAL_JSX_STR   = emptyStr;     // ready to run jsx script in After Effects
+
+    // = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = 
+    //   HELPERS
+    // = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = 
+
+    function map(v,fm,fM,tm,tM) {return (v-fm)*(tM-tm)/(fM-fm) + tm;}
+
+    function A440_ratio(midiNote) {return Math.pow( 2 , (midiNote - 69) / 12 );}
+
+    function rgbToHex(rgb) {
+        if(!Array.isArray(rgb)) console.warn("rgb is not an array");
+        rgb = rgb.map(v => Math.floor(v));
+        rgb = rgb.map(v => v.toString(16));
+        rgb = rgb.map(v => v.padStart(2,'0'));
+        return '#' + rgb.join('');
+    }
+    function hexToRgb(hexa) {
+        if(!typeof hexa==='string') console.warn("hexa is not a string");
+        hexa = hexa.replace( /#/g , '');
+        return [
+            parseInt(hexa[0]+hexa[1],16),
+            parseInt(hexa[2]+hexa[3],16),
+            parseInt(hexa[4]+hexa[5],16)
+        ]
+    }
+
+
+    // = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = 
+    //   UI
+    // = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = 
+
+    // FUNCTIONS
+
+    async function newFileInput( allow , container ) {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = allow;
+        container.appendChild(input);
+        return input;
+    }
+
+    async function newDispCheckbox(checked, dispElm, container, label) {
+        const span = document.createElement('span');
+        const cbx = document.createElement('input');
+        const lbl = document.createElement('label');
+
+        cbx.type = 'checkbox';
+        cbx.checked = !!checked;
+        cbx.addEventListener('input', () => {
+            dispElm.style.display = cbx.checked ? 'flex' : 'none';
+        });
+        cbx.dispatchEvent(new Event('input'));
+
+        lbl.textContent = label;
+
+        span.appendChild(cbx);
+        span.appendChild(lbl);
+        container.appendChild(span);
+
+        return cbx;
+    }
+
+    async function newTextInput( container , placeHolder , beforeText , afterText) {
+        const span = document.createElement('span');
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.placeholder = placeHolder;
+        span.appendChild(document.createTextNode(beforeText));
+        span.appendChild(input);
+        span.appendChild(document.createTextNode(afterText));
+        container.appendChild(span);
+        return input;
+    }
+
+    async function newNumInput( container , value , beforeText , afterText , callback) {
+        const span = document.createElement('span');
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.value = value;
+        input.addEventListener('input', callback);
+        span.appendChild(document.createTextNode(beforeText));
+        span.appendChild(input);
+        span.appendChild(document.createTextNode(afterText));
+        container.appendChild(span);
+        return input;
+    }
+    async function newButton( callback , text , container , className ) {
+        const button = document.createElement('button');
+        button.onclick = callback;
+        button.className = className;
+        button.innerHTML = text;
+        container.appendChild(button);
+        return button;
+    }
+
+    async function newElm( elmName ,  className , innerHTML , container ) {
+        const elm = document.createElement(elmName);
+        elm.className = className;
+        elm.innerHTML = innerHTML;
+        container.appendChild(elm);
+        return elm;
+    }
+
+    // BUILD UI
+
+    // midi - json
+
+    const json_Div      = await newElm('div','BoxBox','',document.body);
+    const json_Title    = await newElm('span','BoxBoxTitle','midi file input',json_Div);
+    const jsonCtrl_Div  = await newElm('div','control','',json_Div);
+    const jsonFile_Inp  = await newFileInput('.mid,.midi',jsonCtrl_Div);
+    const json_Disp     = await newElm('textarea','','',json_Div);
+    const jsonDisp_Cbx  = await newDispCheckbox(false,json_Disp,jsonCtrl_Div,'Show');
+    const fileName_Inp  = await newTextInput(jsonCtrl_Div,'file name','file name','.jsx');
+
+    jsonFile_Inp.addEventListener('input', async (e) => {
+        const buffer = await e.target.files[0].arrayBuffer();
+        let fileName = await e.target.files[0].name;
+        fileName = fileName.replace( /\.midi?/g , '');
+        fileName = fileName.replace( /[^\w]/g , '_');
+        fileName = fileName.replace( /_+/g , '_');
+        fileName = fileName.slice(0,20);
+        fileName_Inp.value = fileName;
+        MIDI_JSON_OBJ = new Midi(buffer);
+        MIDI_JSON_STR = JSON.stringify(MIDI_JSON_OBJ);
+        await update_outputs();
+    });
+
+    // base jsx
+
+    const baseJsx_Div       = await newElm('div','BoxBox','',document.body);
+    const baseJsx_Title     = await newElm('span','BoxBoxTitle','Base .jsx script',baseJsx_Div);
+    const baseJsxCtrl_Div   = await newElm('div','control','',baseJsx_Div);
+    const baseJsxFile_Inp   = await newFileInput('.jsx',baseJsxCtrl_Div);
+    const baseJsx_Disp      = await newElm('textarea','','',baseJsx_Div);
+    const baseJsxDisp_Cbx   = await newDispCheckbox(false,baseJsx_Disp,baseJsxCtrl_Div,"Show");
+
+    baseJsxFile_Inp.addEventListener("change", async (e) => {
+        BASE_JSX_STR = await e.target.files[0].text();
+        await update_outputs();
+    });
+
+    // final jsx
+
+    const finalJsx_Div       = await newElm('div','BoxBox','',document.body);
+    const finalJsx_Title     = await newElm('span','BoxBoxTitle','Final .jsx script',finalJsx_Div);
+    const finalJsxCtrl_Div   = await newElm('div','control','',finalJsx_Div);
+    const finalJsx_Disp      = await newElm('textarea','','',finalJsx_Div);
+    const finalJsxDisp_Cbx   = await newDispCheckbox(false,finalJsx_Disp,finalJsxCtrl_Div,"Show");
+
+    // project
+
+    const projSettings_Div      = await newElm('div','BoxBox','',document.body);
+    const projSettings_Title    = await newElm('span','BoxBoxTitle','Project',projSettings_Div);
+    const projSettingsCtrl_Div  = await newElm('div','control','',projSettings_Div);
+    const projSettings_Disp     = await newElm('textarea','','',projSettings_Div);
+    const projSettingsDisp_Cbx  = await newDispCheckbox(false,projSettings_Disp,projSettingsCtrl_Div,"Show script");
+    const earlyStart_Inp        = await newNumInput(projSettingsCtrl_Div,'1','note early start','sec',update_outputs);
+    const compWidth_Inp         = await newNumInput(projSettingsCtrl_Div,1920,'comp width','',update_outputs);
+    const compHeight_Inp        = await newNumInput(projSettingsCtrl_Div,1080,'comp height','',update_outputs);
+    const compFps_Inp           = await newNumInput(projSettingsCtrl_Div,30,'comp fps','',update_outputs);
+    const compGridX_Inp         = await newNumInput(projSettingsCtrl_Div,3,'comp grid X','',update_outputs);
+    const compGridY_Inp         = await newNumInput(projSettingsCtrl_Div,3,'comp grid Y','',update_outputs);
+
+
+    // = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = 
+    //   PROGRAM
+    // = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = 
+
+        
+    async function update_outputs() {
+        if(Object.emptyJson(MIDI_JSON_OBJ)) console.warn('midi json obj not ready');
+        MIDI_JSON_STR = await JSON.stringify(MIDI_JSON_OBJ,null,2);
+        await update_augmented_json();
+        AUGM_JSON_STR = await JSON.stringify(AUGM_JSON_OBJ,null,2);
+        json_Disp.value         = MIDI_JSON_STR;
+        baseJsx_Disp.value      = BASE_JSX_STR;
+        finalJsx_Disp.value     = FINAL_JSX_STR;
+        projSettings_Disp.value = AUGM_JSON_STR;
+    }
+
+    async function download_jsx() {
+        const blob = await new Blob([FINAL_JSX_STR], { type: "text/plain;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = fileName_Inp.value + "jsx";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(a.href);
+    }
+
+    // augmented json
+
+    async function get_keyFrames(midiNote,start,dt,earlyStartDur,tps) {
+
+        const r = A440_ratio(midiNote);
+
+        let t0 = start;
+        let t1 = t0 - earlyStartDur / r;
+        let t2 = t0 + dt;
+
+        const v0 = 0;
+        const v1 = -earlyStartDur;
+        const v2 = dt * r;
+
+        [t0, t1, t2] = [t0, t1, t2].map(t => t / tps);
+
+        return {
+            earlyStart: {time: t1, val: v1},
+            start:      {time: t0, val: v0},
+            stop:       {time: t2, val: v2}
+        }
+    }
+
+    // NOTES - KEYS - OCTAVES
+    async function get_octave_and_pitchClass_indices(midiNote,lang) {
+        if(midiNote < 0 || midiNote > 127) console.warn("midi note out of range");
+        midiNote = Math.floor(midiNote);
+        const toC0 = midiNote - 24;
+        const octIdx = Math.floor(toC0 / 12);
+        const pitIdx = midiNote % 12;
+        return {octIdx: octIdx, pitIdx: pitIdx};
+    }
+
+    async function get_pitch_class_name(pitIdx,lang) {
+       const notes = 'en' ?
+            ['A', 'A#', 'B', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G',  'G#'  ] :
+            ['La','La#','Si','Do','Do#','Ré','Ré#','Mi','Fa','Fa#','Sol','Sol#'];
+            return notes[pitIdx];
+    }
+
+    async function get_pitch_name(octIdx,pitIdx,lang) {
+        return 'Oct ' + String(octIdx) + ' _ ' + await get_pitch_class_name(pitIdx,lang);
+    }
+
+    async function get_user_input_values() {
+        let w   = Number(compWidth_Inp.value);
+        let h   = Number(compHeight_Inp.value);
+        let gx  = Number(compGridX_Inp.value);
+        let gy  = Number(compGridY_Inp.value);
+        const fps = Number(compFps_Inp.value);
+        const earlyStartDurSec = Number(earlyStart_Inp.value);
+
+        w = Math.floor(w / gx) * gx;
+        h = Math.floor(h / gy) * gy;
+        const inWidth = w / gx;
+        const inHeight = h / gy;
+
+        return { 
+            width: w, height: h, 
+            gridX: gx, gridY: gy, 
+            inWidth: inWidth, inHeight: inHeight,
+            fps: fps , 
+            earlyStartDurSec: earlyStartDurSec, earlyStartDur: undefined};
+    }
+
+    async function update_augmented_json() {
+
+        // clear reset
+        AUGM_JSON_OBJ = {};
+
+        // name
+        const name = fileName_Inp.value || 'no names for this song...';
+        AUGM_JSON_OBJ = {...AUGM_JSON_OBJ,...{name: name}};
+
+        // time
+        let max = 0;
+        for(const track of MIDI_JSON_OBJ.tracks)
+            for(const note of track.notes) {
+                cur = note.ticks + note.durationTicks;
+                if(cur > max)
+                    max = cur;
+            }
+        const duration = max;
+
+        const bpm = MIDI_JSON_OBJ.header.tempos[0].bpm;
+        const bps = bpm / 60;
+        const tpb = MIDI_JSON_OBJ.header.ppq;
+        const tps = tpb * bps;
+        AUGM_JSON_OBJ = {...AUGM_JSON_OBJ,...{duration: duration,bpm: bpm, bps: bps, tpb: tpb, tps: tps}}
+
+        // After Effects composition specifications
+        const AeCompSpecs = await get_user_input_values();
+        AeCompSpecs.earlyStartDur = Math.floor(AeCompSpecs.earlyStartDurSec * tps);
+        AUGM_JSON_OBJ = {...AUGM_JSON_OBJ,...AeCompSpecs};
+
+        // init tracks
+        AUGM_JSON_OBJ = {...AUGM_JSON_OBJ,...{tracks: []}};
+
+        // tracks
+        for(let t = 0; t < MIDI_JSON_OBJ.tracks.length; t++) {
+            // ref track
+            const midiTrack = MIDI_JSON_OBJ.tracks[t];
+
+            // track
+            const agmTrack = {};
+            AUGM_JSON_OBJ.tracks.push(agmTrack);
+
+            // name
+            agmTrack.name ='';
+            if(agmTrack.name==='') agmTrack.name = midiTrack.instrument.name;
+            if(agmTrack.name==='') agmTrack.name = midiTrack.instrument.family;
+            if(agmTrack.name==='') agmTrack.name = 'no name';
+
+            // type
+            agmTrack.type = midiTrack.channel === 9 ? 'drum' : 'melodic';
+
+            // length
+            agmTrack.eventCount = midiTrack.notes.length;
+
+            // get sorted midi notes
+            const notesCopy = [];
+            for(const note of midiTrack.notes)
+                notesCopy.push(note);
+            notesCopy.sort(({ticks: t1}, {ticks: t2}) => t1 - t2);
+
+            // Pitches & Events
+            agmTrack.pitches = {};
+            for(const note of notesCopy) {
+                const mk = note.midi;
+                const {octIdx,pitIdx} = await get_octave_and_pitchClass_indices(mk);
+                const pitch = await get_pitch_name(octIdx,pitIdx,'fr');
+                if(!agmTrack.pitches[mk]) {
+                    const r = await A440_ratio(mk);
+                    agmTrack.pitches[mk] = {
+                        pitch: pitch,
+                        pitIdx: pitIdx,
+                        octIdx: octIdx,
+                        midiNote: mk,
+                        freq: 440 * r,
+                        toA440SpeedFactor: 1 / r,
+                        eventCount: 0,
+                        events: [],
+                    };
+                }
+                const earlyStart    = note.ticks - AUGM_JSON_OBJ.earlyStartDur;
+                const start         = note.ticks;
+                const dur           = note.durationTicks
+                const stop          = start + dur;
+                const esDur         = start - earlyStart;
+                const validEs       = true; // set false if needed after
+                const event_ = {
+                    earlyStart: earlyStart,
+                    start: start,
+                    stop: stop,
+                };
+                agmTrack.pitches[mk].events.push(event_);
+                agmTrack.pitches[mk].eventCount++;
+            }
+            agmTrack.pitchCount = Object.values(agmTrack.pitches).length;
+            projSettings_Disp.value = JSON.stringify(AUGM_JSON_OBJ);
+
+            // Adjust early starts and check overlaps
+            for(const pitch of Object.values(agmTrack.pitches)) {
+                for(let e = 0; e < pitch.events.length-1; e++) {
+                    const e1 = pitch.events[e];
+                    const e2 = pitch.events[e+1];
+                    const gap = e2.start - e1.stop;
+
+                    if(gap >= AUGM_JSON_OBJ.earlyStartDur) {
+                        continue;                    
+                    } else if(gap >= 1) {
+                        e2.earlyStart = e1.stop + 1;
+                    } else if(gap < 0) {
+                        throw new Error('consecutive identical pithes overlap');
+                    }
+
+                }
+            }
+
+            // keyframes
+            for(const pitch of Object.values(agmTrack.pitches))
+                for(const event_ of pitch.events) {
+                    const midiNote = pitch.midiNote;
+                    const start = event_.start;
+                    const stop = event_.stop;
+                    const dt = stop - start;
+                    const es = MIDI_JSON_OBJ.esDur;
+                    const tps = MIDI_JSON_OBJ.tps;
+                    const r = A440_ratio(midiNote);
+
+                    let t0 = start;
+                    let t1 = t0 - es / r;
+                    let t2 = t0 + dt;
+
+                    const v0 = 0;
+                    const v1 = -es;
+                    const v2 = dt * r;
+
+                    [t0, t1, t2] = [t0, t1, t2].map(t => t / tps);
+
+                    event_.keyframes = {
+                        earlyStart: {time: t1, val: v1},
+                        // start:      {time: t0, val: v0}, // optionnal
+                        stop:       {time: t2, val: v2}
+                    };
+            }
+        }
+
+        AUGM_JSON_STR = await JSON.stringify(AUGM_JSON_OBJ,null,2);
+        projSettings_Disp.value = AUGM_JSON_STR;
+    }
+
+    // fonctionne mais faut le fix pace que je l'ai sorti d'un bloc...
+    async function draw_tracks() {
+        const colors = {
+            brown:      {hexa: "#7a4b38", rgba: [122,75,56,0]},
+            red:        {hexa: "#e83b30", rgba: [232,59,48,0]},
+            orange:     {hexa: "#f16d20", rgba: [241,109,32,0]},
+            yellow:     {hexa: "#f0a600", rgba: [240,166,0,0]},
+            LightGreen: {hexa: "#67ae40", rgba: [103,174,64,0]},
+            darkGreen:  {hexa: "#1b7e4e", rgba: [27,126,78,0]},
+            cyan:       {hexa: "#30bcd1", rgba: [48,188,209,0]},
+            blue:       {hexa: "#424dec", rgba: [66,77,236,0]},
+            purple:     {hexa: "#a161cb", rgba: [161,97,203,0]},
+            pink:       {hexa: "#f78d90", rgba: [247,141,144,0]}
+        }
+        function brighter(colArr) {
+            let [r,g,b] = colArr.map(v => 255 - Math.floor((255-v)/2));
+            const res =  rgbToHex([r,g,b]);
+            return res;
+        }
+        function getPitchClassColor(midiNote) {
+            midiNote %= 12;
+            switch(midiNote) {
+                case  0: return colors.brown.hexa;              // Do
+                case  1: return brighter(colors.brown.hexa);
+                case  2: return colors.red.hexa;                // Ré
+                case  3: return brighter(colors.red.hexa);
+                case  4: return colors.orange.hexa;             // Mi
+                case  5: return colors.yellow.hexa;             // Fa
+                case  6: return brighter(colors.yellow.hexa);
+                case  7: return colors.darkGreen.hexa;          // Sol
+                case  8: return brighter(colors.darkGreen.hexa);
+                case  9: return colors.blue.hexa;               // La
+                case 10: return brighter(colors.blue.hexa);
+                case 11: return colors.purple.hexa;             // Si
+                default: colors.pink;
+            }
+        }
+        function getOctaveColor(midiNote) {
+            midiNote /= 12;
+            midiNote = Math.floor(midiNote);
+            const l = map(midiNote,0,12,12,128)
+            return rgbToHex([l,l,l]);
+        }
+        // Dessin des tracks
+        const tppx = 10;
+        const px = tick => Math.floor(tick / tppx);
+        for(let t = 0; t < AUGM_JSON_OBJ.tracks.length; t++) {
+            const track = AUGM_JSON_OBJ.tracks[t];
+            const cvs = document.createElement('canvas');
+            projSettingsCtrl_Div.appendChild(cvs);
+            cvs.style.width = '3000px';
+            cvs.style.height = '200px';
+            cvs.style.imageRendering = 'pixelated';
+
+            const pitches = Object.values(track.pitches);
+            const W = cvs.width = Math.floor(AUGM_JSON_OBJ.duration / tppx);
+            if(W > 4000) throw new Error("canvas too big");
+            const H = track.pitchCount;
+            cvs.height = 2*H;
+            const ctx = cvs.getContext('2d');
+            // octaves marks
+            const OCTAVEMARKS = true;
+            if(OCTAVEMARKS)
+                for(let p = 0; p < pitches.length; p++) {
+                    const pitch = pitches[p];
+                    const col = getOctaveColor(pitch.midiNote);
+                    ctx.fillStyle = col;
+                    ctx.fillRect( 0 , 2*(H-1-p) , W , 2 );
+                }
+            // time marks
+            ctx.fillStyle = '#888';
+            for(let t = 0; t < AUGM_JSON_OBJ.duration; t += AUGM_JSON_OBJ.duration.tpb) {
+                const sz = (Math.floor(t/AUGM_JSON_OBJ.duration.tpb)) % 4 === 0 ? 3 : 1;
+                ctx.fillRect( px(t) , 0 , sz , H );
+            }
+            // pitches
+            for(let pit = 0; pit < pitches.length; pit++) {
+                const pitch = pitches[pit];
+                const col = getPitchClassColor(pitch.midiNote);
+                ctx.fillStyle = col;
+                for(let e = 0; e < pitch.events.length; e++) {
+                    const event_ = pitch.events[e];
+                    const earlyStart    = event_.earlyStart;
+                    const start         = event_.start;
+                    const stop          = event_.stop;
+
+                    const dur           = stop - start;
+                    const esDur         = start - earlyStart;
+
+                    const y = H-1-pit;
+                    // early start part
+                    ctx.globalAlpha = 0.2;
+                    ctx.fillRect( px(earlyStart) , 2*y+1 , px(esDur) , 1 );
+                    // note part
+                    ctx.globalAlpha = 1;
+                    ctx.fillRect( px(start), 2*y , px(dur), 1 );
+                }
+            }
+        }
+    }
+
+
+    // user simmulation
+
+    async function usersimulation() {
+        // load midi file (not via regular input, result direct in variable)
+        async function autoLoad() {
+            const response = await fetch("../../SuperMarioBros.mid");
+            const buffer = await response.arrayBuffer();
+            MIDI_JSON_OBJ = new Midi(buffer);
+            MIDI_JSON_STR = JSON.stringify(MIDI_JSON_OBJ);
+        }
+        await autoLoad();
+        projSettingsDisp_Cbx.checked = true;
+        projSettingsDisp_Cbx.dispatchEvent(new Event('input'));
+        await update_augmented_json();
+        await draw_tracks();
+    }
+
+    await usersimulation();
+
+}
+
+MAIN();
+
+    </script>
+</body>
+
+</html>

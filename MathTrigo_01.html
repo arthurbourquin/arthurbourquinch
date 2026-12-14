@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <title>Math</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+            rel="stylesheet">
+        <link
+            href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+            rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Handlee&display=swap" rel="stylesheet">
+
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+            integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+            integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+            crossorigin="anonymous"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+            integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+            onload="renderMathInElement(document.body);"></script>
+        <link rel="stylesheet" href="Math2.css">
+        <style>
+            .red {color: tomato;}
+            .green {color: seagreen;}
+            .blue {color: steelblue;}
+            .yellow {color: goldenrod;}
+
+            .mnemotechnic {
+                font-family: 'Handlee';
+                font-weight: bold;
+                display: inline-block;
+                padding: 2px 15px;
+                margin: 10px 4px;
+                color: #222;
+                background-color: #e4c789;
+                transform: rotate(-1deg);
+            }
+
+            .trigCircTableA td {
+                width: 45px;
+            }
+            .trigCircTableB td {
+                width: 60px;
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <h1> Trigonométrie </h1>
+
+        <section>
+
+            <h2> Cercle trigo </h2>
+            <hr-40></hr-40>
+
+            <div class="row">
+                <div class="avecPadding">
+                    <img width="256px" src="http://www.arthurbourquin.ch/OuaisLesMedias/sin-cos-tan-cot-sec-csc.png">
+                </div>
+                <table class="trigCircTableA">
+                    <tr>
+                        <td></td>
+                        <td>\[ 0 \]</td>
+                        <td>\[ \frac{\pi}{6} \]</td>
+                        <td>\[ \frac{\pi}{4} \]</td>
+                        <td>\[ \frac{\pi}{3} \]</td>
+                        <td>\[ \frac{\pi}{2} \]</td>
+                    </tr>
+                    <tr>
+                        <td>\[ \sin \]</td>
+                        <td>\[ 0 \]</td>
+                        <td>\[ \frac{1}{2} \]</td>
+                        <td>\[ \frac{1}{\sqrt{2}} \]</td>
+                        <td>\[ \frac{\sqrt{3}}{2} \]</td>
+                        <td>\[ 1 \]</td>
+                    </tr>
+                    <tr>
+                        <td>\[ \tan \]</td>
+                        <td>\[ 0 \]</td>
+                        <td>\[ \frac{1}{\sqrt{3}} \]</td>
+                        <td>\[ 1 \]</td>
+                        <td>\[ \frac{\sqrt{3}}{1} \]</td>
+                        <td></td>
+                    </tr>
+                    <tr><td colspan="6" style="text-align: left; color: grey;">
+                        \( \cos \) c'est \( \sin \) à l'envers
+                    </td></tr>
+                    <tr><td colspan="6" style="text-align: left; color: grey;">
+                        \( \cot \) c'est \( \tan \) à l'envers
+                    </td></tr>
+                    <tr><td colspan="6" style="text-align: left; color: grey;">
+                        \( \sec \) c'est l'inverse de \( \cos \)
+                    </td></tr>
+                    <tr><td colspan="6" style="text-align: left; color: grey;">
+                        \( \csc \) c'est l'inverse de \( \sin \)
+                    </td></tr>
+                </table>
+
+
+                <table class="trigCircTableB">
+                    <tr>
+                        <td></td>
+                        <td>\[ 0° \]</td>
+                        <td>\[ 30° \]</td>
+                        <td>\[ 45° \]</td>
+                        <td>\[ 60° \]</td>
+                        <td>\[ 90° \]</td>
+                    </tr>
+                    <tr>
+                        <td>\[ \sin \]</td>
+                        <td>\[ 0 \]</td>
+                        <td>\[ 0.5 \]</td>
+                        <td>\[ 0.707 \]</td>
+                        <td>\[ 0.866 \]</td>
+                        <td>\[ 1 \]</td>
+                    </tr>
+                    <tr>
+                        <td>\[ \tan \]</td>
+                        <td>\[ 0 \]</td>
+                        <td>\[ 0.577 \]</td>
+                        <td>\[ 1 \]</td>
+                        <td>\[ 1.732 \]</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td colspan="6" style="color: grey;"> valeurs à 3 décimales approximatives </td>
+                    </tr>
+                </table>
+            </div>
+
+        </section>
+
+        <section>
+
+            <h3> Identités trigonométriques </h3>
+            <div>
+                <span class="mnemotechnic"> cos-adj-hyp </span>
+                <span class="mnemotechnic"> sin-opp-hyp </span>
+                <span class="mnemotechnic"> tang-opp-ad </span>
+            </div>
+            <div>
+                <div class="memoCard">
+                    \[
+                        \cos \theta = \frac{\text{adj}}{\text{hyp}}
+                        \quad\quad
+                        \sin \theta = \frac{\text{opp}}{\text{hyp}}
+                        \quad\quad
+                        \tan \theta = \frac{\text{opp}}{\text{adj}}
+                    \]
+                </div>
+            </div>
+            <hr-40></hr-40>
+
+            <h3> Identités de quotients </h3>
+            <div class="memoCard">
+                \[
+                    \orange{\frac{sin}{cos}} = 
+                    \frac{\green{tan}}{1} = 
+                    \frac{1}{\green{cot}} =
+                    \blue{\frac{sec}{csc}}
+                \]
+            </div>
+            <hr-40></hr-40>
+
+            <div>
+                <h3> Sommes </h3>
+                <span class="mnemotechnic">
+                    si, si, coco, si !</span>
+                </span>
+                <span class="mnemotechnic">
+                    cococo mousse ici
+                </span>
+                <span class="mnemotechnic">
+                    tatata amou tata
+                </span>
+                <div class="memoCard">
+                    \[ \begin{aligned}
+                    &
+                    \sin(\alpha \green\pm \beta) 
+                    ~~=~~ 
+                    sin(\alpha) ~ cos(\beta) 
+                    ~\green\pm~ 
+                    cos(\alpha) ~ sin(\beta)
+                    \\[1em]
+                    & 
+                    \cos(\alpha \green\pm \beta) 
+                    ~~=~~ 
+                    cos(\alpha)cos(\beta) 
+                    ~~\red\mp~~ 
+                    sin(\alpha)sin(\beta) 
+                    \\[3em]
+                    & 
+                    \tan(\alpha \green± \beta) 
+                    ~~=~~ 
+                    \frac{
+                        \tan(\alpha) \green\pm \tan(\beta)
+                    }{
+                        1 \red\mp \tan(\alpha) \tan(\beta)
+                    } \\
+                    \end{aligned} \]
+                </div>
+                <div class="memoCard">
+                    \[
+                        \Rightarrow\qquad
+                        \begin{aligned} 
+                        & \sin(2 \alpha) ~~=~~ 2 \, sin(\alpha) \, \cos(\alpha) \\[1em]
+                        & \cos(2 \alpha) ~~=~~ \cos^2(\alpha) - \sin^2(\alpha) \\[1em]
+                        & \tan(2 \alpha) ~~=~~ \frac{2 \tan(\alpha)}{1 - \tan^2(\alpha)} 
+                        \end{aligned}
+                    \]
+                </div>
+            </div>
+
+            <hr-40></hr-40>
+
+            <div>
+                <h3> Pythagore </h3>
+                <div class="memoCard">
+                    \[ \begin{aligned}
+                    & \sin^2 + \cos^2 = 1 \\[1.5em]
+                    & \sec^2 - \tan^2 = 1 \\[1.5em]
+                    & \csc^2 - \cot^2 = 1
+                    \end{aligned} \]
+                </div>
+            </div>
+
+        </section>
+
+        <section>
+
+            <h2> Rotation 2D </h2>
+            <hr-40></hr-40>
+
+            <h3>
+                Roter &ensp;\( x \)&ensp; et &ensp;\( y \)&ensp; de &ensp;\( \delta \)
+            </h3>
+            <hr-40></hr-40>
+
+            <h4> Approche naïve </h4>
+            <hr-20></hr-20>
+            \[
+            \theta = \text{arctan2} (y, x)
+            \quad;\quad
+            r = \sqrt{x^2 + y^2}
+            \]
+            \[
+            x' = \cos(\theta + \delta) ~ r
+            \quad;\quad
+            y' = \sin(\theta + \delta) ~ r
+            \]
+            <hr-40></hr-40>
+
+            <h4> Simplification </h4>
+            <hr-20></hr-20>
+            Base :
+            \[
+            \begin{cases}
+            x' = \cos(\theta + \delta) ~ r \\[0.5em]
+            y' = \sin(\theta + \delta) ~ r
+            \end{cases}
+            \]
+            <hr-20></hr-20>
+
+            identités des sommes :
+            \[
+            \begin{cases}
+            x' = r \left( \cos(\theta) \, \cos(\delta) ~~-~~ \sin(\theta) \, \sin(\delta) \right) \\[0.5em]
+            y' = r \left( \sin(\theta) \, \cos(\delta) ~~+~~ \cos(\theta) \, \sin(\delta) \right)
+            \end{cases}
+            \]
+            <hr-20></hr-20>
+
+            identités trigonométriques :
+            \[
+            \begin{cases}
+            x' = r \left( \frac{x}{r} \, \cos(\delta) ~~-~~ \frac{y}{r} \, \sin(\delta) \right) \\[0.5em]
+            y' = r \left( \frac{y}{r} \, \cos(\delta) ~~+~~ \frac{x}{r} \, \sin(\delta) \right)
+            \end{cases}
+            \]
+            <hr-20></hr-20>
+
+            distribution et simplification (solution) :
+            \[
+            \begin{cases}
+            x' = x \, \cos \delta ~~-~~ y \, \sin \delta \\[0.5em]
+            y' = y \, \cos \delta ~~+~~ x \, \sin \delta
+            \end{cases}
+            \]
+            <hr-20></hr-20>
+
+            On retrouve ça dans les transformations par matrice :
+            \[
+            \begin{bmatrix} x' \\ y' \\ 1 \end{bmatrix}
+            \quad=\quad
+            \begin{bmatrix}
+            cos \, \delta & -sin \, \delta & 0 \\
+            sin \, \delta &  cos \, \delta & 0 \\
+            0 & 0 & 1
+            \end{bmatrix}
+            \cdot 
+            \begin{bmatrix} x \\ y \\ 1 \end{bmatrix}
+            \quad=\quad
+            \begin{bmatrix}
+            x \, \cos \delta ~-~ y \, \sin \delta \\
+            x \, \sin \delta ~+~ y \, \cos \delta \\
+            1
+            \end{bmatrix}
+            \]
+
+            <hr-40></hr-40>
+            <hr-40></hr-40>
+            <hr-40></hr-40>
+
+            <span style="color: grey;">\[
+            \text{arctan2} =
+            \begin{cases}
+            \arctan \frac{y}{x}        & \text{si}\quad & x \gt 0 \\[0.5em]
+            \arctan \frac{y}{x} + \pi  & \text{si}\quad & x \lt 0 & y \geq 0 \\[0.5em]
+            \arctan \frac{y}{x} - \pi  & \text{si}\quad & x \lt 0 & y \lt 0 \\[0.5em]
+            \frac{\pi}{2}              & \text{si}\quad & x = 0 & y \gt 0 \\[0.5em]
+            -\frac{\pi}{2}             & \text{si}\quad & x = 0 & y \lt 0 \\[0.5em]
+            \text{indéfini}            & \text{si}\quad & x = 0 & y = 0
+            \end{cases}
+            \]</span>
+
+        </section>
+
+        <hr-40></hr-40>
+
+        <script>
+            customElements.define('hr-20', class extends HTMLElement {
+                connectedCallback() {
+                    this.outerHTML = '<div style="margin-top: 20px"></div>';
+                }
+            });
+            customElements.define('hr-40', class extends HTMLElement {
+                connectedCallback() {
+                    this.outerHTML = '<div style="margin-top: 40px"></div>';
+                }
+            });
+        </script>
+    </body>
+</html>

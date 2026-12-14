@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title> 3D Rigging & Transformation Matrix </title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+            rel="stylesheet">
+        <link
+            href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+            rel="stylesheet">
+        <title>Math</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+            integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+            integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+            crossorigin="anonymous"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+            integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+            onload="renderMathInElement(document.body);"></script>
+        <style>
+            body {
+                font-family: 'Roboto', 'Verdana';
+                color: #ddd;
+                background-color: #222;
+                font-weight: 300;
+            }
+            b {font-weight: 600;}
+            hr {
+                border-top: 3px dotted #444;
+                border-bottom: 0;
+                border-right: 0;
+                border-left: 0;
+            }
+            h1 {
+                font-family: 'Roboto Slab';
+                font-size: 2.4em;
+                font-weight: 100;
+                color: salmon;
+            }
+            h2 {
+                font-family: 'Roboto Slab';
+                font-size: 2em;
+                font-weight: 400;
+                color: sandybrown;
+            }
+            h3 {
+                font-family: 'Roboto';
+                font-size: 1.7em;
+                font-weight: 600;
+                color: mediumseagreen;
+            }
+            h4 {font-size: 1.44em;  }
+            h5 {font-size: 1.2em;   }
+            h6 {font-size: 1em;     margin: 0;}
+            p {
+                line-height: 1.44em;
+            }
+
+            section {
+                border-left: 1px solid #444;
+                padding-left: 10px;
+                margin-bottom: 100px;
+                display: flex;
+                flex-direction: column;
+            }
+
+            table {
+                border-collapse: collapse;
+            }
+            td {
+                border: 1px solid #444;
+            }
+
+            ul {
+                margin: 0; 
+                padding: 0 15px;
+                line-height: 1.44em;
+            }
+            ul.square {list-style-type: square;}
+
+            input {
+                color: #ddd;
+                background-color: #222;
+                border: 1px solid #444;
+            }
+
+            .flexRow {
+                display: flex;
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 20px;
+            }
+            .flexRowCentered {
+                display: flex;
+                flex-direction: row;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 20px;
+            }
+
+            .mw400 {max-width: 400px;}
+
+
+            .latex {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .sub {
+                border-left: 2px dotted #444;
+                padding-left: 10px;
+                margin: 10px 0px;
+            }
+            .sub br {
+                margin-bottom: 1em;
+            }
+        </style>
+    </head>
+    <body>
+        <h1> 3D Rigging & Transformation Matrix </h1>
+
+        <p>
+            See general notation at page bottom.
+        </p>
+
+        <section id="seq_ik">
+            <h2> Arthur IK </h2>
+            <div class="flexRow">
+                <div>
+                    <h6> Description </h6>
+                    <ul class="square">
+                        <li> 2 bones constrained by 3 handlers </li>
+                        <li> Direct arithmetic evaluation </li>
+                        <li> (Handlers must not be on a straight line) </li>
+                    </p>
+                </div>
+                <div>
+                    <h6> Inputs </h6>
+                    <ul>
+                        <li> Origin location \( O \)  </li>
+                        <li> Pole location \( P \)      </li>
+                        <li> Target location \( T \)      </li>
+                        <li> Arm A length \( a \)         </li>
+                        <li> Arm B length \( b \)     </li>
+                    </ul>
+                </div>
+                <div>
+                    <h6> Outputs </h6>
+                    <ul>
+                        <li> Arm A transformation matrice \( \mathbf{A} \)  </li>
+                        <li> Arm B transformation matrice \( \mathbf{B} \)  </li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3> Math </h3>
+
+            <h6> Solving Arm A </h6>
+            
+            <div class="sub">
+                Arm transformation matrice &ensp;
+                \( \mathbf{A} = \mathbf{L} \cdot \mathbf{R_A} \) &ensp;
+                places the arm
+                <div class="sub">
+                    \(
+                    \mathbf{L} =
+                    \begin{bmatrix}
+                    \mathbf{l_{x_x}} & \mathbf{l_{y_x}} & \mathbf{l_{z_x}} & O_x \\
+                    \mathbf{l_{x_y}} & \mathbf{l_{y_y}} & \mathbf{l_{z_y}} & O_y \\
+                    \mathbf{l_{x_z}} & \mathbf{l_{y_z}} & \mathbf{l_{z_z}} & O_z \\
+                    0   & 0   & 0   & 1
+                    \end{bmatrix}
+                    \)
+                    <div class="sub">
+                        \( \mathbf{l_x} ~=~ \mathbf{l_y} \times \mathbf{l_z} \)
+                    </div>
+                    <div class="sub">
+                        \( \mathbf{l_y} ~=~ \text{normalize}( \overrightarrow{OT} ) \)
+                    </div>
+                    <div class="sub">
+                        \( \mathbf{l_z} ~=~ \text{normalize}( \overrightarrow{OP} \times \overrightarrow{OT} ) \)
+                    </div>
+                </div>
+                <div class="sub">
+                    \(
+                    \mathbf{R_A} =
+                    \begin{bmatrix}
+                    \cos \beta' & -\sin \beta' & 0 & 0 \\
+                    \sin \beta' & \cos \beta'  & 0 & 0\\
+                    0           & 0            & 1 & 0 \\
+                    0           & 0            & 0 & 1
+                    \end{bmatrix}
+                    \) &ensp;
+                    orients arm A toward knee along his Y axis
+                    <div class="sub">
+                        We must rotate in opposite direction so we use &ensp;
+                        \( \beta' = - \beta \)
+                    </div>
+                    <div class="sub">
+                        Angle oppsite to arm B &ensp;
+                        \(
+                        \beta = 
+                        \arccos \frac{a^2 + c^2 - b^2}{2 a c}
+                        \)
+                    </div>
+                    <div class="sub">
+                        Origin - target distance &ensp;
+                        \( c = \| \overrightarrow{OT} \| \)
+                    </div>
+                </div>
+            </div>
+            <br><br>
+
+            <h6> Solving arm B </h6>
+            <div class="sub">
+                Arm B transformation matrix &ensp;
+                \( \mathbf{B} = \mathbf{A} \cdot \mathbf{T} \cdot \mathbf{R_B} \) &ensp;
+                places arm B
+                <div class="sub">
+                    Local translation matrix &ensp;
+                    \(
+                    \mathbf{T} =  
+                    \begin{bmatrix}
+                    1 & 0 & 0 & 0 \\
+                    0 & 1 & 0 & a \\
+                    0 & 0 & 1 & 0 \\
+                    0 & 0 & 0 & 1
+                    \end{bmatrix}
+                    \) &ensp;
+                    moves arm B from origin to knee along arm B Y axis
+                </div>
+                <div class="sub">
+                    Local Z rotation matrix &ensp;
+                    \(
+                    \mathbf{R_B} =
+                    \begin{bmatrix}
+                    \cos \gamma' & -\sin \gamma' & 0 & 0 \\
+                    \sin \gamma' & \cos \gamma'  & 0 & 0 \\
+                    0            & 0             & 1 & 0 \\
+                    0            & 0             & 0 & 1
+                    \end{bmatrix}
+                    \)&ensp;
+                    orients arm B toward target
+                    <div class="sub">
+                        Rotation angle &ensp;
+                        \( \gamma' = \pi - \gamma  \)
+                    </div>
+                    <div class="sub">
+                        Knee angle &ensp;
+                        \( \gamma = \arccos \frac{a^2 + b^2 - c^2}{2 a b} \)
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+
+            <h2> Arthur Track To Constraint </h2>
+
+            <div class="flexRow">
+                <div>
+                    <h6> Description </h6>
+                    <ul class="square">
+                        <li>
+                            Make object A point to object T,
+                            taking A local space for defining A roll. 
+                        </li>
+                        <li>
+                            This is neither a standard "Track To" nor a "Damped Track" constraint
+                            and closer to a universal joint rig.
+                        </li>
+                        <li>
+                            It use the standard
+                            \( \theta, \varphi \) spherical coordinates system.
+                        </li>
+                        <li>
+                            Vizualisation:
+                            <ol>
+                                <li> A copy all transformations of T </li>
+                                <li> A rotates on his Z local axis by \( \theta \) </li>
+                                <li> A rotates on his X local axis by \( \varphi \) </li>
+                            </ol>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h6> Inputs: </h6>
+                    <ul>
+                        <li> Object A transformation matrix \( \mathbf{A_0} \) </li>
+                        <li> Object T transformation matrix \( \mathbf{T} \) </li>
+                        <li> Roll offset \( \alpha \) </li>
+                    </ul>
+                </div>
+                <div>
+                    <h6> Outputs: </h6>
+                    <ul>
+                        <li> Object A transformation matrix \( \mathbf{A} \) </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <h3> Maths </h3>
+            <div class="sub">
+                \( \mathbf{A} = \mathbf{A_0} \cdot \mathbf{R} \)
+                <div class="sub">
+                    \( \mathbf{R} = \mathbf{R_X} \cdot \mathbf{R_Z} \cdot \mathbf{R_Y} \)
+                    <div class="sub">
+                        \(
+                        \mathbf{R_Z} = 
+                        \begin{bmatrix}
+                        c & -s & 0 & 0 \\
+                        s &  c & 0 & 0 \\
+                        0 &  0 & 1 & 0 \\
+                        0 &  0 & 0 & 1
+                        \end{bmatrix}
+                        \)
+                        &emsp;
+                        \(
+                        \begin{cases}
+                        s = \sin \varphi \\
+                        c = \cos \varphi
+                        \end{cases}
+                        \)
+                        &emsp;
+                        \( \varphi = \arccos (\mathbf{u} \cdot \mathbf{z}) \)
+                    </div>
+                    <div class="sub">
+                        \(
+                        \mathbf{R_Y} = 
+                        \begin{bmatrix}
+                        c  & 0 &  s & 0 \\
+                        0  & 1 &  0 & 0 \\
+                        -s & 0 &  c & 0 \\
+                        0  & 0 &  0 & 1
+                        \end{bmatrix}
+                        \)
+                        &emsp;
+                        \(
+                        \begin{cases}
+                        s = \sin \alpha \\
+                        c = \cos \alpha
+                        \end{cases}
+                        \)
+                    </div>
+                    <div class="sub">
+                        \(
+                        \mathbf{R_X} = 
+                        \begin{bmatrix}
+                        1 & 0 &  0 & 0 \\
+                        0 & c & -s & 0 \\
+                        0 & s &  c & 0 \\
+                        0 & 0 &  0 & 1
+                        \end{bmatrix}
+                        \)
+                        &emsp;
+                        \(
+                        \begin{cases}
+                        s = \sin \theta \\
+                        c = \cos \theta
+                        \end{cases}
+                        \)
+                        &emsp;
+                        \( \theta = \text{arctan2} (\mathbf{u_y}, \mathbf{u_x}) - \frac{\pi}{2} \)
+                    </div>
+                    <div class="sub">
+                        \( 
+                        \mathbf{u} = \text{normalize}(Q)
+                        \quad;\quad
+                        \mathbf{z} = \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}
+                        \)
+                        <div class="sub">
+                            \(
+                            \mathbf{Q} = 
+                            \begin{bmatrix}
+                            \mathbf{q_{x_x}} & \mathbf{q_{y_x}} & \mathbf{q_{z_x}} & Q_x \\
+                            \mathbf{q_{x_y}} & \mathbf{q_{y_y}} & \mathbf{q_{z_y}} & Q_y \\
+                            \mathbf{q_{x_z}} & \mathbf{q_{y_z}} & \mathbf{q_{z_z}} & Q_z \\
+                            0      & 0      & 0      & 1      \\
+                            \end{bmatrix}
+                            =
+                            \mathbf{A}^{-1} \cdot \mathbf{T}                            
+                            \)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <section>
+
+            <h2> Arthur Universal Joint B-Driven Constraint </h2>
+
+            <div class="flexRow">
+                <div>
+                    <h6> Description </h6>
+                    <ul class="square">
+                        <li> Connecting object A to driver B with universal joint logic </li>
+                        <li> Placing A between its original location and driver location </li>
+                    </p>
+                </div>
+                <div>
+                    <h6> Inputs: </h6>
+                    <ul>
+                        <li> A location \( A \) </li>
+                        <li> Driver transformation matrix \( \mathbf{D} \)</li>
+                        <li> Location factor \( t \) </li>
+                    </ul>
+                </div>
+                <div>
+                    <h6> Outputs: </h6>
+                    <ul>
+                        <li> A transformation matrix \( \mathbf{A} \) </li>
+                        <li> Optionnal connector transformation matrix \( \mathbf{C} \) </li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3> Solving </h3>
+            <div class="sub">
+                A transformation matrix &ensp;
+                \(
+                \mathbf{A} =
+                \begin{bmatrix}
+                \mathbf{a_{x_x}} & \mathbf{a_{y_x}} & \mathbf{a_{z_x}} & P_x \\
+                \mathbf{a_{x_y}} & \mathbf{a_{y_y}} & \mathbf{a_{z_y}} & P_y \\
+                \mathbf{a_{x_z}} & \mathbf{a_{y_z}} & \mathbf{a_{z_z}} & P_z \\
+                0      & 0      & 0      & 1      \\
+                \end{bmatrix}
+                \)
+                <div class="sub">
+                    Position \( P = (1-t) A + t B\)
+                </div>
+                <div class="sub">
+                    \( \mathbf{a_y} = \text{normalize}( \overrightarrow{AB} ) \) &ensp;
+                    as A look at B on his Y axis
+                </div>
+                <div class="sub">
+                    \( \mathbf{a_z} = \text{normalize}( \mathbf{b_x} \times \mathbf{a_y} ) \) &ensp;
+                    due to orthogonalities
+                </div>
+                <div class="sub">
+                    \( \mathbf{a_x} = \text{normalize}( \mathbf{a_y} \times \mathbf{a_z} ) \)
+                </div>
+            </div>
+                
+            <div class="sub">
+                Connector transformation matrix &ensp;
+                \(
+                \mathbf{C} =
+                \begin{bmatrix}
+                \mathbf{c_{x_x}} & \mathbf{c_{y_x}} & \mathbf{c_{z_x}} & B_x \\
+                \mathbf{c_{x_y}} & \mathbf{c_{y_y}} & \mathbf{c_{z_y}} & B_y \\
+                \mathbf{c_{x_z}} & \mathbf{c_{y_z}} & \mathbf{c_{z_z}} & B_z \\
+                0      & 0      & 0      & 1      \\
+                \end{bmatrix}
+                \)
+                <div class="sub">
+                    \( \mathbf{c_x} = \mathbf{b_x} \)
+                </div>
+                <div class="sub">
+                    \( \mathbf{c_z} = \mathbf{a_z} \)
+                </div>
+                <div class="sub">
+                    \( \mathbf{c_y} = \mathbf{c_z} \times \mathbf{c_x} \)
+                </div>
+            </div>
+
+        </section>
+
+
+        <section>
+
+            <h2> Arthur Universal Joint A-Driven Constraint </h2>
+
+            <div class="flexRow">
+                <div>
+                    <h6> Description </h6>
+                    <ul class="square">
+                        <li> Connecting object A to driver B with universal joint logic </li>
+                        <li> Placing A between its original location and driver location </li>
+                    </p>
+                </div>
+                <div>
+                    <h6> Inputs: </h6>
+                    <ul>
+                        <li> A location \( A \) </li>
+                        <li> Driver transformation matrix \( \mathbf{D} \)</li>
+                        <li> Location factor \( t \) </li>
+                    </ul>
+                </div>
+                <div>
+                    <h6> Outputs: </h6>
+                    <ul>
+                        <li> A transformation matrix \( \mathbf{A} \) </li>
+                        <li> Optionnal connector transformation matrix \( \mathbf{C} \) </li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3> Solving </h3>
+            <div class="sub">
+                A transformation matrix &ensp;
+                \(
+                \mathbf{A} =
+                \begin{bmatrix}
+                \mathbf{a_{x_x}} & \mathbf{a_{y_x}} & \mathbf{a_{z_x}} & P_x \\
+                \mathbf{a_{x_y}} & \mathbf{a_{y_y}} & \mathbf{a_{z_y}} & P_y \\
+                \mathbf{a_{x_z}} & \mathbf{a_{y_z}} & \mathbf{a_{z_z}} & P_z \\
+                0      & 0      & 0      & 1      \\
+                \end{bmatrix}
+                \)
+                <div class="sub">
+                    Position \( P = (1-t) A + t B\)
+                </div>
+                <div class="sub">
+                    \( \mathbf{a_y} = \text{normalize}( \overrightarrow{AB} ) \) &ensp;
+                    as A look at B on his Y axis
+                </div>
+                <div class="sub">
+                    \( \mathbf{a_z} = \text{normalize}( \mathbf{b_x} \times \mathbf{a_y} ) \) &ensp;
+                    due to orthogonalities
+                </div>
+                <div class="sub">
+                    \( \mathbf{a_x} = \text{normalize}( \mathbf{a_y} \times \mathbf{a_z} ) \)
+                </div>
+            </div>
+                
+            <div class="sub">
+                Connector transformation matrix &ensp;
+                \(
+                \mathbf{C} =
+                \begin{bmatrix}
+                \mathbf{c_{x_x}} & \mathbf{c_{y_x}} & \mathbf{c_{z_x}} & B_x \\
+                \mathbf{c_{x_y}} & \mathbf{c_{y_y}} & \mathbf{c_{z_y}} & B_y \\
+                \mathbf{c_{x_z}} & \mathbf{c_{y_z}} & \mathbf{c_{z_z}} & B_z \\
+                0      & 0      & 0      & 1      \\
+                \end{bmatrix}
+                \)
+                <div class="sub">
+                    \( \mathbf{c_x} = \mathbf{b_x} \)
+                </div>
+                <div class="sub">
+                    \( \mathbf{c_z} = \mathbf{a_z} \)
+                </div>
+                <div class="sub">
+                    \( \mathbf{c_y} = \mathbf{c_z} \times \mathbf{c_x} \)
+                </div>
+            </div>
+
+        </section>
+
+        <section>
+            <h2> Build local space orientation </h2>
+
+            <div class="flexRow">
+                <div>
+                    <h6> Description </h6>
+                    <ul>
+                        <li> Build a rotation matrix based on two vectors </li>
+                        <ul>
+                            <li> First vector gives X axis direction </li>
+                            <li> Second vector is projected on plane described by X axis and gives Y axis direction </li>
+                            <li> Cross product of first and second vector gives Z axis </li>
+                        </ul>
+                </div>
+                <div>
+                    <h6> Inputs </h6>
+                    <ul>
+                        <li> Main vector \( \mathbf{u} \) </li>
+                        <li> Second vector \( \mathbf{v} \) </li>
+                    </ul>
+                </div>
+                <div>
+                    <h6> Outputs </h6>
+                    <ul>
+                        <li> Transformation matrix \( \mathbf{M} \) </li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3> Maths </h3>
+            <div class="sub">
+                \( 
+                \mathbf{M} =
+                \begin{bmatrix}
+                \mathbf{x_x} & \mathbf{y_x} & \mathbf{z_x} & 0 \\
+                \mathbf{x_y} & \mathbf{y_y} & \mathbf{z_y} & 0 \\
+                \mathbf{x_z} & \mathbf{y_z} & \mathbf{z_z} & 0 \\
+                0      & 0      & 0      & 1      \\
+                \end{bmatrix}
+                \)
+                &emsp;
+                \(
+                \begin{cases}
+                \mathbf{x} = \text{normalized} (\mathbf{u}) \\
+                \mathbf{y} = \mathbf{z} \times \mathbf{x} \\
+                \mathbf{z} = \text{normalized} (\mathbf{u} \times \mathbf{v})
+                \end{cases}
+                \)
+            </div>
+        </section>
+
+        <section>
+            <h2> General notations </h2>
+            <h3> Math </h3>
+            <div class="sub">
+                Matrix &emsp;
+                \( \mathbf{M}  =
+                \begin{bmatrix}
+                \mathbf{m_{x_x}} & \mathbf{m_{y_x}} & \mathbf{m_{z_x}} & M_x \\
+                \mathbf{m_{x_y}} & \mathbf{m_{y_y}} & \mathbf{m_{z_y}} & M_y \\
+                \mathbf{m_{x_z}} & \mathbf{m_{y_z}} & \mathbf{m_{z_z}} & M_z \\
+                0      & 0      & 0      & 1      \\
+                \end{bmatrix}
+                \)
+                <div class="sub">
+                    Vectors &ensp;
+                    \( \mathbf{m_x}, \mathbf{m_y}, \mathbf{m_z} \) &ensp;
+                    define local space orientation ; &ensp;
+                    \( \mathbf{m_x} \perp \mathbf{m_y} \perp \mathbf{m_z} \)
+                </div>
+                <div class="sub">
+                    Point &ensp;
+                    \( M \) &ensp; 
+                    is a 3D point expressing local space origin
+                </div>
+                <div class="sub">
+                    Points and vectors are generally column vector of four scalars &emsp;
+                    \(
+                    P = 
+                    (P_x, P_y, P_z, 1)^\top = 
+                    \begin{bmatrix}
+                    P_x \\ P_y \\ P_z \\ 1
+                    \end{bmatrix}
+                    \)
+                    &emsp;
+                    \(
+                    \mathbf{v} = 
+                    (\mathbf{v_x}, \mathbf{v_y}, \mathbf{v_z}, 1)^\top = 
+                    \begin{bmatrix}
+                    \mathbf{v_x} \\ \mathbf{v_y} \\ \mathbf{v_z} \\ 1
+                    \end{bmatrix}
+                    \)
+                </div>
+            </div>
+        </section>
+
+        <section>
+
+            <h2> Knowledge </h2>
+
+            <h3> Transformation </h3>
+            <h4> Basic </h4>
+            <div class="sub">
+                Transformation &emsp; \( P' = \mathbf{M} P \)
+            </div>
+            <div class="sub">
+                Combining transformations &emsp;
+                \( P' = \mathbf{T} \mathbf{R} \mathbf{S} P \) &emsp; ; &emsp;
+                \( \mathbf{R} = \mathbf{R_X} \mathbf{R_Y} \mathbf{R_Z} \) &emsp;
+                <br>
+                Typical 3D transformation:
+                <ul>
+                    <li> <b>scale</b> then <b>rotate</b> then <b>translate</b> </li>
+                    <li> <b>rotation Z</b> then <b>rotation Y</b> then <b>rotation X</b> </li>
+                </ul>
+            </div>
+            <h4> Global / Local </h4>
+            <div class="sub">
+                Global transformation \( \blue{\mathbf{M}} \) &emsp;
+                Local space \( \orange{\mathbf{L}} \) &emsp;
+                Transformation \( \green{\mathbf{T}} \) &emsp;
+                <div class="sub">
+                    Get global transformation &emsp; 
+                    \( \blue{\mathbf{M}} = \orange{\mathbf{L}} \green{\mathbf{T}} \)
+                    <br>
+                    Get local space &emsp;
+                    \( \orange{\mathbf{L}} = \blue{\mathbf{M}} \green{\mathbf{T}}^{-1} \)
+                    <br>
+                    Get local transformation &emsp;
+                    \( \green{\mathbf{T}} = \orange{\mathbf{L}}^{-1} \blue{\mathbf{M}} \)
+                </div>
+                <div class="sub">
+                    Transforming in local space (apply transform in local frame) &emsp;
+                    \( \blue{\mathbf{T}'} = \orange{\mathbf{L}} \green{\mathbf{T}} \orange{\mathbf{L}}^{-1} \)
+                </div>
+            </div>
+            <div class="sub">
+                Child global transformation \( \blue{\mathbf{C_w}} \) &emsp;
+                Parent global transformation \( \orange{\mathbf{P_w}} \) &emsp;
+                Child local transformation \( \green{\mathbf{C_l}} \) &emsp;
+                <div class="sub">
+                    Get child global transformation &emsp; 
+                    \( \blue{\mathbf{C_w}} = \orange{\mathbf{P_w}} \green{\mathbf{C_l}} \)
+                    <br>
+                    Get parent global transformation &emsp;
+                    \( \orange{\mathbf{P_w}} = \blue{\mathbf{C_w}} \green{\mathbf{C_l}}^{-1} \)
+                    <br>
+                    Get child local transformation &emsp;
+                    \( \green{\mathbf{C_l}} = \orange{\mathbf{P_w}}^{-1} \blue{\mathbf{C_w}} \)
+                </div>
+                <div class="sub">
+                    Transforming in local space (apply transform in local frame) &emsp;
+                    \( \blue{\mathbf{T}'} = \orange{\mathbf{P_w}} \green{\mathbf{C_l}} \orange{\mathbf{P_w}}^{-1} \)
+                </div>
+            </div>
+            <div class="sub">
+                \(
+                \mathbf{A} = \mathbf{BC}
+                \quad\Rightarrow\quad
+                \mathbf{B^{-1} A} = \mathbf{C}
+                \)                
+            </div>
+
+
+            <h4> Spherical coordinates </h4>
+            <div class="sub">
+                \( \theta = \text{arctan2} (L_y, L_x) \) <br>
+                \( \varphi \gray{= \arccos (\frac{L}{\|L\|} \cdot \hat{z})} = \arccos(\frac{L_z}{r}) \) <br>
+                \( r = \| L \| \gray{= \sqrt{L \cdot L}} \)
+            </div>
+
+
+            <hr>
+
+            <h3> X Y Z rotation matrices </h3>
+            <p>
+                Standard rotation matrices
+            </p>
+            <p>
+                <span class="flexRowCentered">
+                \(
+                    R_X =
+                    \left[ 
+                    \begin{array}{cccc}
+                    \gray{1}  &   \gray{0}  &   \gray{0}  &   \gray{0}  \\
+                    \gray{0}  &   c         &  -s         &   \gray{0}  \\
+                    \gray{0}  &   s         &   c         &   \gray{0}  \\
+                    \gray{0}  &   \gray{0}  &   \gray{0}  &   \gray{1}
+                    \end{array}
+                    \right]
+                \)
+                    <img src="https://www.arthurbourquin.ch/OuaisLesMedias/rotX.gif" width="100px"></a>
+                </span>
+            </p>
+            <p>
+                <span class="flexRowCentered">
+                \(
+                    R_Y =
+                    \left[ 
+                    \begin{array}{cccc}
+                    c          &  \gray{0}  &  s         &  \gray{0}  \\
+                    \gray{0}   &  \gray{1}  &  \gray{0}  &  \gray{0}  \\
+                    -s         &  \gray{0}  &  c         &  \gray{0}  \\
+                    \gray{0}   &  \gray{0}  &  \gray{0}  &  \gray{1}
+                    \end{array}
+                    \right]
+                \)
+                    <img src="https://www.arthurbourquin.ch/OuaisLesMedias/rotY.gif" width="100px"></a>
+                </span>
+            </p>
+            <p>
+                <span class="flexRowCentered">
+                \(
+                    R_Z =
+                    \left[ 
+                    \begin{array}{cccc}
+                    c         &  -s        &  \gray{0}  &  \gray{0}  \\
+                    s         &  c         &  \gray{0}  &  \gray{0}  \\
+                    \gray{0}  &  \gray{0}  &  \gray{1}  &  \gray{0}  \\
+                    \gray{0}  &  \gray{0}  &  \gray{0}  &  \gray{1}
+                    \end{array}
+                    \right]
+                \)
+                    <img src="https://www.arthurbourquin.ch/OuaisLesMedias/rotZ.gif" width="100px"></a>
+                </span>
+            </p>
+            <p>
+                \(
+                s = \sin \alpha \\
+                c = \cos \alpha 
+                \)
+            </p>
+            <p>
+                Invert rotation \( R_I = R^\top \)
+            </p>
+
+            <h4> Right hand </h4>
+
+            <p>
+                \( \text{X} = \text{Y} \times \text{Z} \)
+                &emsp;
+                &emsp;
+                \( \text{Y} = \text{Z} \times \text{X} \)
+                &emsp;
+                &emsp;
+                \( \text{Z} = \text{X} \times \text{Y} \)
+            </p>
+
+        </section>
+
+    </body>
+</html>

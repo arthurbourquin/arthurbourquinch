@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@100..900&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap" rel="stylesheet">
+        <title>Calculette</title>
+        <style>
+            body {
+                color: #ddd;
+                background: #222;
+            }
+            #calculatorsContainer {
+                display: flex;
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            #addCalculatorButton {
+                margin: 5px;
+            }
+        </style>
+    </head>
+    <body>
+
+        <div id="calculatorsContainer"></div>
+
+        <button id="addCalculatorButton">+</button>
+
+        <script>
+            function RefreshCalculator(inputElement, outputElement) {
+                let input = inputElement.value;
+                try {
+                    let result = eval(input);
+                    outputElement.innerText = result;
+                } catch (e) {
+                    outputElement.innerText = 'Error';
+                }
+            }
+        
+            let Colors = ["#e83b30", "#f16d20", "#f0a600", "#67ae40", "#1b7e4e", "#30bcd1", "#424dec", "#a161cb", "#f78d90" ];
+
+            let i = 0;
+
+            const calculators = [];
+
+            function CreateNewCalculator() {
+                let c = Colors[i % Colors.length];
+                let br = document.createElement('br');
+                
+                let curs;
+
+                // Create a new calculator container
+                let container = document.createElement('div');
+                curs = container.style;
+                curs.width = 'fit-content';
+
+                // Create the div for InputField and CloseButton
+                let UpperBox = document.createElement('div');
+                container.appendChild(UpperBox);
+                curs = UpperBox.style;
+                curs.display = 'flex';
+                curs.flexDirection = 'row';
+                curs.alignItems = 'flex-start';
+
+                // Create a new textarea for input
+                let input = document.createElement('textarea');
+                UpperBox.appendChild(input);
+                curs = input.style;
+                input.type = 'text';
+                input.value = 'Math.sin(Math.PI / 4)';
+                curs.fontFamily = 'Courier New';
+                curs.fontWeight = 'bold';
+                curs.color = c;
+                curs.backgroundColor = '#222e';
+                curs.border = `1px solid ${c}`;
+
+                // Create a new span for output
+                let output = document.createElement('span');
+                container.appendChild(output);
+                curs = output.style;
+                curs.fontFamily = 'Courier New';
+                curs.fontWeight = 'bold';
+                curs.border = `1px solid ${c}`;
+                curs.padding = '2px 5px';
+                curs.color = c;
+                curs.backgroundColor = '#222e';
+
+                // Create a new remove button
+                let removeButton = document.createElement('button');
+                UpperBox.appendChild(removeButton);
+                curs = removeButton.style;
+                removeButton.innerText = '✖';
+                curs.color = c;
+                curs.background = '#222d';
+                curs.border = `1px solid ${c}`;
+                curs.width = '30px';
+                curs.height = '30px';
+                removeButton.onclick = () => {container.remove();};
+
+                // Append the new calculator container to the main container
+                document.getElementById('calculatorsContainer').appendChild(container);
+
+                // Add input event listener for real-time calculation
+                input.addEventListener('input', function() {
+                    RefreshCalculator(input, output);
+                });
+
+                // Call the refresh function to initialize the output
+                RefreshCalculator(input, output);
+
+                i++;
+
+                calculators.push(input)
+            }
+
+            // Event listener for the "+" button
+            document.getElementById('addCalculatorButton').addEventListener('click', CreateNewCalculator);
+
+            // Initialize the first calculator
+            document.querySelectorAll('.input').forEach(inputElement => {
+                let outputElement = inputElement.nextElementSibling;
+                inputElement.addEventListener('input', function() {
+                    RefreshCalculator(inputElement, outputElement);
+                });
+                RefreshCalculator(inputElement, outputElement);
+            });
+
+            CreateNewCalculator();
+
+        </script>
+    </body>
+</html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <title>Math</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <link rel="stylesheet" href="Math.css">
+
+</head>
+
+<body>
+
+    <h2>Ensembles</h2>
+
+
+    <section>
+        <h3>Définition</h3>
+        <div class="row">
+            <div class="memoCard">
+                \[ \begin{aligned}
+                Les \; & \blue{\mathbb{N}}aturels \\
+                Les \; & \blue{\mathbb{Z}}'entiers \\
+                Les \; & \blue{\mathbb{Q}}uotiens \\
+                Les \; & \blue{\mathbb{R}}éels \\
+                Les \; & \blue{\mathbb{C}}omplexes
+                \end{aligned} \]
+            </div>
+
+            <div class="memoCard">
+                \[ \begin{aligned}
+                Les \; \mathbb{Z}'entiers \, \orange{\mathbb{N}}on\, \orange{\mathbb{N}}égatifs
+                \end{aligned} \]
+            </div>
+
+            <table>
+                <tr>
+                    <td>\[ A \in B \]</td>
+                    <td>A <b>est</b> dans B</td>
+                </tr>
+                <tr>
+                    <td>\[ A \subseteq B \]</td>
+                    <td>A <b>est faisable</b> avec B</td>
+                </tr>
+            </table>
+            <div class="memoCard">
+                <div class="latex">
+                    \[
+                    \varnothing \subseteq \varnothing \\[2em]
+                    \varnothing \notin \{ 1 \} \\[2em]
+                    \varnothing \subseteq \{ 1 \}
+                    \]
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>Exemple</h3>
+        <div class="col">
+            <div class="row">
+                <div class="memoCard">
+                    <h4>Ensemble</h4>
+                    \[ \begin{aligned}
+                    & A = \{a, b, c\} \\[0.5em]
+                    & |A| = 3
+                    \end{aligned} \]
+                    <table>
+                        <tr>
+                            <td style="width: 20px;">
+                                a
+                            </td>
+                            <td style="width: 20px;">
+                                b
+                            </td>
+                            <td style="width: 20px;">
+                                c
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="memoCard">
+                    <h4>Produit cartésien</h4>
+                    \[ \begin{aligned}
+                    & A \times A = A^2 = \{(a, a), (a, b), ..., (c, c)\} \\[0.5em]
+                    & |A|^2 = 9 \\
+                    \end{aligned} \]
+                    <table>
+                        <tr>
+                            <th></th>
+                            <th>a</th>
+                            <th>b</th>
+                            <th>c</th>
+                        </tr>
+                        <tr>
+                            <th>a</th>
+                            <td>(a,a)</td>
+                            <td>(a,b)</td>
+                            <td>(a,c)</td>
+                        </tr>
+                        <tr>
+                            <th>b</th>
+                            <td>(b,a)</td>
+                            <td>(b,b)</td>
+                            <td>(b,c)</td>
+                        </tr>
+                        <tr>
+                            <th>c</th>
+                            <td>(c,a)</td>
+                            <td>(c,b)</td>
+                            <td>(c,c)</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="memoCard">
+                    <h4>Parties</h4>
+                    <div class="latex">
+                        \[ \begin{aligned}
+                        & \mathscr{P}(A) = \{\varnothing, \{a\}, ..., \{a, b, c\}\} \\[1em]
+                        & | \mathscr{P}(A) | = 2^{|A|} = 2^3 = 8
+                        \end{aligned} \]
+                    </div>
+                    <table>
+                        <tr>
+                            <th>a</th>
+                            <th>b</th>
+                            <th>c</th>
+                            <th></th>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td>∅</td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td>✔</td>
+                            <td>{c}</td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td>✔</td>
+                            <td></td>
+                            <td>{b}</td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td>✔</td>
+                            <td>✔</td>
+                            <td>{b, c}</td>
+                        </tr>
+                        <tr>
+                            <td>✔</td>
+                            <td></td>
+                            <td></td>
+                            <td>{a}</td>
+                        </tr>
+                        <tr>
+                            <td>✔</td>
+                            <td></td>
+                            <td>✔</td>
+                            <td>{a, c}</td>
+                        </tr>
+                        <tr>
+                            <td>✔</td>
+                            <td>✔</td>
+                            <td></td>
+                            <td>{a, b}</td>
+                        </tr>
+                        <tr>
+                            <td>✔</td>
+                            <td>✔</td>
+                            <td>✔</td>
+                            <td>{a, b, c}</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="memoCard">
+                    <h3>Appartenances</h3>
+                    <div class="latex">
+                        \[ \begin{aligned}
+                        & A = \{a, b, c\} \quad; & B = \{a, b\} \quad; && C = \{\{a\}, \{b\}\}
+                        \end{aligned} \]\[ \begin{aligned}
+                        & B : \quad & B \subseteq A \quad; && B \nsubseteq \mathscr{P}(A) \quad; && B \in
+                        \mathscr{P}(A) \quad; && B
+                        \notin A
+                        \\[0.5em]
+                        & C : \quad & C \nsubseteq A \quad; && C \subset \mathscr{P}(A) \quad; && C
+                        \notin\mathscr{P}(A) \quad; && C
+                        \notin A \\
+                        \end{aligned} \]
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Opérateurs logiques</h2>
+        <table>
+            <tr>
+                <th>Set</th>
+                <th>Set</th>
+                <th>Math</th>
+                <th>Logic</th>
+                <th>Prog</th>
+                <th>Bool</th>
+                <th>door</th>
+                <th>table</th>
+            </tr>
+            <tr>
+                <td>∩</td>
+                <td><img src="https://www.arthurbourquin.ch/OuaisLesMedias/Ensembles/ABC_AND.png" style="width: 50px">
+                </td>
+                <td>∧</td>
+                <td>AND</td>
+                <td>&&</td>
+                <td>•</td>
+                <td><img src="https://www.arthurbourquin.ch/OuaisLesMedias/Portes/porteAND.png" style="width: 50px">
+                </td>
+                <td class="Mono">00 0<br>01 0<br>10 0<br>11 1</td>
+            </tr>
+            <tr>
+                <td>∪</td>
+                <td><img src="https://www.arthurbourquin.ch/OuaisLesMedias/Ensembles/ABC_OR.png" style="width: 50px">
+                </td>
+                <td>∨</td>
+                <td>OR</td>
+                <td>||</td>
+                <td>+</td>
+                <td><img src="https://www.arthurbourquin.ch/OuaisLesMedias/Portes/porteOR.png" style="width: 50px">
+                </td>
+                <td class="Mono">00 0<br>01 1<br>10 1<br>11 1</td>
+            </tr>
+            <tr>
+                <td>Δ</td>
+                <td><img src="https://www.arthurbourquin.ch/OuaisLesMedias/Ensembles/ABC_XOR.png" style="width: 50px">
+                </td>
+                <td>⊖</td>
+                <td>XOR</td>
+                <td></td>
+                <td>⊕</td>
+                <td><img src="https://www.arthurbourquin.ch/OuaisLesMedias/Portes/porteXOR.png" style="width: 50px">
+                </td>
+                <td class="Mono">00 0<br>01 1<br>10 1<br>11 0</td>
+            </tr>
+            <tr>
+                <td></td>
+                <td><img src="https://www.arthurbourquin.ch/OuaisLesMedias/Ensembles/ABC_XNOR.png" style="width: 50px">
+                </td>
+                <td></td>
+                <td>XNOR</td>
+                <td></td>
+                <td>⊙</td>
+                <td><img src="https://www.arthurbourquin.ch/OuaisLesMedias/Portes/porteXNOR.png" style="width: 50px">
+                </td>
+                <td class="Mono">00 1<br>01 0<br>10 0<br>11 1</td>
+            </tr>
+        </table>
+    </section>
+
+    <section>
+        <h2>Karnaugh</h2>
+        <div class="row">
+            <table class="TableCarree">
+                <tr>
+                    <td style="border: 0px;"></td>
+                    <td style="border: 0px;"></td>
+                    <td class="karnaughLetter">A</td>
+                </tr>
+                <tr>
+                    <td style="border: 0px;"></td>
+                    <td>0</td>
+                    <td>1</td>
+                </tr>
+                <tr>
+                    <td class="karnaughLetter">B</td>
+                    <td>2</td>
+                    <td>3</td>
+                </tr>
+            </table>
+            <br>
+            <table class="TableCarree">
+                <tr>
+                    <td style="border: 0px;"></td>
+                    <td style="border: 0px;"></td>
+                    <td style="border: 0px;"></td>
+                    <td colspan="2" class="karnaughLetter">A</td>
+                </tr>
+                <tr>
+                    <td style="border: 0px;"></td>
+                    <td>0</td>
+                    <td>2</td>
+                    <td>3</td>
+                    <td>1</td>
+                </tr>
+                <tr>
+                    <td class="karnaughLetter">C</td>
+                    <td>4</td>
+                    <td>6</td>
+                    <td>7</td>
+                    <td>5</td>
+                </tr>
+                <tr>
+                    <td style="border: 0px;"></td>
+                    <td style="border: 0px;"></td>
+                    <td colspan="2" class="karnaughLetter">B</td>
+                    <td style="border: 0px;"></td>
+                </tr>
+            </table>
+            <br>
+            <table class="TableCarree">
+                <tr>
+                    <td style="border: 0px;"></td>
+                    <td style="border: 0px;"></td>
+                    <td style="border: 0px;"></td>
+                    <td colspan="2" class="karnaughLetter">A</td>
+                    <td style="border: 0px;"></td>
+                </tr>
+                <tr>
+                    <td style="border: 0px;"></td>
+                    <td>0</td>
+                    <td>4</td>
+                    <td>12</td>
+                    <td>8</td>
+                    <td style="border: 0px;"></td>
+                </tr>
+                <tr>
+                    <td style="border: 0px;"></td>
+                    <td>1</td>
+                    <td>5</td>
+                    <td>13</td>
+                    <td>9</td>
+                    <td rowspan="2" class="karnaughLetter">D</td>
+                </tr>
+                <tr>
+                    <td rowspan="2" class="karnaughLetter">C</td>
+                    <td>3</td>
+                    <td>7</td>
+                    <td>15</td>
+                    <td>11</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>6</td>
+                    <td>14</td>
+                    <td>10</td>
+                    <td style="border: 0px;"></td>
+                </tr>
+                <tr>
+                    <td style="border: 0px;"></td>
+                    <td style="border: 0px;"></td>
+                    <td colspan="2" class="karnaughLetter">B</td>
+                    <td style="border: 0px;"></td>
+                    <td style="border: 0px;"></td>
+                </tr>
+            </table>
+        </div>
+    </section>
+
+</body>
+
+</html>

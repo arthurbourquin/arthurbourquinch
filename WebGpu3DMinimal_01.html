@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title> WebGPU 3D Minimal </title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            font-weight: 300;
+            color: #ddd;
+            background-color: #222;
+        }
+        b { font-weight: 700; }
+        canvas {
+            border: 1px solid #444;
+            display: block;
+            width: 100%;
+        }
+        textarea {
+            color: seagreen;
+            background-color: #111;
+            border: 1px solid #444;
+            width: 100%;
+            height: 100px;
+            font-family: monospace;
+        }
+        #error {
+            color: #e66;
+            white-space: pre-wrap;
+            font-family: monospace;
+            min-height: 1em;
+        }
+        label { display: inline-block; margin-right: 12px; }
+    </style>
+</head>
+<body>
+    <h1> WebGPU 3D Minimal </h1>
+
+    <script>
+
+
+
+        async function webGpu2DMinimal() {
+
+            // --- Petites fonctions maison pour construire les matrices (pas de lib externe) ---
+            // Convention : mat4 stockée en column-major (comme WGSL mat4x4f / Float32Array attendu par le GPU)
+            const Math3D = {
+                mat4Perspective(fovRad, aspect, near, far) {
+                    const f = 1.0 / Math.tan(fovRad / 2);
+                    const rangeInv = 1 / (near - far);
+                    // column-major
+                    return new Float32Array([
+                        f/aspect, 0, 0,                    0,
+                        0,        f, 0,                    0,
+                        0,        0, (near+far)*rangeInv, -1,
+                        0,        0, near*far*rangeInv*2,  0
+                    ]);
+                },
+                mat4LookAt(eye, target, up) {
+                    // construit la base orthonormée de la caméra
+                    const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+                    const cross = (a, b) => [
+                        a[1]*b[2] - a[2]*b[1],
+                        a[2]*b[0] - a[0]*b[2],
+                        a[0]*b[1] - a[1]*b[0]
+                    ];
+                    const norm = v => {
+                        const len = Math.hypot(v[0], v[1], v[2]) || 1;
+                        return [v[0]/len, v[1]/len, v[2]/len];
+                    };
+                    const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+                    const zAxis = norm(sub(eye, target)); // caméra regarde vers -zAxis
+                    const xAxis = norm(cross(up, zAxis));
+                    const yAxis = cross(zAxis, xAxis);
+                    // column-major
+                    return new Float32Array([
+                        xAxis[0], yAxis[0], zAxis[0], 0,
+                        xAxis[1], yAxis[1], zAxis[1], 0,
+                        xAxis[2], yAxis[2], zAxis[2], 0,
+                        -dot(xAxis, eye), -dot(yAxis, eye), -dot(zAxis, eye), 1
+                    ]);
+                },
+                mat4Multiply(a, b) {
+                    // a * b, toutes deux column-major, résultat column-major
+                    const out = new Float32Array(16);
+                    for (let col = 0; col < 4; col++) {
+                        for (let row = 0; row < 4; row++) {
+                            let sum = 0;
+                            for (let k = 0; k < 4; k++) {
+                                sum += a[k * 4 + row] * b[col * 4 + k];
+                            }
+                            out[col * 4 + row] = sum;
+                        }
+                    }
+                    return out;
+                }
+            }
+            
+            const adapter = await navigator.gpu.requestAdapter();
+            const device  = await adapter.requestDevice();
+
+            const bitmap = await (async () => {
+                const truc = await fetch('../img/aras.jpg');
+                const blob = await truc.blob();
+                return await createImageBitmap(blob);
+            })();
+
+            const canvas = (() => {
+                const c = document.createElement('canvas');
+                document.body.appendChild(c);
+                c.width = bitmap.width;
+                c.height = bitmap.height;
+                return c;
+            })();
+            const ctx = canvas.getContext('webgpu');
+            ctx.configure({device, format: navigator.gpu.getPreferredCanvasFormat()});
+
+            const renderPipeline = await device.createRenderPipelineAsync({
+                layout: 'auto',
+                vertex: {
+                    module: device.createShaderModule({
+                        code:
+                            `struct VSOut {
+                                @builtin(position) pos : vec4f,
+                                @location(0) uv : vec2f,
+                            };
+
+                            @group(0) @binding(2) var<uniform> positions : array<vec4f, 4>;
+                            @group(0) @binding(3) var<storage, read> uvs : array<vec2f, 4>;
+                            @group(0) @binding(4) var<uniform> viewProj : mat4x4f;
+
+                            @vertex
+                            fn vert(@builtin(vertex_index) i : u32) -> VSOut {
+                                var out : VSOut;
+                                out.pos = viewProj * positions[i];
+                                out.uv  = uvs[i];
+                                return out;
+                            }`
+                        }),
+                    entryPoint: 'vert'
+                },
+                fragment: {
+                    module: device.createShaderModule({ code: `
+                        @group(0) @binding(0) var tex  : texture_2d<f32>;
+                        @group(0) @binding(1) var samp : sampler;
+
+                        @fragment
+                        fn frag(@location(0) uv : vec2f) -> @location(0) vec4f {
+                            return textureSample(tex, samp, uv);
+                        }`}),
+                    entryPoint: 'frag',
+                    targets: [{ format: navigator.gpu.getPreferredCanvasFormat() }]
+                },
+                primitive: { topology: 'triangle-strip' }
+            });
+
+            const F32 = 4;
+            const POS3D = 4 * F32;
+            const POS2D = 2 * F32;
+            const MAT4  = 16 * F32; // 64 octets
+
+            const mesh = device.createBuffer({
+                size: 4 * POS3D,
+                usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
+            });
+
+            const uvMap = device.createBuffer({
+                size: 4 * POS2D,
+                usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST
+            });
+
+            const camera = device.createBuffer({
+                size: MAT4,
+                usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
+            });
+
+            const srcTexture = device.createTexture({
+                size: [bitmap.width, bitmap.height],
+                format: 'rgba8unorm',
+                usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST
+            });
+
+            const sampler = device.createSampler({
+                magFilter: 'linear',
+                minFilter: 'linear',
+            });
+
+            const bindGroup0 = device.createBindGroup({
+                layout: renderPipeline.getBindGroupLayout(0),
+                entries: [
+                    { binding: 0, resource: srcTexture.createView() },
+                    { binding: 1, resource: sampler },
+                    { binding: 2, resource: { buffer: mesh } },
+                    { binding: 3, resource: { buffer: uvMap } },
+                    { binding: 4, resource: { buffer: camera } },
+                ]
+            });
+
+            device.queue.copyExternalImageToTexture(
+                { source: bitmap }, { texture: srcTexture }, [bitmap.width, bitmap.height]
+            );
+            bitmap.close();
+
+            device.queue.writeBuffer(mesh, 0, new Float32Array([
+                -1, -1, 0, 1,
+                 1, -1, 0, 1,
+                -1,  1, 0, 1,
+                 1,  1, 0, 1
+            ]));
+
+            device.queue.writeBuffer(uvMap, 0, new Float32Array([
+                0.0, 1.0,
+                1.0, 1.0,
+                0.0, 0.0,
+                1.0, 0.0
+            ]));
+
+            // --- Caméra : position, cible, up, fov, aspect, near/far ---
+            const eye    = [1, 0.3, 2];
+            const target = [0, 0, 0];
+            const up     = [0, 1, 0];
+            const fov    = 60 * Math.PI / 180;
+            const aspect = canvas.width / canvas.height;
+            const near   = 0.1;
+            const far    = 100;
+
+            const viewMatrix = Math3D.mat4LookAt(eye, target, up);
+            const projMatrix = Math3D.mat4Perspective(fov, aspect, near, far);
+            const viewProjMatrix = Math3D.mat4Multiply(projMatrix, viewMatrix);
+
+            device.queue.writeBuffer(camera, 0, viewProjMatrix);
+
+            const encoder = device.createCommandEncoder();
+            const pass = encoder.beginRenderPass({
+                colorAttachments: [{
+                    view: ctx.getCurrentTexture().createView(),
+                    loadOp: 'clear',
+                    storeOp: 'store',
+                    clearValue: { r: 0, g: 0, b: 0, a: 1 },
+                }]
+            });
+            pass.setPipeline(renderPipeline);
+            pass.setBindGroup(0, bindGroup0);
+            pass.draw(4);
+            pass.end();
+            device.queue.submit([encoder.finish()]);
+        }
+
+        webGpu2DMinimal();
+    </script>
+</body>
+</html>

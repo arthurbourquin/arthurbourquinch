@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<head>
+    <title>Debug</title>
+    <style>
+        body { background-color: #222; }
+    </style>
+</head>
+
+<body>
+    <script src="matrix.js"></script>
+    <script src="transform2D.js"></script>
+    <script src="gaussjordan.js"></script>
+    <script src="homography.js"></script>
+    <script src="cornerpin.js"></script>
+    <script src="draw.js"></script>
+
+    <script>
+
+        console.log("TEST 1 BEGIN")
+        const A1 = [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];
+        const b1 = [1,1,1,1];
+        const expected1 = [1,1,1,1];
+        console.log("A1:",A1,"b1:",b1)
+        console.log("solveGaussJordan(A1,b1)",solveGaussJordan(A1,b1));
+        const A2 = [[2,3,1],[1,4,3],[5,2,1]];
+        const b2 = [11,18,12];
+        const expected2 = [1,2,3];
+        console.log("A2:",A2,"b2:",b2)
+        console.log("solveGaussJordan(A2,b2)",solveGaussJordan(A2,b2));
+        console.log("TEST 1 END")
+
+        console.log("TEST 2 BEGIN")
+        function buildEquationSystem(n) {
+            const A = [];
+            for(let i = 0; i < n; i++) {
+                const row = [];
+                for(let j = 0; j < n; j++)
+                    row.push(Math.random())
+                A.push(row);
+            }
+            const b = [];
+            for(let i = 0; i < n; i++)
+                b.push(Math.random());
+            const sol = [];
+            for(let i = 0; i < n; i++) {
+                let s = 0;
+                for(let j = 0; j < n; j++)
+                    s += A[i][j] * b[j];
+                sol.push(s);
+            }
+            return {A: A, b: b, sol: sol};
+        }
+        function runTest(n) {
+            const system = buildEquationSystem(n);
+            const sol = solveGaussJordan(system.A,system.sol);
+            const diff = [];
+            for(let i = 0; i < sol.length; i++)
+                diff.push(system.b[i] - sol[i]);
+            const averageError = diff.reduce((acc, val) => acc + val, 0) / diff.length;
+            return {averageError: averageError, diff: diff};
+        }
+        for(let i = 0; i < 10; i++)
+            console.log(runTest(5));
+        console.log("TEST 2 END")
+
+    </script>
+</body>

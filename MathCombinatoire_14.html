@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <title>Math</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <link rel="stylesheet" href="Math.css">
+    <style>
+        .combinatoire td,
+        .combinatoire th {
+            height: 50px;
+        }
+
+        .rowNoWrap {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        pre {
+            font-family: Roboto Mono, 'Courier New', Courier, monospace;
+            text-align: left;
+        }
+
+        .memoCardTitle {
+            font-size: 20px;
+            font-family: Roboto Slab;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .special {
+            margin: 5px;
+            border: 1px solid #444;
+            font-weight: 700;
+            letter-spacing: 1px;
+            word-spacing: 5px;
+        }
+
+        .test {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            border: 1px solid #444;
+            padding: 5px;
+            margin: 5px;
+        }
+
+        hr {
+            border: none;
+            margin: 20px 0px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Combinatoire</h1>
+
+    <section>
+        <div class="memoCard">
+            \[
+            \Omega \text{ : univers}
+            \quad\supseteq\quad
+            A \text{ : événement}
+            \quad\supseteq\quad
+            \omega \text{ : éventualité }
+            \]
+            \[ \varnothing \text{ : évén. impossible} \]
+
+            <hr>
+
+            <span class="memoCardTitle">Expérience aléatoire</span>
+            \[ \begin{aligned}
+            & \mathbb{P} \Bigg( \bigcup_{n \in \mathbb{N}} A_n \Bigg)
+            && =
+            && \sum_{n = 0}^{+ \infty} \Big( \mathbb{P} (A_n) \Big) \\[3em]
+            & \mathbb{P} \Bigg( \bigcap_{n \in \mathbb{N}} A_n \Bigg)
+            && =
+            && \prod_{n = 0}^{+ \infty} \mathbb{P}(A_n)
+            \end{aligned} \]
+            \[ A_i \cup A_j = \varnothing \]
+        </div>
+    </section>
+
+    <section>
+        <h2>Formules</h2>
+        <div class="row">
+            <div class="memoCard">
+                <span class="memoCardTitle">Coefficient biniomial</span>
+                \[ C_k^n = \binom{n}{k} = \frac{n!}{k!(n-k)!} \]
+            </div>
+            <div class="memoCard">
+                <span class="memoCardTitle">par extension...</span>
+                \[ \overline{C}_k^n = \binom{n + k - 1}{k} = \frac{(n + k - 1)!}{k!(n - 1)!} \]
+            </div>
+            <div class="memoCard">
+                <span class="memoCardTitle">Partitions d'entiers avec répétition</span>
+                \[
+                x_1 + x_2 + ... + x_n = k
+                \quad ; \quad
+                x_i \ge 0
+                \quad \Rightarrow
+                \overline{C}_k^n \text{ solutions}
+                \]
+            </div>
+            <div class="memoCard">
+                <span class="memoCardTitle">Coefficient multiniomial</span>
+                \[ \binom{n}{k_1, k_2, ..., k_n} = \frac{n!}{k_1! ~ k_2! ... k_n!} \]
+            </div>
+            <div class="memoCard">
+                <span class="memoCardTitle">Binôme de Newton</span>
+                \[ (x + y)^n = \sum_{k=0}^n \binom{a}{b} x^{n-k} y^k \\[2em] \]
+                Exemple
+                \[ (x + y)^5 \quad = \quad 1x^5 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + 1y^5 \]
+            </div>
+            <div class="memoCard">
+                <span class="memoCardTitle">Nombre de Stirling de première espèce</span>
+                \[
+                \left[
+                \begin{matrix} n+1 \\ k \end{matrix} \right] =
+                n
+                \left[ \begin{matrix} n \\ k \end{matrix} \right]
+                +
+                \left[ \begin{matrix} n \\ k-1 \end{matrix} \right]
+                \]
+            </div>
+            <div class="memoCard">
+                <span class="memoCardTitle">Nombre de Stirling de deuxième espèce</span>
+                \[
+                \left\{ \begin{matrix} n+1 \\ k \end{matrix} \right\} =
+                k
+                \left\{ \begin{matrix} n \\ k \end{matrix}
+                \right\}
+                +
+                \left\{ \begin{matrix} n \\ k-1 \end{matrix} \right\}
+                \]
+            </div>
+            <div class="memoCard">
+                <span class="memoCardTitle">Nombre de Bell</span>
+                \[
+                B_n = \sum_{k=1}^n \left\{ \begin{matrix} n \\ k \end{matrix} \right\}
+                \quad\quad\quad
+                B_{n+1} = \sum_{k=0}^n \binom{n}{k} B_k
+                \]
+            </div>
+            <div class="memoCard">
+                <span class="memoCardTitle">Formules générales Combinatoire</span>
+                <div class="row">
+                    <div class="memoCard">
+                        <span class="memoCardTitle">Arrangements</span>
+                        \[
+                        \sum_{\substack{
+                        x_1 + x_2 + ... + x_{|\mathbf{o}|} = e \\[0.2em]
+                        0 ~\leq~ x_i ~\leq~ o_i
+                        }}
+                        ~~
+                        \frac{e!}{\prod_{i=1}^{|\mathbf{o}|} x_i!}
+                        \]
+                    </div>
+                    <div class="memoCard">
+                        <span class="memoCardTitle">Combinaisons</span>
+                        \[
+                        [z^e] \prod_{i=1}^{n}
+                        \sum_{j=0}^{o_i} z^j
+                        \]
+                    </div>
+                </div>
+
+                <hr>
+
+                <div style="text-align: left;">
+                    \( \mathbf{o} \) est le vecteur des objets,
+                    chaque entier \( o_i \) représente le nombre d'objets
+                    indiscernables à disposition
+                    <br>
+                    \( e \) est le nombre d'emplacements,
+                    le nombre d'objet à prendre dans \( \mathbf{o} \)<br>
+                    \( |\mathbf{o}| \) est le cardinal \( \mathbf{o} \),
+                    soit de le nombre d'objets <i>différents</i><br>
+                    \( \mathbf{1}^\top \mathbf{x} \) est
+                    la somme des entiers de \( \mathbf{o} \),
+                    soit le nombre d'objets total à
+                    disposition, <i>tous types confondus</i><br>
+                    \( \mathbf{x} \) représente "un échantillon" de \( \mathbf{o} \)
+                </div>
+            </div>
+        </div>
+
+
+        <h2>Classification des situations combinatoires</h2>
+
+        <table>
+            <tr>
+                <td colspan="6">
+                    vecteur des objets \( \mathbf{o} \)<br>
+                    nombre d'objets total \( o = \mathbf{o}^\top 1 \)<br>
+                    nombre de types d'objets \( t = |\mathbf{o}| \)
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    objets tous différents
+                    \[ o = t \]
+                </td>
+                <td colspan="2">
+                    certains objets répétés
+                    \[ o \gt t \]
+                </td>
+                <td colspan="2">
+                    objets identiques illimités
+                    \[
+                    \gray{ o_i = \infty \Rightarrow }
+                    \\
+                    o_i = e
+                    \]
+                </td>
+            </tr>
+            <tr>
+                <th>On les prend tous</th>
+                <th>On les arrange tous</th>
+                <th>On les prend tous</th>
+                <th>On les arrange tous</th>
+                <th>On les prend tous</th>
+                <th>On les arrange tous</th>
+            </tr>
+            <tr>
+                <td>\[ \gray{ 1 } \]</td>
+                <td>\[ o! \]</td>
+                <td>\[ \gray{ 1 } \]</td>
+                <td>\[ \frac{o!}{o_1!~o_2!~...} \]</td>
+                <td>\[ \gray{ \infty } \]</td>
+                <td>\[ \gray{ \infty } \]</td>
+            </tr>
+            <tr>
+                <th>On en prend \(e\)</th>
+                <th>On en arrange \(e\)</th>
+                <th>On en prend \(e\)</th>
+                <th>On en arrange \(e\)</th>
+                <th>On en prend \(e\)</th>
+                <th>On en arrange \(e\)</th>
+            </tr>
+            <tr>
+                <td>\[ \frac{t!}{e!(t - e)!} \]</td>
+                <td>\[ \frac{t!}{(t - e)!} \]</td>
+                <td>\[ * \] </td>
+                <td>\[ * \] </td>
+                <td>\[ \frac{(t + e - 1)!}{e!(t - 1)!} \]</td>
+                <td>\[ t^e \]</td>
+            </tr>
+        </table>
+    </section>
+
+    <section>
+        <h2>Calculette combinatoire</h2>
+        <div class="rowNoWrap memoCard">
+            <span>objets</span>
+            <textarea id="int_vec">1,</textarea>
+            <button id="fill_vec" onclick="fillVec()">Remplir </button>
+            <span> de </span>
+            <input id="init_vec_size" type="number" value="5" style="width: 40px;">
+            <span> objets de valeur </span>
+            <input id="init_vec_values" type="number" value="2" style="width: 40px;">
+        </div>
+        <div class="rowNoWrap memoCard">
+            <span>emplacements</span><input id="emplacements" type="number" value="3">
+        </div>
+        <div class="memoCard">
+            <div class="row">
+                <button onclick="computeCombinaisons()">Combinaisons</button>
+                <span id="combinations_result" class="memoCard"></span>
+            </div>
+            <div class="row">
+                <button onclick="computeArrangements()">Arrangements</button>
+                <span id="arrangements_result" class="memoCard"></span>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="memoCard" style="align-items: flex-start;">
+            <span class="memoCardTitle">Extraction du coefficient multinomial</span>
+            <p>
+                La formule classique :
+            </p>
+            <p>
+                \[ \text{Coeff}(\mathbf{o},e) = [z^e] \prod_{i=1}^{n} \frac{1-z^{o_i+1}}{1-z} \]
+            </p>
+            <p>
+                Je préfère celle-ci :
+            </p>
+            <p>
+                \[ \text{Coeff}(\mathbf{o},e) = [z^e] \prod_{i=1}^{n} \sum_{j=0}^{o_i} z^j \]
+            </p>
+            <span class="memoCardTitle">Méthode rapide (convolution)</span>
+            <p>
+                Exemple avec \( \mathbf{o} = \{ 5, 2, 1, 3 \}, e = 5 \).
+            </p>
+            <p>
+                On aurait alors
+            </p>
+            <p>
+                \(
+                (1 + z + z^2 + z^3 + z^4 + z^5)
+                (1 + z + z^2)
+                (1 + z)
+                (1 + z + z^2 + z^3)
+                \)
+            </p>
+            <p>
+                Qu'on va reprsenter comme ça : \( (111111)(111)(11)(1111) \)
+            </p>
+            <pre>
+(1 1 1 1 1 1)(1 1 1)
+1   1   1   1   1   1
+    1   1   1   1   1   1
+        1   1   1   1   1   1
+1   2   3   3   3   3   2   1
+
+(1 2 3 3 3 3 2 1)(1 1)
+1   2   3   3   3   3   2   1
+    1   2   3   3   3   3   2   1
+1   3   5   6   6   6   5   3   1
+
+(1 3 5 6 6 6 5 3 1)(1 1 1 1)
+1   3   5   6   6   6   5   3   1
+    1   3   5   6   6   6   5   3   1
+        1   3   5   6   6   6   5   3   1
+            1   3   5   6   6   6   5   3   1
+1   4   9   15  20  23  23  20  15  9   4   1
+                    ^^
+0   1   2   3   4   5   6   7   8   9   10  11
+                        </pre>
+            <p>
+                \( \text{Coeff}(\mathbf{o},e) = 23\)
+            </p>
+        </div>
+        </div>
+        </div>
+        </div>
+    </section>
+
+    <h2>Exercices</h2>
+    <section>
+        <div class="memoCardLeft">
+            <h2>3D6 = 9</h2>
+            <h4>On tire 3 dés et on veut faire 9, on a donc :</h4>
+            <span>
+                \[ \begin{aligned}
+                & dé_1 + dé_2 + dé_3 = 9 \quad && 1 \le dé \le 6 \quad && dé \ge 1 \\
+                & && && \orange{dé \ge 0} && \quad
+                \Leftarrow \text{ mais c'est ça qu'on voudrait}\\
+                & o_1 + o_2 + o_3 = 6 && 0 \le o \le 5 \quad && o \ge 0 && \quad
+                \Leftarrow \quad o = dé - 1 \\[1em]
+                \end{aligned} \]
+            </span>
+            <h4>On peut alors poser :</h4>
+            <div>
+                \[ \overline{C}_6^3 = \frac{(6 + 3 - 1)!}{3!(6 - 1)!} = \underline{\underline{56}} \]
+            </div>
+        </div>
+
+        <div class="memoCardLeft">
+            <h2>3D6 = 15</h2>
+
+            <h4>3 méthodes</h4>
+            <ul>
+                <li>Hardcore</li>
+                <li>Facile</li>
+                <li>Faussement simple</li>
+            </ul>
+
+            <h2>Hardcore</h2>
+
+            <h4>On tire 3 dés et on veut faire 15, on a donc :</h4>
+            <span>
+                \[ \begin{aligned}
+                & dé_1 + dé_2 + dé_3 = 15 \quad && 1 \le dé \le 6 \quad && dé \ge 1 \\
+                & && && \orange{dé \ge 0} && \quad
+                \Leftarrow \text{ mais c'est ça qu'on voudrait} \\
+                & o_1 + o_2 + o_3 = 12 && 0 \le o \le 5 \quad && o \ge 0 && \quad
+                \Leftarrow \quad o = dé - 1 \\[1em]
+                \end{aligned} \]
+            </span>
+            <h4>On peut poser :</h4>
+            <div>
+                \[ \begin{aligned}
+                & \overline{C}_{3}^{12} = \frac{(3 + 12 - 1)!}{12!(3 - 1)!} = 91 \\
+                \end{aligned} \]
+            </div>
+            <p>
+                Mais problème : y a des solutions comme <b>1 + 1 + 12</b> et ça existe pas comme face de dé,
+                <b>12</b>...
+            </p>
+            <div class="col">
+                <div class="row">
+                    <p> On peut dresser la liste des solutions de manières ensembliste :</p>
+                    <div class="rowCentered">
+                        <img style="width: 32px;"
+                            src="http://www.arthurbourquin.ch/OuaisLesMedias/Ensembles/3Sets_C_AUBUC.png">
+                        =
+                        <img style="width: 32px;"
+                            src="http://www.arthurbourquin.ch/OuaisLesMedias/Ensembles/3Sets_Omega.png">
+                        -
+                        <img style="width: 32px;"
+                            src="http://www.arthurbourquin.ch/OuaisLesMedias/Ensembles/3Sets_A.png">
+                        -
+                        <img style="width: 32px;"
+                            src="http://www.arthurbourquin.ch/OuaisLesMedias/Ensembles/3Sets_B.png">
+                        -
+                        <img style="width: 32px;"
+                            src="http://www.arthurbourquin.ch/OuaisLesMedias/Ensembles/3Sets_C.png">
+                        +
+                        <img style="width: 32px;"
+                            src="http://www.arthurbourquin.ch/OuaisLesMedias/Ensembles/3Sets_ANB.png">
+                        +
+                        <img style="width: 32px;"
+                            src="http://www.arthurbourquin.ch/OuaisLesMedias/Ensembles/3Sets_BNC.png">
+                        +
+                        <img style="width: 32px;"
+                            src="http://www.arthurbourquin.ch/OuaisLesMedias/Ensembles/3Sets_CNA.png">
+                        -
+                        <img style="width: 32px;"
+                            src="http://www.arthurbourquin.ch/OuaisLesMedias/Ensembles/3Sets_ANBNC.png">
+                    </div>
+                </div>
+                <div>
+                    Ce qui correspond à :
+                    \[
+                    |S| =
+                    |\Omega|
+                    - |A_1| - |A_2| - |A_3|
+                    + |A \cap B| + |B \cap C| + |C \cap A|
+                    + |A \cap B \cap C|
+                    \]
+                </div>
+                <div class="rowNoWrap">
+                    <img style="width: 32px;"
+                        src="http://www.arthurbourquin.ch/OuaisLesMedias/Ensembles/3Sets_Omega.png">
+                    est l'ensemble de toutes les solutions (incluant les solutions impossibles comme 1 + 1 + 12)
+                    et dont le cardinal précédemment calculé vaut 91.
+                </div>
+                <div class="rowNoWrap">
+                    <img style="width: 32px;"
+                        src="http://www.arthurbourquin.ch/OuaisLesMedias/Ensembles/3Sets_C_AUBUC.png">
+                    est l'ensemble des solutions possibles (sans dés dont une face vaut plus que 6).
+                </div>
+                <div class="rowNoWrap">
+                    <div class="rowNoWrap">
+                        <img style="width: 32px;"
+                            src="http://www.arthurbourquin.ch/OuaisLesMedias/Ensembles/3Sets_A.png">
+                        <img style="width: 32px;"
+                            src="http://www.arthurbourquin.ch/OuaisLesMedias/Ensembles/3Sets_B.png">
+                        <img style="width: 32px;"
+                            src="http://www.arthurbourquin.ch/OuaisLesMedias/Ensembles/3Sets_C.png">
+                    </div>
+                    sont les ensembles de solutions avec au moins un dé qui vaut plus que 6, respectivement pour le
+                    dé
+                    1, 2 et 3.
+                </div>
+                <div class="rowNoWrap">
+                    <div class="rowNoWrap">
+                        <img style="width: 32px;"
+                            src="http://www.arthurbourquin.ch/OuaisLesMedias/Ensembles/3Sets_ANB.png">
+                        <img style="width: 32px;"
+                            src="http://www.arthurbourquin.ch/OuaisLesMedias/Ensembles/3Sets_BNC.png">
+                        <img style="width: 32px;"
+                            src="http://www.arthurbourquin.ch/OuaisLesMedias/Ensembles/3Sets_CNA.png">
+                        sont les ensembles de solutions avec au moins 2 dés qui valent plus que 6.
+                    </div>
+                </div>
+                <div class="rowNoWrap">
+                    <img style="width: 32px;"
+                        src="http://www.arthurbourquin.ch/OuaisLesMedias/Ensembles/3Sets_ANBNC.png">
+                    est l'ensemble avec les solutions où les 3 dés valent plus que 6. Pour ce dernier, on sait
+                    qu'il est vide car on aurait un résultat plus grand que 15 et on est dans un sous-ensemble
+                    de solutions où la somme vaut 15.
+                </div>
+
+                <h4>Calculer le cardinal des 3 premiers ensembles A :</h4>
+                <div>
+                    \[ \begin{aligned}
+                    & \text{remarque :} \quad |A_1| = |A_2| = |A_3| \\
+                    & dé_1 + dé_2 + dé_3 + 6 = 15 \quad && 1 \le dé \le 6 \quad && dé \ge 1 \\
+                    & && && \orange{dé \ge 0} && \quad
+                    \Leftarrow \\
+                    & o_1 + o_2 + o_3 + 6 = 12 && 0 \le o \le 5 \quad && o \ge 0 \\
+                    & o_1 + o_2 + o_3 = 6 && 0 \le o \le 5 \quad && o \ge 0 \\
+                    \end{aligned} \]
+                </div>
+                <h4>On peut poser :</h4>
+                <div>
+                    \[ \begin{aligned}
+                    & |A_1| = \overline{C}_{3}^{6} = \frac{(3 + 6 - 1)!}{6!(3 - 1)!} = 28 \\
+                    \end{aligned} \]
+                </div>
+                <h4>Calculer le cardinal des 3 ensembles suivants :</h4>
+                <div>
+                    \[ \begin{aligned}
+                    & \text{même remarque :} \quad |A \cap B| = |B \cap C| = |C \cap A| \\
+                    & dé_1 + dé_2 + dé_3 + 6 + 6 = 15 \quad && 1 \le dé \le 6 \quad && dé \ge 1 \\
+                    & && && \orange{dé \ge 0} && \quad
+                    \Leftarrow \\
+                    & o_1 + o_2 + o_3 + 6 + 6 = 12 && 0 \le o \le 5 \quad && o \ge 0 \\
+                    & o_1 + o_2 + o_3 = 0 && 0 \le o \le 5 \quad && o \ge 0 \\
+                    \end{aligned} \]
+                </div>
+                <h4>On peut poser :</h4>
+                <div>
+                    \[ \begin{aligned}
+                    & |A \cap B| = \overline{C}_{3}^{0} = 1 \\
+                    \end{aligned} \]
+                </div>
+                <div>
+                    \[ \begin{aligned}
+                    & |\Omega| - |A_1| - |A_2| - |A_3| + |A \cap B| + |B \cap C| + |C \cap A| + |A \cap B \cap C|
+                    \\[1em]
+                    & \text{devient :} \\[1em]
+                    & 91 - 28 - 28 - 28 + 1 + 1 + 1 - 0 \quad = \quad
+                    \underline{\underline{10}}
+                    \end{aligned} \]
+                </div>
+
+                <h2>Facile</h2>
+                Il n'y a que ces 3 manières d'obtenir 15 avec 3D6:
+                <ul>
+                    <li>6 + 6 + 3, les permutations donnent 3 arrangements</li>
+                    <li>6 + 5 + 4, les permutations donnent 6 arrangements</li>
+                    <li>5 + 5 + 5, un seul arrangement</li>
+                </ul>
+                3 + 6 + 1 = 10
+
+                <h2>Faussement simple</h2>
+                <p>
+                    (car on tombe vite dans un piège ou deux...)<br><br>
+                    L'idée est de voir qu'il y a autant de chances
+                    de faire <b>15</b> que <b>6</b>.<br>
+                    Comment ce fait-ce ?<br><br>
+                    Avec <b>2D6</b>, c'est plus probable de faire <b>7</b>
+                    (valeur médiane) que <b>12</b> ou <b>2</b>.<br>
+                    Et les chances de faire <b>12</b> ou <b>2</b> sont les mêmes.<br>
+                    Par extrapolation : la probabilité de <b>3</b> = probabilité de <b>11</b>,
+                    p de <b>4</b> = p de <b>10</b>, etc.<br>
+                    On peut dresser le tableau :<br>
+                    2 3 4 5 6 <b>7</b> 8 9 10 11 12<br><br>
+                    De la même manière, pour <b>3D6</b> on a :<br>
+                    3 4 5 6 7 8 9 <b>10 11</b> 12 13 14 15 16 17 16 17 18<br>
+                    probabilité de <b>15</b> = probabilité de <b>6</b>
+                    car à la même distance du centre<br>
+                    3 4 5 <b>6</b> 7 8 9 <b>10 11</b> 12 13 14 <b>15</b> 16 17 16 17 18<br>
+                    Donc on va calculer la probabilité pour <b>6</b> vu que c'est
+                    la même que pour <b>15</b> :
+                </p>
+                <div>
+                    \[ \begin{aligned}
+                    & dé_1 + dé_2 + dé_3 = 6 && 1 \leq dé_i \leq 6 \\[1em]
+                    & x_1 + x_2 + x_3 = 3 && 0 \leq x_i \leq 5 \\[1em]
+                    \end{aligned} \]
+                    Les combinaisons sont alors au nombre de
+                    \( \overline{C}_3^3 \)
+                    \[
+                    \overline{C}_3^3 ~~=~~
+                    C_3^{3 + 3 - 1} ~~=~~
+                    C_3^5 ~~=~~
+                    \frac{5!}{3!(5-3)!} ~~=~~
+                    \frac{5!}{3!2!} ~~=~~
+                    \frac{4 \cdot 5}{2} ~~=~~
+                    \underline{\underline{10}}
+                    \]
+                </div>
+
+
+                <h4>Bonus : probabilité</h4>
+                <div>
+                    \[ \begin{aligned}
+                    & \mathbb{P} = \frac{10}{6^3} \simeq 4,63 \%
+                    \end{aligned} \]
+                </div>
+            </div>
+
+        </div>
+
+        <div class="memoCard">
+            <h2>5 koalas 3 éléphants</h2>
+            <p>
+                Les 4 koalas sont allés chercher des fruits pour en donner un à chacun des 3 éléphants.
+            </p>
+            <p>
+                Chacun des koala a une seule sorte de fruit en une quantité qui lui est propre.
+            </p>
+            <p>
+                La répartition est la suivante :
+            </p>
+            <div>
+                <table>
+                    <tr>
+                        <th>koala</th>
+                        <th>fruit(s)</th>
+                    </tr>
+                    <tr>
+                        <td>Amandine</td>
+                        <td>5 bananes</td>
+                    </tr>
+                    <tr>
+                        <td>Thor</td>
+                        <td>3 cerise</td>
+                    </tr>
+                    <tr>
+                        <td>Nikita</td>
+                        <td>1 orange</td>
+                    </tr>
+                    <tr>
+                        <td>Will Smith</td>
+                        <td>1 tomate</td>
+                    </tr>
+                </table>
+                <div>
+                    <p>
+                        <b>Note :</b>
+                        Amandine a 5 bananes, mais elle ne pourra jamais en donner plus que 3,
+                        vu qu'il y a 3 éléphants et que chacun n'aura droit qu'à un seul fruit.
+                        <br>
+                        De manière générale : on plafonne les éléments du vecteur à \( e \).
+                        Donc \( \{ 5,3,1,1 \} \) devient \( \{ 3,3,1,1 \} \)
+                    </p>
+                    <p>
+                        La formule est
+                        \[
+                        \sum_{\substack{
+                        x_1 + x_2 + x_3 + x_4 ~=~ 3 \\[0.5em]
+                        0 ~\leq~ x_i ~\leq~ o_i
+                        }}
+                        \frac{3!}{\prod_{i=1}^4 x_i!}
+                        \quad;\quad
+                        \mathbf{o} = \{ 3,3,1,1 \} \quad;\quad e = 3
+                        \]
+                    </p>
+                    <p>
+                        On cherche les <b>types</b> partitions ;
+                        les manières de partitionner le don de
+                        3 fruits par les 4 koalas.<br>
+                        Il peut être trouvé avec la formule des
+                        partitions avec le plus grand nombre du
+                        vecteur
+                        ( \( p(o_{max}) \), ici \( p(3) = 3 \),
+                        mais c'est vite des formules compliquées).<br>
+                        Ici on les pose (les trois) à la main.
+                    </p>
+                    <table>
+                        <tr>
+                            <th>
+                                Types
+                                \[ p(3) = 3 \]
+                            </th>
+                            <td style="width: 200px;">
+                                Un koala donne ses trois fruits :
+                                \[ 3,0,0,0 \]
+                            </td>
+                            <td style="width: 200px;">
+                                Un koala donne deux fruits et un autre un fruit :
+                                \[ 2,1,0,0 \]
+                            </td>
+                            <td style="width: 200px;">
+                                Trois koalas donnent un fruit chacun :
+                                \[ 1,1,1,0 \]
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>
+                                Combinaisons possibles
+                                \[ 20 \]
+                                Combinaisons valides
+                                \[
+                                \text{Coeff}(\{ 3,3,1,1 \}, 3) \\[.5em]
+                                = 12
+                                \]
+                            </th>
+                            <td>
+                                \[
+                                3,0,0,0 \\[.5em]
+                                0,3,0,0
+                                \gray{ \\[.5em]
+                                \sout{0,0,3,0}\\[.5em]
+                                \sout{0,0,0,3} }
+                                \]
+                            </td>
+                            <td>
+                                \[
+                                \begin{array}{l}
+                                2,1,0,0 \\[.5em] 2,0,1,0 \\[.5em] 2,0,0,1 \\[1em]
+                                1,2,0,0 \\[.5em] 0,2,1,0 \\[.5em] 0,2,0,1 \\[1em]
+                                \end{array}
+
+                                \gray{
+                                \begin{array}{l}
+                                \sout{ 1,0,2,0 } \\[.5em] \sout{ 0,1,2,0 } \\[.5em] \sout{ 0,0,2,1 }
+                                \\[1em]
+                                \sout{ 1,0,0,2 } \\[.5em] \sout{ 0,1,0,2 } \\[.5em] \sout{ 0,0,1,2 }
+                                \\[1em]
+                                \end{array}
+                                }
+                                \]
+                            </td>
+                            <td>
+                                \[
+                                1,1,1,0 \\[.5em] 1,1,0,1 \\[.5em] 1,0,1,1 \\[.5em] 0,1,1,1
+                                \]
+                            </td>
+                        </tr>
+                        <tr>
+                            <th rowspan="2">Arrangements</th>
+                            <td>\[
+                                2 \frac{3!}{3!~0!~0!~0!} = 2
+                                \]</td>
+                            <td>
+                                \[
+                                6 \frac{3!}{2!~1!~0!~0!} = 18
+                                \]
+                            </td>
+                            <td>
+                                \[
+                                4 \frac{3!}{1!~1!~1!~0!} = 24
+                                \]
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="3">
+                                \[
+                                \sum_{\substack{
+                                x_1 + x_2 + x_3 + x_4 ~=~ 3 \\[0.5em]
+                                0 ~\leq~ x_i ~\leq~ o_i
+                                }}
+                                \frac{3!}{\prod_{i=1}^4 x_i!}
+
+                                \quad=\quad
+
+                                2 + 18 + 24
+
+                                \quad=\quad
+
+                                \underline{\underline{44}}
+
+                                \]
+                            </td>
+                        </tr>
+                    </table>
+                    <p>
+                        Alors, c'était pas si compliqué.
+                        Le plus dur c'est surtout de faire en sorte que les koalas ne manges pas les fruits.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="memoCard">
+            <h2>Prendre 4 parmi 3x3</h2>
+            <p>Combien y a-t-il d'arrangements possibles de 4 lettres parmi AAABBBCCC ?</p>
+            <p> Variables (3 A, 3 B et 3 C) : </p>
+            <div>
+                \[ \begin{aligned}
+                & \mathbf{o} = \{ 3,3,3 \} \quad;\quad e = 4 \\[2em]
+                \end{aligned} \]
+            </div>
+            <p>Formule :</p>
+            <div>
+                \[ \begin{aligned}
+                & \sum_{
+                \begin{matrix}
+                x_1 + x_2 + x_3 = 4 \\
+                0 \leq x_i \leq o_i
+                \end{matrix}
+                }
+                ~~~
+                \frac{ 4! }{
+                \prod_{i=1}^3 x_i!
+                }
+                \end{aligned} \]
+            </div>
+            <p> Estimation de la complexité de l'exercice : </p>
+            <div>
+                \[ \begin{aligned}
+                & x_1 + x_2 + x_3 = 4 \quad\Rightarrow\quad \overline{C}_4^3 = 15 \\
+                \end{aligned} \]
+            </div>
+            <p> Donc 15 termes (maximum) à additionner : faisable </p>
+            <p>Enumération / définition des groupes de termes :</p>
+            <div>
+                \[ \begin{aligned}
+                & 3,1,0 \Rightarrow 3! = 6 \quad;\quad
+                2,2,0 \Rightarrow \frac{3!}{2!} = 3 \quad;\quad
+                2,1,1 \Rightarrow \frac{3!}{2!} = 3 \\[1em]
+                & 6 + 3 + 3 = 12 \text{ termes}
+                \end{aligned} \]
+            </div>
+            <p>Formule finale :</p>
+            <div>
+                \[ \begin{aligned}
+                & 6 \frac{4!}{3! 1! 0!} + 3 \frac{4!}{2! 2! 0!} + 3 \frac{4!}{2! 1! 1!}
+                \quad=\quad
+                \underline{\underline{ 78 }}
+                \end{aligned} \]
+            </div>
+        </div>
+
+        <div class="memoCard">
+            <h2>Cadenas mode hard</h2>
+            <p>
+                La formule la plus simple c'est évidemment \( 10^3 (= 1000) \),
+                et on va la garder sous le coude pour vérifier à la fin si on a bien le même résultat.<br>
+                Mais donc ici on est en mode hard, c'est-à-dire qu'on va utiliser
+                \[ \begin{aligned}
+                & \sum_{
+                \begin{matrix}
+                x_1 + x_2 + ... x_k = e \\
+                0 \leq x_i \leq o_i
+                \end{matrix}
+                }
+                ~~~
+                \frac{ e! }{
+                \prod_{i=1}^k x_i!
+                }
+                \end{aligned} \]
+                et il faut bien poser le problème...
+            </p>
+            <p>
+                A votre avis, quelles sont les bonnes variables à poser ?
+            </p>
+            <p>
+                \[ \begin{aligned}
+                & 1. && \mathbf{o} = \{ 10,10,10 \} ; && e = 3 \\[1em]
+                & 2. && \mathbf{o} = \{ 3,3,3,3,3,3,3,3,3,3 \} ; && e = 3 \\[1em]
+                & 3. && \mathbf{o} = \{
+                \infty,\infty,\infty,\infty,\infty,\infty,\infty,\infty,\infty,\infty, \} ;
+                && e = 3
+                \end{aligned} \]
+            </p>
+            <p>
+                Pourquoi j'ai posé ces trois-cis ?
+            </p>
+            <p>
+                La première est une erreur qui (en tout cas chez moi)
+                vient tout de suite de manière intuitive :
+                on a trois chiffres qui chacun peuvent avoir 10 valeurs.
+            </p>
+            <p>
+                Mais c'est bien la deuxième formule qui est correcte pour
+                exprimer le problème :
+                on a une collection de 30 chiffres répartis en 10 catégories distinctes.
+            </p>
+            <p>
+                On pourrait (devrait) même prendre la troisième :
+                on a une infinité de chiffres à disposition mais de 10 types différents.
+            </p>
+            <p>
+                Mais alors pourquoi la 2. et pas la 3. ?
+            </p>
+            <p>
+                Comment pour l'exerice des koalas :
+                on ne pourra jamais prendre plus que 3 chiffres identiques
+                étant donné qu'on a que trois emplacements à disposition.
+                On va donc "clamper" les valeurs à 3.
+            </p>
+            <p>Il y a 3 manières (Types) de prendre trois chiffres :<br>
+                - 3 chiffres identiques<br>
+                - 2 chiffres identiques et 1 autre<br>
+                - 3 chiffres différents<br>
+            </p>
+            \[ \begin{aligned}
+            & \{ 3,0,0,0,0,0,0,0,0,0 \} \Rightarrow
+            P = \frac{10!}{1!9!} && = 10 \\[1em]
+            & \{ 2,1,0,0,0,0,0,0,0,0 \} \Rightarrow
+            P = \frac{10!}{1!1!8!} = 9 \cdot 10 && = 90 \\[1em]
+            & \{ 1,1,1,0,0,0,0,0,0,0 \} \Rightarrow
+            P = \frac{10!}{3!7!} = \frac{8 \cdot 9 \cdot 10}{2 \cdot 3} && = 120
+            \end{aligned} \]
+            <p>La formule donne donc :</p>
+            \[ \begin{aligned}
+            &
+            10 \frac{3!}{ 3! \gray{0!0!0!0!0!0!0!0!0!} } +
+            90 \frac{3!}{ 2! \gray{1!0!0!0!0!0!0!0!0!} } +
+            120 \frac{3!}{ \gray{1!1!1!0!0!0!0!0!0!0!} } = \\[2em]
+            &
+            10 \quad+\quad
+            90 \cdot 3 \quad+\quad
+            120 \cdot 6
+            \quad=\quad
+            10 + 270 + 720
+            \quad=\quad
+            \underline{\underline{1000}}
+            \end{aligned} \]
+            <p>
+                By the way, le nombre de combinaisons totales
+                ( \( 220 \) )
+                es bien donné par la somme des combinaisons
+                ( \( 10 + 90 + 120 \) )<br>
+                Vérification, prendre 3 parmis 10 avec répétition :
+                \[
+                \overline{C}_{3}^{10} ~~=~~
+                C_{3}^{12} ~~=~~
+                \frac{12!}{3!9!} ~~=~~
+                \frac{10 ~ 11 ~ \sout{12} ~ 2}{\sout{3 ~ 2}}
+                ~~=~~
+                220
+                \]
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <h3>Quelques triangles utiles</h3>
+        <div class="row">
+            <div class="memoCard">
+                <h4>Pascal</h4>
+                <pre>
+1
+1   1
+1   2   1
+1   3   3   1
+1   4   6   4   1
+1   5  10  10   5   1 
+        </pre>
+                <span>
+                    \[
+                    \binom{n}{k} \quad=\quad
+                    \binom{n-1}{k} + \binom{n-1}{k-1}
+                    \]
+                </span>
+            </div>
+            <div class="memoCard">
+                <h4>Stirling de première espèce</h4>
+                <pre>
+1
+0   1
+0  -1   1
+0   2  -3   1
+0  -6  11  -6   1
+0  24 -50  35 -10   1
+        </pre>
+                <span>
+                    \[
+                    s(n,k) \quad=\quad
+                    (n-1)s(n-1,k) + s(n-1,k-1)
+                    \]
+                </span>
+            </div>
+            <div class="memoCard">
+                <h4>Stirling de seconde espèce</h4>
+                <pre>
+1
+1   1
+1   3   1
+1   7   6   1
+1  15  25  10   1
+1  31  90  65  15   1
+            </pre>
+                <span>
+                    \[
+                    S(n,k) \quad=\quad
+                    kS(n-1,k) + S(n-1,k-1)
+                    \]
+                </span>
+            </div>
+            <div class="memoCard">
+                <h4>Partitions</h4>
+                <table>
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>1</td>
+                        <th>1</th>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>2</td>
+                        <td>1, 1</td>
+                        <th>2</th>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>3</td>
+                        <td>2, 1</td>
+                        <td>1, 1, 1</td>
+                        <th>3</th>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td>4</td>
+                        <td>3, 1</td>
+                        <td>2, 2</td>
+                        <td>2, 1, 1</td>
+                        <td>1, 1, 1, 1</td>
+                        <th>4</th>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>4, 1</td>
+                        <td>3, 2</td>
+                        <td>3, 1, 1</td>
+                        <td>2, 2, 1</td>
+                        <td>2, 1, 1, 1</td>
+                        <td>1, 1, 1, 1, 1</td>
+                        <th>7</th>
+                    </tr>
+                </table>
+                <span>
+                    \[
+                    p(n) =
+                    \sum_{k=1}^{\infty}
+                    (-1)^{k+1}
+                    \left[
+                    p \left( n - \frac{k(3k - 1)}{ 2 } \right) +
+                    p \left( n - \frac{k(3k + 1)}{ 2 } \right)
+                    \right]
+                    \]
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="memoCard">
+            <span class="memoCardTitle">Un truc compliqué pour faire un algo optimisé</span>
+            <p>
+                Ici le but est de pouvoir résoudre n'importe quel problème
+                pouvant être décrit par les variables \( \mathbf{o} \) et \( e\),
+                ce qui en fait potentiellement une ch... beaucoup.
+            </p>
+            <p>
+                Plus spécifiquement, le but est de faire un algorithme qui puisse
+                boucler sur chaque possibilité sans passer par des cas inexistants ;
+                on souhaite seulement faire les calculs nécessaires et aucun de plus.
+            </p>
+            <div>
+                \[ \begin{aligned}
+                & \mathbf{o} = \{ 3,2,1 \} \quad;\quad e = 4 \\[1em]
+                & \sum_{\substack{
+                x_1 + x_2 + x_3 = 4 \\[0.2em]
+                0 ~\leq~ x_i ~\leq~ o_i
+                }}~~
+                \frac{4!}{\prod_{i=1}^3 o_i!}
+                \end{aligned} \]
+            </div>
+            <table>
+                <tr>
+                    <td style="color: #ffd859;">
+                        Manières<br><br>
+                        \( |m| \leq p(o_{max}) = 3 \)
+                    </td>
+                    <td>
+                        \( P m_{max} = p(o_{max})! \)
+                    </td>
+                    <td colspan="2" style="color: #e05f56">
+                        Combinaisons<br><br>
+                        \( |c| \leq \overline{C}_4^3 =
+                        \binom{4+3-1}{3} = 20 \)
+                        <br><br>
+                        \( |c| \leq |m| \cdot |m|! = 18 \)<br><br>
+                        \(
+                        bN(\mathbf{o}) =
+                        [z^4] \prod_{i=1}^{|\mathbf{o}|} \frac{1-z^{o_i+1}}{1-z} =
+                        5
+                        \)
+                        <br><br>
+                        \( |c| = \sum_{i=1}^{|m|} | P^* m_i | = 5 \)<br><br>
+                    </td>
+                    <td></td>
+                    <td colspan="2" style="color: #58ad6c">
+                        Arrangements<br><br>
+                        \( |a| \leq \)
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        \( m_1 = \{ 3,1,0 \} \)
+                        <div class="special">
+                            XXXY
+                        </div>
+                    </td>
+                    <td>
+                        \( P^* m_1 = 2 \)
+                    </td>
+                    <td>
+                        \( c_{1_1} = 3,1,0 \)
+                        <div class="special">
+                            AAAB
+                        </div>
+                    </td>
+                    <td>
+                        \( c_{1_2} = 3,1,0 \)
+                        <div class="special">
+                            AAAC
+                        </div>
+                    </td>
+                    <td></td>
+                    <td>
+                        <div class="special">
+                            AAAB AABA ABAA BAAA
+                        </div>
+                    </td>
+                    <td>
+                        <div class="special">
+                            AAAC AACA ACAA CAAA
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        \( m_2 = \{ 2,2,0 \} \)
+                        <div class="special">
+                            XXYY
+                        </div>
+                    </td>
+                    <td>
+                        \( P^* m_2 = 1 \)
+                    </td>
+                    <td>
+                        \( c_{2_1} = 2,2,0 \)
+                        <div class="special">
+                            AABB
+                        </div>
+                    </td>
+                    <td></td>
+                    <td></td>
+                    <td>
+                        <div class="special">
+                            AABB ABAB ABBA
+                            BAAB BABA BBAA
+                        </div>
+                    </td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td>
+                        \( m_3 = \{ 2,1,1 \} \)
+                        <div class="special">
+                            XXYZ
+                        </div>
+                    </td>
+                    <td>
+                        \( P^* m_3 = 2 \)
+                    </td>
+                    <td>
+                        \( c_{3_1} = 2,1,1 \)
+                        <div class="special">
+                            AABC
+                        </div>
+                    </td>
+                    <td>
+                        \( c_{3_2} = 1,2,1 \)
+                        <div class="special">
+                            ABBC
+                        </div>
+                    </td>
+                    <td></td>
+                    <td>
+                        <div class="special">
+                            AABC AACB ABAC
+                            ABCA ACAB ACBA
+                        </div>
+                    </td>
+                    <td>
+                        <div class="special">
+                            BABC BACB BBAC
+                            BBCA BCAB BCBA
+                        </div>
+                    </td>
+                </tr>
+            </table>
+            <div style="text-align: left;">
+                \( p(n) \) : partitions<br>
+                \( P^* \) : permutations conditionnelles, dans cet exemple
+                \( | P^* m_1 | = | \{
+                \{ 3,1,0 \},
+                \{ 3,0,1 \},
+                \sout { \{ 1,3,0 \} },
+                \sout {\{ 1,0,3 \} },
+                \sout {\{ 0,3,1 \} },
+                \sout {\{ 0,1,3 \} },
+                \} |
+                =
+                2
+                \)
+            </div>
+        </div>
+    </section>
+</body>
+
+<script>
+
+    function fillVec() {
+        const size = parseInt(document.getElementById('init_vec_size').value, 10);
+        const val = parseInt(document.getElementById('init_vec_values').value, 10);
+        const vector = [];
+        for (let i = 0; i < size; ++i) {
+            vector.push(val);
+        }
+        document.getElementById('int_vec').value = vector.to_string();
+    }
+
+    function factorial(n) {
+        let x = 1;
+        for (; n > 1; --n) {
+            x *= n;
+        }
+        return x;
+    }
+
+    function gcd(max, min) {
+        if (min > max) {
+            let tmp = min;
+            min = max;
+            max = tmp;
+        }
+        let mod = max % min;
+        if (mod != 0)
+            return gcd(min, mod);
+        else
+            return min;
+    }
+
+    function sum(vec) {
+        let result = 0;
+        for (let i = 0; i < vec.length; ++i)
+            result += vec[i];
+        return result;
+    }
+
+    function simplifyVecProdNumVecProdDen(vec_num, vec_den) {
+        let changed;
+        do {
+            changed = false;
+            for (let i = 0; i < vec_num.length; ++i) {
+                for (let j = 0; j < vec_den.length; ++j) {
+                    let the_gcd = gcd(vec_num[i], vec_den[j]);
+                    if (the_gcd > 1) {
+                        vec_num[i] /= the_gcd;
+                        vec_den[j] /= the_gcd;
+                        changed = true;
+                    }
+                }
+            }
+        } while (changed);
+
+        // descending sorting
+        vec_num.sort((a, b) => b - a);
+        vec_den.sort((a, b) => b - a);
+
+        while (vec_num[vec_num.length - 1] === 1)
+            vec_num.pop();
+        if (vec_num.length === 0)
+            vec_num.push(1);
+        while (vec_den[vec_den.length - 1] === 1)
+            vec_den.pop();
+        if (vec_den.length === 0)
+            vec_den.push(1);
+
+    }
+
+    function arr_to_arrarr(arr) {
+        let arrarr = [];
+        for (const val of arr) {
+            const tmp = [];
+            for (let i = 0; i < val + 1; ++i) { // one more
+                tmp.push(1);
+            }
+            arrarr.push(tmp);
+        }
+        return arrarr;
+    }
+
+    function arrarr_to_arr(arrarr) {
+        let arr = [];
+        for (let i = 0; i < arrarr.length; ++i) {
+            arr[i] = 0;
+            for (let j = 0; j < arrarr[i].length - 1; ++j) // one less
+                arr[i]++;
+        }
+        return arr;
+    }
+
+    function convolution(arr_a, arr_b) {
+        // exemple :
+        // [1,1,1] x [1,1,1] = [1,2,3,2,1]
+
+        // construire le vecteur de la bonne taille
+        // tous les éléments initialisés à 0
+        let arr_result = [];
+        for (let i = 0; i < arr_a.length + arr_b.length - 1; ++i)
+            arr_result.push(0);
+
+        // convolution
+        for (let i = 0; i < arr_b.length; ++i)
+            for (let j = 0; j < arr_a.length; ++j)
+                arr_result[i + j] += arr_a[j];
+
+        return arr_result;
+    }
+
+    function multiConvolution(arrarr) {
+        while (arrarr.length >= 2) {
+            let arr_a = arrarr.pop();
+            let arr_b = arrarr.pop();
+            arrarr.push(convolution(arr_a, arr_b));
+        }
+        return arrarr;
+    }
+
+    function computeCombinaisons() {
+        // méthode de l'extraction du coefficient polynomial
+        // un vecteur {2,3,1} donner la convolution
+        // {2,3,1} -> {3,4,2} -> (111)(1111)(11)
+        // (111)(1111)   = (1234321)
+        // (1234321)(11) = (13455431)
+
+        let o_str = document.getElementById('int_vec').value;
+        let o_arr = o_str.split(',').map(s => parseInt(s.trim(), 10));
+        let o_arrarr = arr_to_arrarr(o_arr);
+
+        let eStr = document.getElementById('emplacements').value;
+        let e = parseInt(eStr, 10);
+
+        let polynom = multiConvolution(o_arrarr);
+
+        let result = polynom[0][e];
+
+        document.getElementById('combinations_result').innerText =
+            result + ' (mais ce serait bien de vérifier pour être sûr)';
+    }
+
+    function computeArrangements() {
+
+        const vecStr = document.getElementById('int_vec').value;
+        const vec = vecStr.split(',').map(s => parseInt(s.trim(), 10));
+        const e = parseInt(document.getElementById('emplacements').value, 10);
+        const o = sum(vec);
+
+        let total = 0;
+
+        function recurse(idx, remaining, current) {
+            if (idx === vec.length) {
+                if (remaining === 0) {
+                    let denom = 1;
+                    for (let x of current) denom *= factorial(x);
+                    total += factorial(e) / denom;
+                }
+                return;
+            }
+
+            const maxVal = Math.min(vec[idx], remaining);
+            for (let x = 0; x <= maxVal; x++) {
+                current[idx] = x;
+                recurse(idx + 1, remaining - x, current);
+            }
+        }
+
+        recurse(0, e, new Array(vec.length).fill(0));
+
+        document.getElementById('arrangements_result').innerText = total;
+    }
+
+</script>
+
+</html>

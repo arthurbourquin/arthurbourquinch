@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Blender</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <link rel="stylesheet" href="Math2.css">
+    <style>
+
+        body {margin-bottom: 200px;}
+
+        .spreadsheet td {
+            font-family: Roboto Mono;
+            font-weight: 400;
+            padding: 5px;
+            color: #ddd;
+            background-color: #222;
+            border: 1px solid #333;
+        }
+        .spreadsheet td:nth-child(1) { background-color: #333 ;}
+        .spreadsheet td:nth-child(2) { color: #fff ;}
+        .spreadsheet td:nth-child(3) { color: tomato ;}
+        .spreadsheet td:nth-child(4) { color: tomato ;}
+        .spreadsheet td:nth-child(5) { color: tomato ;}
+        .spreadsheet td:nth-child(6) { color: seagreen ;}
+        .spreadsheet td:nth-child(7) { color: steelblue ;}
+        .spreadsheet tr:nth-child(1) td:nth-child(1) { color: #fff ;}
+        .spreadsheet tr:nth-child(1) td:nth-child(2) { color: tomato ;}
+        .spreadsheet tr:nth-child(1) td:nth-child(3) { color: seagreen ;}
+        .spreadsheet tr:nth-child(1) td:nth-child(4) { color: steelblue ;}
+        .spreadsheet tr:nth-child(1) td:nth-child(5) { color: mediumorchid ;}
+        .spreadsheet tr:nth-child(2) td { color: #888 ;
+                                          background-color: #333 ;
+        }
+
+
+        .node th, td {
+            font-family: Roboto Slab;
+        }
+
+        .node th:nth-child(1),
+        .node td:nth-child(1),
+        .node th:nth-child(4),
+        .node td:nth-child(4) {
+            border: none;
+            background-color: #222;
+        }
+
+        .node th:nth-child(1),
+        .node td:nth-child(1) {
+            text-align: right;
+        }
+
+        .node th:nth-child(4),
+        .node td:nth-child(4) {
+            text-align: left;
+        }
+
+        .node th:nth-child(2),
+        .node td:nth-child(2),
+        .node th:nth-child(3),
+        .node td:nth-child(3) {
+            background-color: #171717;
+            border-radius: 5px;
+        }
+
+        canvas {
+            width: 200px;
+            height: 200px;
+        }
+
+        .nodeField {
+            background-color: #171717;
+            padding: 0px 7px;
+            border-radius: 5px;
+        }
+
+        .rrr {
+            text-align: right;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>Blender</h1>
+    <line-break4></line-break4>
+
+    <section>
+        <h2>Mesh</h2>
+        <line-break2></line-break2>
+
+        <div class="row">
+                <table class="spreadsheet">
+                    <tr>
+                        <td>index</td>
+                        <td>vertex</td>
+                        <td>edge</td>
+                        <td>face</td>
+                        <td colspan="3">face corner / loop / uv</td>
+                    </tr>
+                    <tr>
+                        <td>i</td>
+                        <td>pos[3]</td>
+                        <td>verts[2]</td>
+                        <td>v[?]</td>
+                        <td>vert</td>
+                        <td>edge</td>
+                        <td>face</td>
+                    </tr>
+                    <tr>
+                        <td>0</td>
+                        <td>0,0,0</td>
+                        <td>2,0</td>
+                        <td>0,3,2</td>
+                        <td>0</td>
+                        <td>2</td>
+                        <td>0</td>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>0,9,5</td>
+                        <td>3,1</td>
+                        <td>3,0,4,1</td>
+                        <td>3</td>
+                        <td>3</td>
+                        <td>0</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>0,9,0</td>
+                        <td>0,3</td>
+                        <td>1,6,5,2,3</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>0</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>5,5,0</td>
+                        <td>3,2</td>
+                        <td></td>
+                        <td>3</td>
+                        <td>2</td>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>9,0,0</td>
+                        <td>1,4</td>
+                        <td></td>
+                        <td>0</td>
+                        <td>5</td>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>7,9,0</td>
+                        <td>0,4</td>
+                        <td></td>
+                        <td>4</td>
+                        <td>4</td>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td>9,7,0</td>
+                        <td>2,5</td>
+                        <td></td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <td>7</td>
+                        <td></td>
+                        <td>5,6</td>
+                        <td></td>
+                        <td>1</td>
+                        <td>8</td>
+                        <td>2</td>
+                    </tr>
+                    <tr>
+                        <td>8</td>
+                        <td></td>
+                        <td>1,6</td>
+                        <td></td>
+                        <td>6</td>
+                        <td>7</td>
+                        <td>2</td>
+                    </tr>
+                    <tr>
+                        <td>9</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>5</td>
+                        <td>6</td>
+                        <td>2</td>
+                    </tr>
+                    <tr>
+                        <td>10</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>2</td>
+                        <td>3</td>
+                        <td>2</td>
+                    </tr>
+                    <tr>
+                        <td>11</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>3</td>
+                        <td>1</td>
+                        <td>2</td>
+                    </tr>
+                </table>
+                <img width="300" src="https://www.arthurbourquin.ch/OuaisLesMedias/BlenderMesh2.png">
+            </div>
+    </section>
+    <line-break4></line-break4>
+
+
+    <section>
+        <h2>Geometry Node</h2>
+        <line-break2></line-break2>
+
+<pre class="code pre">
+
+<b>geometry</b>
+    <u>// context = stored</u>
+    float <b>points</b>[ ][3]
+    int <b>edges</b>[ ][2]
+    int <b>faces</b>[ ][ ]
+    int <b>faceCorners</b>
+
+    <u>// field = computed</u>
+    int[ ] <b>connectedEdges(</b> int <i>v</i> <b>)</b>
+    int[ ] <b>adjascentFaces(</b> int <i>v</i> <b>)</b>
+    int <b>vertexCorners(</b> int <i>v</i> <b>)</b>
+    int[ ] <b>verticesOfFace(</b> int <i>v</i> <b>)</b>
+    int[ ] <b>edgesOfFace(</b> int <i>v</i> <b>)</b>
+    int[ ] <b>cornersOfFace(</b> int <i>v</i> <b>)</b>
+    int <b>cornerVertex(</b> int <i>fc</i> <b>)</b>
+    int <b>cornerEdge(</b> int <i>fc</i> <b>)</b>
+    float[3] <b>faceNormal(</b> int <i>f</i> <b>)</b>
+    float[3] <b>vertexNormal(</b> int <i>v</i> <b>)</b>
+    float <b>edgeLength(</b> int <i>e</i> <b>)</b>
+    float[3] <b>edgeDirection(</b> int <i>e</i> <b>)</b>
+
+    T <b>getAttribute(</b> <i>name</i> , <i>t</i> <b>)</b>
+    T <b>setAttribute(</b> <i>name</i> , <i>t</i> , T <i>val</i></b> <b>)
+
+</pre>
+
+</body>

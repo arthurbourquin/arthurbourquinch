@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <title>Math</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <link rel="stylesheet" href="Math2.css">
+    <style>
+        :root {
+            /* Tohm Colors 3 */
+            --tc-red: #dd3322;
+            --tc-brown: #885533;
+            --tc-orange: #ee6611;
+            --tc-yellow: #eeaa00;
+            --tc-lightgreen: #66aa44;
+            --tc-darkgreen: #117744;
+            --tc-cyan: #2266dd;
+            --tc-purple: #aa66cc;
+            --tc-rose: #ff8899;
+
+            /* Latex basic colors */
+            --latex-red: #e00030;
+            --latex-green: #28ae7b;
+            --latex-blue: #6595ed;
+            --latex-orange: #ffa502;
+            --latex-violet: #9d39be;
+            --latex-gray: #808080;
+            --latex-pink: #ff00af;
+        }
+
+        canvas {
+            border: 1px solid #333;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Géométrie</h2>
+
+    <section>
+
+        <h3>Formules générales</h3>
+
+        <table>
+            <tr>
+                <td>Dot product / produit scalaire</td>
+                <td>
+                    \[
+                    \vec{a} \cdot \vec{b} ~~=~~ a_1 b_1 + a_2 b_2 \gray{+ ... +} a_n b_n
+                    \]
+                </td>
+            </tr>
+            <tr>
+                <td>Norme / magnitude / longueur</td>
+                <td>
+                    \[|| \vec{a} || ~~=~~ \sqrt{ \vec{a} \cdot \vec{a} } \]
+                </td>
+            </tr>
+            <tr>
+                <td>Vecteur normalisé</td>
+                <td>
+                    \[ \hat{a} ~~=~~ \frac{\vec{a}}{|| \vec{a} ||} \]
+                </td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>Angle entre deux vecteurs</td>
+                <td>
+                    \[
+                    \orange{\theta}
+                    ~~=~~
+                    \arccos \left( \frac{ \vec{a} \cdot \vec{b} }{ ||\vec{a}|| ~ ||\vec{b}|| } \right)
+                    ~~;~~
+                    \orange{\theta} \in [0, \pi]
+                    \]
+                    \[ \gray{
+                    \delta ~~=~~
+                    \theta \cdot \frac{a_x b_y - a_y b_x}{|a_x b_y - a_y b_x|}
+                    ~~;~~
+                    \delta \in [-\pi, \pi]
+                    ~~;~~
+                    \theta, \delta \in \mathbb{R}^2
+                    }
+                    \]
+                </td>
+                <td><canvas id="canvasAngle" width="100" height="100"></canvas></td>
+            </tr>
+            <tr>
+                <td>Cross product / produit vectoriel</td>
+                <td>
+                    \[
+                    \blue{\vec{c}} =
+                    \red{\vec{a}} \times \green{\vec{b}} =
+                    \quad
+                    \begin{pmatrix}
+                    \red{a_y} \green{b_z} - \red{a_z} \green{b_y} \\
+                    \red{a_z} \green{b_x} - \red{a_x} \green{b_z} \\
+                    \red{a_x} \green{b_y} - \red{a_y} \green{b_x}
+                    \end{pmatrix}
+                    \quad
+                    \begin{matrix}
+                    \red{\vec{a}} \perp \blue{\vec{c}} \\
+                    \green{\vec{b}} \perp \blue{\vec{c}}
+                    \end{matrix}
+                    \]
+                </td>
+                <td><canvas id="canvasCrossProduct" width="100" height="100"></canvas></td>
+            </tr>
+            <tr>
+                <td>Aire décrite par deux vecteurs</td>
+                <td>
+                    \[ \orange{S} ~~=~~
+                    || \vec{a} \times \vec{b} ||
+                    \]
+                </td>
+                <td><canvas id="canvasAire2Vec" width="100" height="100"></canvas></td>
+            </tr>
+            <tr>
+                <td>
+                    Produit Mixte<br>
+                    (presque mais pas un déterminant)</td>
+                <td>
+                    \[
+
+                    [ \vec{u}, \vec{v}, \vec{w} ] = 
+                    [ \vec{v}, \vec{w}, \vec{u} ] = 
+                    [ \vec{w}, \vec{u}, \vec{v} ]
+                    \quad = \quad
+                    \\[1em]
+                    \blue{
+                    - [ \vec{w}, \vec{v}, \vec{u} ] = 
+                    - [ \vec{v}, \vec{u}, \vec{w} ] = 
+                    - [ \vec{u}, \vec{w}, \vec{v} ]
+                    }
+                    \\[2em]
+
+                    \vec{u} \cdot \vec{v} \times \vec{w}
+
+                    \quad = \quad
+
+                    \begin{pmatrix} a \\ b \\ c \end{pmatrix} \cdot 
+                    \begin{pmatrix} d \\ e \\ f \end{pmatrix} \times 
+                    \begin{pmatrix} g \\ h \\ i \end{pmatrix} 
+
+                    \quad = \quad
+                    \\[2em]
+
+                    a(ei-fh) ~+~ b(fg-di) ~+~ c(dh-ee)
+                    
+                    \]
+                </td>
+                <td><canvas id="canvasProduitMixte" width="100" height="100"></canvas></td>
+                <td><canvas id="canvasProduitMixte2" width="100" height="100"></canvas></td>
+                <td>
+                    Volume du parallélépipède* définit par \( a \), \( b \) et \( c \) dans \( \mathbb{R}^3 \)
+                    <span style="color: gray;">*comme un bipède mais parallélépi</span>
+                </td>
+            </tr>
+            <tr>
+                <td>Vecteur perpendiculaire au plan</td>
+                <td>
+                    \[ \begin{aligned}
+                    & \pi : \quad \orange{a}x + \orange{b}y + \orange{c}z + d = 0 \\[1em]
+                    & \orange{\vec{t}} = \begin{pmatrix} \orange{a} \\ \orange{b} \\ \orange{c} \end{pmatrix}
+                    \end{aligned} \]
+                </td>
+                <td>
+                    <canvas id="canvasPlaneTangentVector" width="100" height="100"></canvas>
+                </td>
+            </tr>
+            <tr>
+                <td>Equation de droite avec décalages</td>
+                <td> \[d : \quad y = \text{pente} (x - \Delta x) + \Delta y \]
+                </td>
+            </tr>
+            <tr>
+                <td>Equation de droite passant par deux points</td>
+                <td>
+                    \[d : \quad y = \frac{B_y - A_y}{B_x - A_x} (x - A_x) + A_y \]
+                </td>
+                <td><canvas id="canvasDroite2Points" width="100" height="100"></canvas></td>
+            </tr>
+            <tr>
+                <td>Perpendicularité 2D</td>
+                <td>
+                    \[
+                    \begin{pmatrix} x \\ y \end{pmatrix}
+                    \perp
+                    \blue{ \begin{pmatrix} -y \\ x \end{pmatrix} }
+                    \quad ; \quad
+                    \begin{pmatrix} x \\ y \end{pmatrix}
+                    \perp
+                    \orange{ \begin{pmatrix} y \\ -x \end{pmatrix} }
+                    \]
+                </td>
+                <td><canvas id="canvasPerp2D" width="100" height="100"></canvas></td>
+            </tr>
+            <tr>
+                <td>Régression</td>
+                <td>
+                    \[
+                    \tilde{x} = (A^T A)^{-1} A^T \vec{b} \\[1em]
+                    \gray{\arg\min_{\vec{x}} \| A \vec{x} - \vec{b} \|^2} \\[1em]
+
+                    \gray{
+                    A = \begin{bmatrix} x_1 ~~ 1 \\ x_2 ~~ 1 \\ x_3 ~~ 1 \end{bmatrix} \quad
+                    \vec{b} = \begin{bmatrix} y_1 \\ y_2 \\ y_3 \end{bmatrix} \\[1em]
+
+                    A = \begin{bmatrix} {x_1}^2 ~~ x_1 ~~ 1 \\ {x_2}^2 ~~ x_2 ~~ 1 \\ {x_3}^2 ~~ x_3 ~~ 1 \end{bmatrix}
+                    \quad
+                    \vec{b} = \begin{bmatrix} y_1 \\ y_2 \\ y_3 \end{bmatrix} \\[1em]
+
+                    A = \begin{bmatrix} x_i^{n-j} && ... \\ ... && ... \end{bmatrix} \quad
+                    \vec{b} = \begin{bmatrix} y_i \\ ... \end{bmatrix}
+                    }
+                    \]
+                </td>
+                <td><canvas id="canvasLinearRegression" width="100" height="100"></canvas></td>
+            </tr>
+        </table>
+    </section>
+
+    <section>
+        <h3>Intersections / Projections</h3>
+        <table>
+            <tr>
+                <td>Deux plans 3D</td>
+                <td>
+                    \[
+                    \orange{d} = \pi_1 \cap \pi_2 \\[1em]
+
+                    P + \lambda ( \vec{n_a} \times \vec{n_b}) \quad\quad
+                    \begin{matrix}
+                    P \in \pi_1 \\
+                    P \in \pi_2
+                    \end{matrix}
+                    \]
+                </td>
+                <td><canvas id="canvasPlaneIntersection" width="100" height="100"></canvas></td>
+            </tr>
+            <tr>
+                <td>deux droites 2D</td>
+                <td>\[ \orange{I} = d_1 \cap d_2 \]</td>
+            </tr>
+            <tr>
+                <td>
+                    \[
+                    d_1 : y = ax + b \\ 
+                    d_2 : y = cx + d 
+                    \]
+                </td>
+                <td>
+                    \[
+                    \orange{I} = \Big( ~~
+                    \frac{d-b}{a-c}
+                    ~~,~~
+                    \frac{ad-cb}{a-c}
+                    ~~ \Big)
+                    \]
+                </td>
+                <td><canvas id="canvas2DLinesIntersection" width="100" height="100"></canvas></td>
+            </tr>
+            <tr>
+                <td>
+                    \[ 
+                    d_1 = \overrightarrow{AB} \\ 
+                    d_2 = \overrightarrow{CD}
+                    \]
+                </td>
+                <td>
+                    <div class="memoCard">
+                        Direct
+                        \[ \begin{aligned}
+
+                        & \orange{I_x} = \frac{ (A_x B_y - A_y B_x)(C_x - D_x) - (A_x - B_x)(C_x D_y - C_y D_x) }{ (A_x - B_x)(C_y - D_y) - (A_y - B_y)(C_x - D_x) }
+                        \\[1em]
+
+                        & \orange{I_y} = \frac{ (A_x B_y - A_y B_x)(C_y - D_y) - (A_y - B_y)(C_x D_y - C_y D_x) }{ (A_x - B_x)(C_y - D_y) - (A_y - B_y)(C_x - D_x) }
+
+                        \end{aligned} \]
+                    </div>
+                    <div class="memoCard">
+                        Factorisé
+                        \[ \begin{aligned}
+
+                        &
+                        \vec{u} = A - B
+                        \quad;\quad
+                        \vec{v} = C - D \\[1em]
+
+                        &
+                        \alpha = 
+                        \begin{vmatrix}
+                        A_x & B_x \\
+                        A_y & B_y
+                        \end{vmatrix}
+
+                        \quad;\quad
+
+                        \beta = 
+                        \begin{vmatrix}
+                        C_x & D_x \\
+                        C_y & D_y
+                        \end{vmatrix}
+
+                        \quad;\quad
+
+                        g = 
+                        \begin{vmatrix}
+                        \vec{u}_x & \vec{v}_x \\
+                        \vec{u}_y & \vec{v}_y
+                        \end{vmatrix}
+
+                        \\[2em]
+
+                        & \orange{I_x} = \frac{
+                        \begin{vmatrix}
+                        \alpha & \vec{u}_x \\
+                        \beta & \vec{v}_x
+                        \end{vmatrix}
+                        }{g}
+
+                        \quad;\quad
+
+                        \orange{I_y} = \frac{
+                        \begin{vmatrix}
+                        \alpha & \vec{u}_y \\
+                        \beta & \vec{v}_y
+                        \end{vmatrix}
+                        }{g}
+
+                        \end{aligned}
+                        \]
+                    </div>
+                </td>
+                <td><canvas id="canvasPoint4Points" width="100" height="100"></canvas></td>
+            </tr>
+            <tr>
+                <td>\( \text{proj}( \orange{\vec{v}}, \blue{\vec{n}} ) \)</td>
+                <td>
+                    \[
+                    \green{\vec{p}_n} =
+                    \frac{ \orange{\vec{v}} \cdot \blue{\vec{n}} }{ \blue{\vec{n}} \cdot \blue{\vec{n}}} ~ \blue{\vec{n}}
+                    \\[3em]
+                    \green{\vec{p}_n} =
+                    \left\| \orange{\vec{v}} \right\| \cos \theta ~ \blue{ \hat{n} }
+                    \]
+                </td>
+                <td>
+                    <canvas id="canvasdrawProjVecVec1" width="100" height="100"> </canvas>
+                    <canvas id="canvasdrawProjVecVec2" width="100" height="100"></canvas>
+                    <canvas id="canvasdrawProjVecVec3" width="100" height="100"></canvas>
+                    <canvas id="canvasdrawProjVecVec4" width="100" height="100"></canvas>
+                </td>
+            </tr>
+            <tr>
+                <td>\[ \text{proj} ( \orange{\vec{v}} , \blue{\pi} ) \]</td>
+                <td>
+                    \[
+                    \green{\vec{p}_\pi} =
+                    \orange{\vec{v}} - 
+                    \frac{ \orange{\vec{v}} \cdot \blue{\vec{n}} }{ \blue{\vec{n}} \cdot \blue{\vec{n}}} ~ \blue{\vec{n}}
+                    \]
+                </td>
+                <td><canvas id="canvasProjVecPlane" width="100" height="100"></canvas></td>
+            </tr>
+            <tr>
+                <td>Symétrique</td>
+                <td>
+                    \[
+                    \orange{P'} =
+                    \orange{P} -
+                    2 \frac{ \orange{P} \cdot \blue{\vec{n}} + \blue{d}}{ \blue{\vec{n}} \cdot \blue{\vec{n}}} ~ \blue{\vec{n}}
+                    \]
+                </td>
+                <td><canvas id="canvasSymetricPoint3D" width="100" height="100"></canvas></td>
+                <td>
+                    \[
+                    P - 2 \frac{P \cdot \vec{n} + d}{\vec{n} \cdot \vec{n}} ~ \vec{n}
+                    = \\[2em]
+                    P ~~-~~ 
+                    2 \frac{P \cdot \vec{n}}{\vec{n} \cdot \vec{n}} ~ \vec{n} + 
+                    ~~-~~~                   
+                    2 \frac{d}{\vec{n} \cdot \vec{n}} ~ \vec{n}
+                    \]
+                </td>
+            </tr>
+        </table>
+
+        <div class="memoCard">
+            <div>
+                alignement de \( \orange{\vec{v}}\) sur \( \blue{\vec{n}} \)
+                \[
+                \green{\vec{v}_n} =
+                \frac{||\orange{\vec{v}}||}{||\blue{\vec{n}}||} \blue{\vec{n}}
+                \quad;\quad
+                \green{\vec{v}_n} =
+                \sqrt{
+                    \frac{
+                    \orange{\vec{v}} \cdot \orange{\vec{v}}
+                    }{
+                    \blue{\vec{n}} \cdot \blue{\vec{n}}
+                    }
+                }
+                \blue{\vec{n}}
+                \]
+            </div>
+            <div>
+                alignement de \( \orange{\vec{v}}\)sur \( \blue{\pi} \) décrit par \( \blue{\vec{n}} \)
+                \[
+                \green{\vec{v}_\pi} =
+                \frac{||\orange{\vec{v}}||}{||\green{\vec{p}_\pi}||} \green{\vec{p}_\pi}
+                \quad;\quad
+                \vec{v}_\pi = 
+                \sqrt{
+                    \frac{
+                    \orange{\vec{v}} \cdot \orange{\vec{v}}
+                    }{
+                    \green{\vec{p}_\pi} \cdot \green{\vec{p}_\pi}}
+                    }
+                \green{\vec{p}_\pi}
+                \]
+            </div>
+        </div>
+        <div class="memoCard">
+            distance d'un point à une droite
+            \[
+            \green{l} =
+            \frac{
+                ||\overrightarrow{\blue{D}\orange{P}}
+                \times
+                \blue{\vec{d}}
+                ||}
+                {||\blue{\vec{d}}||}
+                \quad\gray{D \in d}
+            \]
+
+            distance d'un point à un plan
+            \[
+            \green{l} = \frac{ |
+            \overrightarrow{ \blue{A}\orange{P}} \cdot
+            \blue{\vec{n}} | }{ || \blue{\vec{n}} || }
+            \quad\gray{A \in \pi}
+            \\[2em]
+
+            \green{l} = \frac{ |
+            \blue{\vec{n}} \cdot \orange{P} + \blue{d}
+            | }{ || \blue{\vec{n}} || }
+            \\[2em]
+
+            \green{l} =
+            \frac{ |\blue{a}\orange{P_x} + \blue{b}\orange{P_y} + \blue{c}\orange{P_z} + \blue{d}|
+            }{
+            \sqrt{ \blue{a}^2 + \blue{b}^2 + \blue{c}^2 }}
+            \]
+        </div>
+    </section>
+
+    <section>
+        <h3>Corner Pin</h3>
+        Sans homographie
+        <img src="https://arthurbourquin.ch/OuaisLesMedias/CornerPin.svg" width="512" />
+        <div class="memoCard">
+            UV to Pins
+            \[
+            P' = 
+            (1-P_x) (1-P_y) \green{A}  ~~+~~  
+            (1-P_x) P_y \green{B}  ~~+~~  
+            P_x P_y \green{C}  ~~+~~   
+            P_x (1-P_y) \green{D}
+            \]
+        </div>
+        <div class="memoCard">
+            Pins to UV
+            \[
+            M = \overrightarrow{AB} \cap \overrightarrow{CD}
+            \quad;\quad
+            N = \overrightarrow{AD} \cap \overrightarrow{BC}
+            \\[1em]
+            
+            E = \overrightarrow{AD} \cap \overrightarrow{MP}
+            \quad;\quad
+            F = \overrightarrow{AB} \cap \overrightarrow{NP}
+            \\[1em]
+
+            P'_x = 
+            \frac{
+                \overrightarrow{AF} \cdot \overrightarrow{AB}
+            }{
+                \overrightarrow{AB} \cdot \overrightarrow{AB}
+            }
+            \quad;\quad
+            P'_y = 
+            \frac{
+                \overrightarrow{AF} \cdot \overrightarrow{AD}
+            }{
+                \overrightarrow{AD} \cdot \overrightarrow{AD}
+            }
+
+            \]
+        </div>
+    </section>
+
+    <section>
+        <h3>Triangle</h3>
+        <div class="col">
+            <div class="row">
+                <div class="memoCard">
+                    \[ \frac{\sin \alpha}{a} = \frac{\sin \beta}{b} = \frac{\sin \gamma}{c} \]
+                </div>
+                <div class="memoCard">
+                    \[ \alpha = \arcsin \left( a \frac{\sin(\lambda)}{l} \right) \]
+                </div>
+            </div>
+            <div class="row">
+                <div class="memoCard">
+                    \[ a^2 = b^2 + c^2 - 2 b c \cos \alpha \]
+                </div>
+                <div class="memoCard">
+                    \[ \alpha = \arccos \frac{b^2 + c^2 - a^2}{2 b c} \]
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>Quaternion Rotation</h3>
+        <div>
+            <div class="memoCard">
+                \[
+                \text{vector } ~~ \pink{\vec{r}} ~~ \text{ is } ~~
+                \text{ vector} ~~ \blue{\vec{v}} ~~
+                \text{ rotated around } ~~ \green{\hat{u}} ~~ 
+                \text{ of } ~~ \orange{\theta} ~~ \text{ radians}
+                \\[2em]
+
+                \begin{aligned}
+                &
+                q
+                \quad=\quad
+                (w,x,y,z)
+                \quad=\quad
+                ( ~~
+                \cos \frac{\orange{\theta}}{2} ~~,
+                \green{\hat{u}_x} \sin \frac{\orange{\theta}}{2} ~~,
+                \green{\hat{u}_y} \sin \frac{\orange{\theta}}{2} ~~,
+                \green{\hat{u}_z} \sin \frac{\orange{\theta}}{2} ~~)
+                \\[1em]
+
+                &
+                v_q
+                \quad=\quad
+                ( 0 , \blue{v_x} , \blue{v_y} , \blue{v_z} )
+                \\[1em]
+
+                &
+                q^*
+                \quad=\quad
+                (w,-x,-y,-z)
+
+                \end{aligned}
+                \\[2em]
+
+                \pink{\vec{r}} = q \, v_q \, q^*
+                \\[2em]
+
+                \text{quaternion multiplication:}
+                \\[1em]
+
+                \begin{pmatrix} a \\ b \\ c \\ d \end{pmatrix} 
+                \cdot 
+                \begin{pmatrix} e \\ f \\ g \\ h \end{pmatrix} 
+                = 
+                \begin{pmatrix} 
+                ae - bf - cg - dh \\ 
+                af + be + ch - dg \\ 
+                ag - bh + ce + df \\ 
+                ah + bg - cf + de 
+                \end{pmatrix}
+                \\[2em]
+
+                \gray{ ||q|| = 1 \quad;\quad ||\hat{u}|| = 1 }
+
+                \]
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Local / Global</h2>
+        <div>
+            <div class="memoCard">
+                \[
+
+                \text{Point } \blue{P}
+                \quad,\quad
+                \text{Points } \green{A}, \green{B}, \green{C} 
+                \\[2em]
+
+                \green{\vec{u}} = \green{\overrightarrow{AB}} 
+                \quad;\quad
+                \green{\vec{v}} = \green{\overrightarrow{AC}} 
+                \quad;\quad
+                \green{\vec{w}} = \green{ \vec{u} \times \vec{v} }
+                \quad;\quad
+                \blue{\vec{p}} = \overrightarrow{\green{A} \blue{P}}
+                \\[2em]
+
+                \orange{o} = [
+                \green{\vec{u}},
+                \green{\vec{v}},
+                \green{\vec{w}}
+                ]
+
+                \quad;\quad
+
+                \orange{u} =
+                \frac{ [
+                    \blue{\vec{p}},
+                    \green{\vec{v}},
+                    \green{\vec{w}}
+                    ]
+                }{
+                    \orange{o}
+                }
+
+                \quad;\quad
+
+                \orange{v} =
+                \frac{ [
+                    \blue{\vec{p}},
+                    \green{\vec{w}},
+                    \green{\vec{u}}
+                    ]
+                }{
+                    \orange{o}
+                }
+
+                \quad;\quad
+
+                \orange{w} =
+                \frac{ [
+                    \blue{\vec{p}},
+                    \green{\vec{u}},
+                    \green{\vec{v}}
+                    ]
+                }{
+                    \orange{o}
+                }
+
+                \\[2em]
+
+                \begin{aligned}
+
+                & \text{Coordinates}
+                \\[1em]
+                
+                & \text{Global:} \quad
+                && \blue{P} = 
+                \green{A} + 
+                \orange{u} \green{\vec{u}} + 
+                \orange{v} \green{\vec{v}} +
+                \orange{w} \green{\vec{w}}
+                \\[1em]
+
+                & && \blue{P} = 
+                \green{A} +
+                \begin{bmatrix}
+                \green{\vec{u}} &
+                \green{\vec{v}} &
+                \green{\vec{w}}
+                \end{bmatrix}
+                \begin{bmatrix}
+                \orange{u} \\
+                \orange{v} \\
+                \orange{w}
+                \end{bmatrix}
+
+                \\[1em]
+
+                & \text{Local:} \quad
+                && \blue{P'} =
+                \begin{pmatrix}
+                \orange{u} \\
+                \orange{v} \\
+                \orange{w}
+                \end{pmatrix}
+
+                \end{aligned}
+
+                \\[1em]
+
+                \]
+            </div>
+            
+            <h3>Möller-Trumbore</h3>
+            <div class="memoCard">
+                \[
+
+                \text{Ray origin } \blue{R}, \text{ direction } \blue{\vec{r}}
+                \\[1em]
+
+                \text{triangle vertices } \green{V_0}, \green{V_1}, \green{V_2} 
+                \\[2em]
+
+                \green{\vec{u}} = \green{\overrightarrow{V_0 V_1}} 
+                \quad;\quad
+                \green{\vec{v}} = \green{\overrightarrow{V_0 V_2}} 
+                \quad;\quad
+                \green{\vec{w}} =\overrightarrow{ \green{V_0} \blue{R}} 
+                \\[2em]
+
+                \text{Do intersect}
+                \\[1em]
+
+                \orange{w} = [
+                \blue{\vec{r}},
+                \green{\vec{v}},
+                \green{\vec{u}}
+                ]
+
+                \quad;\quad
+
+                \orange{u} =
+                \frac{
+                    \blue{\vec{r}}
+                    \cdot 
+                    \green{\vec{v}}
+                    \times 
+                    \green{\vec{w}}
+                }{
+                    \orange{w}
+                }
+
+                \quad;\quad
+
+                \orange{v} =
+                \frac{
+                    \blue{\vec{r}}
+                    \cdot
+                    \green{\vec{w}}
+                    \times
+                    \green{\vec{u}}
+                }{
+                    \orange{w}
+                }
+
+                \\[2em]
+
+                \orange{\text{intersection}}
+                ~~\Longleftrightarrow~~
+                \begin{cases}
+                ~~ | \orange{w} | \neq 0 \\
+                ~~ 0 \le \orange{u} \le 1 \\
+                ~~ 0 \le \orange{v} \le 1 \\
+                ~~ \orange{u} + \orange{v} \le 1
+                \end{cases}
+
+                \\[2em]
+
+                \text{World intersection point}
+                \\[1em]
+
+                \blue{I} = 
+                \blue{R} +
+                \frac{
+                    \green{\vec{v}} 
+                    \cdot
+                    \green{\vec{w}} 
+                    \times
+                    \green{\vec{u}}
+                }{
+                    \green{\vec{u}} 
+                    \cdot
+                    \blue{\vec{r}} 
+                    \times
+                    \green{\vec{v}}
+                }
+                ~ \blue{\vec{r}}
+                \\[2em]
+
+                \text{UV intersection point}
+                \\[1em]
+
+                \blue{I} = 
+                \green{V_0} + 
+                \orange{u} \green{\overrightarrow{V_0 V_1}} + 
+                \orange{v} \green{\overrightarrow{V_0 V_2}}
+
+                \]
+            </div>
+            <div>
+                Représentation graphique des conditions
+                \( \orange{w} ~ \orange{u} ~ \orange{v} \)
+                dans l'espace
+                \( U \times V \)
+                formé par les vecteurs.
+            </div>
+            <canvas id="canvasMollerTrumbore" width="200" height="200"> </canvas>
+        </div>
+    </section>
+
+    <section>
+
+        <h3>Conversions spatiales</h3>
+        <div>
+            \[
+            \begin{aligned}
+            & \text{Radial distance : } && r && \in [0,\infty] \\
+            & \text{Longitude / Polar angle : } && \theta && \in [-\pi, \pi] \\
+            & \text{Latitude / Azimuthal angle : } && \phi && \in [0, \pi] \\
+            & \\
+            & \text{x : } && x && \in [-\infty, \infty] \\
+            & \text{y : } && y && \in [-\infty, \infty] \\
+            & \text{z : } && z && \in [-\infty, \infty] \\
+            \end{aligned}
+            \]
+        </div>
+        <table>
+            <tr>
+                <th></th>
+                <th>Polar to Cartesian</th>
+                <th>Cartesian to Polar</th>
+            </tr>
+            <tr>
+                <th>2D</th>
+                <td>
+                    \[
+                    \begin{aligned}
+                    & x = r ~ \cos \theta \\[1em]
+                    & y = r ~ \sin \theta
+                    \end{aligned}
+                    \]
+                </td>
+                <td>
+                    \[
+                    \begin{aligned}
+                    & \theta = \text{atan2}(y, x) \\[1em]
+                    & r = \sqrt{x^2 + y^2}
+                    \end{aligned}
+                    \]
+                </td>
+            </tr>
+            <tr>
+                <th>3D</th>
+                <td>
+                    \[
+                    \begin{aligned}
+                    & x = r ~ \sin \theta \cos \phi \\[1em]
+                    & y = r ~ \sin \theta \sin \phi \\[1em]
+                    & z = r ~ \cos \phi
+                    \end{aligned}
+                    \]
+                </td>
+                <td>
+                    \[
+                    \begin{aligned}
+                    & \theta = \text{atan2}(y, x) \\[1em]
+                    & \phi = \arccos(\hat{v} \cdot \hat{z}) \\[1em]
+                    & r = \sqrt{x^2 + y^2 + z^2}
+                    \end{aligned}
+                    \]
+                </td>
+            </tr>
+        </table>
+
+        <table>
+            <tr>
+                <th colspan="2">UV image transformation matrix</th>
+            </tr>
+            <tr>
+                <th>Polar to Cartesian</th>
+                <th>Cartesian to Polar</th>
+            </tr>
+            <tr>
+                <td>
+                    \[
+                    \begin{aligned}
+                    & x' =
+                    - \tau (x - 0.25) \cos \left( \frac{\theta}{2} \right) + 0.5\\[1em]
+                    & y' =
+                    - \tau (x - 0.25) \sin \left( \frac{\theta}{2} \right) + 0.5
+                    \end{aligned}
+                    \]
+                </td>
+                <td>
+                    \[
+                    \begin{aligned}
+                    & x' =
+                    \frac{ \mod( \text{\text{atan2}}( - x + 0.5 ~,~ y - 0.5)
+                    + \frac{\pi}{2} ~,~ \tau) - \pi}{\tau} + 0.5
+                    \\[1em]
+                    & y' = \frac{\sqrt{(-x + 0.5)^2 + (y - 0.5)^2}}{2}
+                    \end{aligned}
+                    \]
+                </td>
+            </tr>
+        </table>
+        <table>
+            <tr>
+                <th colspan="2">Equirectangular to 3D space</th>
+            </tr>
+            <tr>
+                <td>
+                    \[ \begin{aligned}
+
+                    & x' = \frac{\text{\text{atan2}}(y, x)}{\tau} \\[2em]
+
+                    & y' = - \frac{\arccos ( \hat{v} \cdot \hat{z} )}{\pi}
+
+                    \\[2em]
+
+                    & \gray{
+                    \vec{v} = (x, y, z)
+                    \quad;\quad
+                    \hat{z} = (0, 0, 1)
+                    }
+                    \end{aligned} \]
+                </td>
+                <td>
+                    \[ \begin{aligned}
+
+                    & x' = \frac{\text{\text{atan2}}(y, x)}{\tau} + \tfrac{1}{2} \\[2em]
+
+                    & y' = - \frac{\arccos ( \hat{v} \cdot \hat{z} )}{\pi}
+
+                    \\[2em]
+
+                    & \vec{v} = (x, y, z)
+                    \quad;\quad
+                    \hat{z} = (0, 0, 1)
+
+                    \end{aligned} \]
+                </td>
+            </tr>
+        </table>
+
+        <div>
+            <h3>arctangent 2</h3>
+            \[ \begin{aligned}
+
+            \text{atan2}(y,x) ~~=~~
+            & \left\{ \quad
+            \begin{aligned}
+            & x = 0 && y = 0 && \text{undefined} \\[1em]
+            & x = 0 && y \neq 0 && \text{sign}(y) \cdot (\pi / 2) \\[1em]
+            & x \neq 0 && y \gt 0 && \arctan (y/x) \\[1em]
+            & x \neq 0 && y \lt 0 && \arctan (y/x) + \text{sign}(x) \cdot \pi \\[1em]
+            \end{aligned}
+            \right.
+            \end{aligned} \]
+        </div>
+
+        <table>
+            <tr>
+                <th colspan="2" rowspan="2"></th>
+                <th colspan="3">x</th>
+            </tr>
+            <tr>
+                <th>\( - \)</th>
+                <th>\( 0 \)</th>
+                <th>\( + \)</th>
+            </tr>
+            <tr>
+                <th rowspan="3">y</th>
+                <th>\( + \)</th>
+                <td>\( \green{\arctan (y/x)} \)</td>
+                <td>\( \pi / 2 \)</td>
+                <td>\( \green{\arctan (y/x)} \)</td>
+            </tr>
+            <tr>
+                <th>\( 0 \)</th>
+                <td>\( \green{\arctan (y/x)} \)</td>
+                <td>\( \times \)</td>
+                <td>\( \green{\arctan (y/x)} \)</td>
+            </tr>
+            <tr>
+                <th>\( - \)</th>
+                <td>\( \arctan (y/x) - \pi \)</td>
+                <td>\( - \pi / 2\)</td>
+                <td>\( \arctan (y/x) + \pi \)</td>
+            </tr>
+        </table>
+    </section>
+
+    <section>
+        <h3>Equations</h3>
+
+        <table>
+            <tr>
+                <th></th>
+                <th></th>
+                <th>Cartésien</th>
+                <th>Vectoriel</th>
+            </tr>
+            <tr>
+                <th>droite</th>
+                <td>\[ d: \]</td>
+                <td>
+                    \[
+                    y = ax + b
+                    \quad\red{\not\Leftrightarrow}\quad
+                    ax + by + c = 0
+                    \]
+                </td>
+                <td>\[ P + \lambda \vec{v} \]</td>
+            </tr>
+            <tr>
+                <th>plan</th>
+                <td>\[ \pi : \]</td>
+                <td>
+                    \[
+                    z = - \frac{ax + by + d}{c}
+                    \quad\green{\Leftrightarrow}\quad
+                    ax + by + cz + d = 0
+                    \]
+                </td>
+                <td>\[ P + \lambda \vec{u} + \delta{v} \]</td>
+            </tr>
+        </table>
+    </section>
+
+    <section>
+        <h3>Wedge Product - produit extérieur</h3>
+
+        <table>
+            <tr>
+                <th colspan="2">Wedge Product / Produit Extérieur</th>
+            </tr>
+            <tr>
+                <td>\[ \mathbb{R}^n\]</td>
+                <td>
+                    \[
+                    \vec{u} \wedge \vec{v} =
+                    \sum_{1 \leq i \leq j \leq n} (u_iv_j - u_jv_i) e_i \wedge e_j \\[1em]
+                    \gray{
+                    = \sum_{i=1}^n \sum_{j=1}^n (u_iv_j - u_jv_i) e_i \wedge e_j
+                    }
+                    \]
+                </td>
+            </tr>
+            <tr>
+                <th colspan="2">Exemples</th>
+                <th>lien</th>
+                <th>termes</th>
+            </tr>
+            <tr>
+                <td>\[ \orange{\mathbb{R}} \]</td>
+                <td>
+                    \[
+                    (3) \wedge (2) = 3 \cdot 2 - 2 \cdot 3 = 0 \\
+                    \]
+                </td>
+                <td>Toujours \( 0 \) </td>
+                <td>\[ C_2^1 = 1 \]</td>
+            </tr>
+            <tr>
+                <td>\[ \orange{\mathbb{R}^2} \]</td>
+                <td>
+                    \[
+                    \binom{2}{3} \wedge \binom{ \orange{4} }{ \blue{1} } =
+                    \gray{ (2 \cdot 1 - 3 \cdot 4) e_1 \wedge e_2 = }
+                    -10 e_1 \wedge e_2
+                    \]
+                </td>
+                <td>
+                    \[
+                    \binom{2}{3} \cdot \binom{ \blue{1} }{ \orange{4} } = -10
+                    \]
+                </td>
+                <td>\[ C_2^2 = 1 \]</td>
+            </tr>
+            <tr>
+                <td>\[ \orange{\mathbb{R}^3} \]</td>
+                <td>
+                    \[
+                    \begin{pmatrix} 1 \\ 0 \\ 2 \end{pmatrix}
+                    \wedge
+                    \begin{pmatrix} 3 \\ 2 \\ 4 \end{pmatrix} = \\[1em]
+                    \gray{
+                    (1 \cdot 2 - 0 \cdot 3) e_1 \wedge e_2 +
+                    (0 \cdot 4 - 2 \cdot 2) e_2 \wedge e_3 +
+                    (1 \cdot 4 - 2 \cdot 3) e_1 \wedge e_3
+                    = } \\[1em]
+                    \orange{2} (e_1 \wedge e_2)
+                    \green{-2} (e_1 \wedge e_3)
+                    \blue{-4} (e_2 \wedge e_3)
+                    \]
+                </td>
+                <td>
+                    \[
+                    \begin{pmatrix} 1 \\ 0 \\ 2 \end{pmatrix}
+                    \times
+                    \begin{pmatrix} 3 \\ 2 \\ 4 \end{pmatrix} =
+                    \begin{pmatrix} \blue{-4} \\ \red{+}\green{2} \\ \orange{2} \end{pmatrix}
+                    \]
+                </td>
+                <td>\[ C_2^3 = 3 \]</td>
+            </tr>
+            <td>\[ \orange{\mathbb{R}^4} \]</td>
+            <td>
+                \[
+                \begin{pmatrix} 1 \\ 0 \\ 1 \\ 0 \end{pmatrix}
+                \wedge
+                \begin{pmatrix} 2 \\ -1 \\ 3 \\ 4 \end{pmatrix}
+                = \\[1em]
+                \begin{matrix}
+                \gray{0} && +3 (e_1 \wedge e_2) && -1 (e_1 \wedge e_3) && +4 (e_1 \wedge e_4) \\[1em]
+                \gray{\times} &&\gray{0} && -3 (e_2 \wedge e_3) && +0 (e_2 \wedge e_4) \\[1em]
+                \gray{\times} && \gray{\times} && \gray{0} && +4 (e_3 \wedge e_4) \\[1em]
+                \gray{\times} && \gray{\times} && \gray{\times} && \gray{0} &&
+                \end{matrix}
+                \]
+            </td>
+            <td>
+            </td>
+            <td>\[ C_2^4 = 6 \]</td>
+            </tr>
+        </table>
+    </section>
+
+</body>
+
+<script>
+
+    const col = {
+        light: '#ddd',
+        dark: '#222',
+        lred: '#e00030',
+        lgreen: '#28ae7b',
+        lblue: '#6595ed',
+        lorange: '#ffa502',
+        lviolet: '#9d39be',
+        lgray: '#808080',
+        lpink: '#ff00af'
+    };
+
+    const TAU = Math.PI * 2;
+    const PI = Math.PI;
+
+    // opération coloriimétriques pixels par pixels - BEGIN
+
+    function gamma(ctx, gamma) {
+        const W = ctx.canvas.width;
+        const H = ctx.canvas.height;
+        const imageData = ctx.getImageData(0, 0, W, H);
+        const data = imageData.data;
+        for (let i = 0; i < data.length; i += 4) {
+            for(let j = 0; j < 3; j++) {
+                let v = data[i + j];
+                v = Math.pow((v/255),gamma)*255;
+                data[i + j] = v;
+            }
+        }
+        ctx.putImageData(imageData, 0, 0);
+    }           
+
+    // opération coloriimétriques pixels par pixels - END
+
+
+    (() => {
+        const p = CanvasRenderingContext2D.prototype, o = {};
+        const drawingMethods = ['fillRect', 'strokeRect', 'clearRect', 'moveTo', 'lineTo', 'arc', 'arcTo', 'bezierCurveTo', 'quadraticCurveTo'];
+
+        function t(ctx, x, y, mode) {
+            const c = ctx.canvas, w = c.width, h = c.height;
+            switch (mode) {
+                case 'normal': return [x, y];
+                case 'UV': return [x * w, (1 - y) * h];
+                case 'centered': return [x + w / 2, y + h / 2];
+                case 'NDC': return [(x + 1) / 2 * w, (1 - (y + 1) / 2) * h];
+                    normal: return [x, y];
+            }
+        }
+
+        function transformScale(ctx, scaleX, scaleY, mode) {
+            const c = ctx.canvas, w = c.width, h = c.height;
+            switch (mode) {
+                case 'UV':
+                    return [scaleX * w, scaleY * h];
+                case 'NDC':
+                    return [scaleX * w / 2, scaleY * h / 2];
+                case 'centered':
+                case 'normal':
+                    normal:
+                    return [scaleX, scaleY];
+            }
+        }
+
+        function transformDistance(ctx, distance, mode) {
+            const c = ctx.canvas, w = c.width, h = c.height;
+            switch (mode) {
+                case 'UV':
+                    return distance * Math.min(w, h); // Use minimum dimension for UV mode
+                case 'NDC':
+                    return distance * Math.min(w, h) / 2; // Use minimum dimension for NDC mode
+                case 'centered':
+                case 'normal':
+                    normal:
+                    return distance;
+            }
+        }
+
+        // Handle drawing methods
+        drawingMethods.forEach(n => {
+            if (!(n in p)) return;
+            o[n] = p[n];
+            p[n] = function (...a) {
+                let mode = 'normal';
+                // mode string can be passed as last argument if it is string and method has coords
+                if (a.length > 0 && typeof a[a.length - 1] === 'string') {
+                    mode = a.pop();
+                }
+
+                switch (n) {
+                    case 'fillRect':
+                    case 'strokeRect':
+                    case 'clearRect': {
+                        // arguments: x,y,width,height
+                        if (a.length >= 4 && typeof a[0] === 'number' && typeof a[1] === 'number') {
+                            let [x, y] = t(this, a[0], a[1], mode);
+                            let w = a[2], h = a[3];
+                            // Transform width/height for UV and NDC modes
+                            const cw = this.canvas.width;
+                            const ch = this.canvas.height;
+                            if (mode === 'UV') {
+                                w *= cw;
+                                h *= ch;
+                            } else if (mode === 'NDC') {
+                                w *= cw / 2;
+                                h *= ch / 2;
+                            }
+                            return o[n].call(this, x, y, w, h);
+                        }
+                        break;
+                    }
+                    case 'moveTo':
+                    case 'lineTo': {
+                        // arguments: x,y
+                        if (a.length >= 2 && typeof a[0] === 'number' && typeof a[1] === 'number') {
+                            const [x, y] = t(this, a[0], a[1], mode);
+                            return o[n].call(this, x, y);
+                        }
+                        break;
+                    }
+                    case 'arc': {
+                        // arguments: x,y,radius,startAngle,endAngle,anticlockwise?
+                        if (a.length >= 5 && typeof a[0] === 'number' && typeof a[1] === 'number') {
+                            const [x, y] = t(this, a[0], a[1], mode);
+                            let radius = a[2];
+                            // Transform radius for different coordinate systems
+                            if (mode === 'UV') {
+                                radius *= Math.min(this.canvas.width, this.canvas.height);
+                            } else if (mode === 'NDC') {
+                                radius *= Math.min(this.canvas.width, this.canvas.height) / 2;
+                            }
+                            return o[n].call(this, x, y, radius, a[3], a[4], a[5]);
+                        }
+                        break;
+                    }
+                    case 'arcTo': {
+                        // arguments: x1,y1,x2,y2,radius
+                        if (a.length >= 5 && typeof a[0] === 'number' && typeof a[1] === 'number') {
+                            const [x1, y1] = t(this, a[0], a[1], mode);
+                            const [x2, y2] = t(this, a[2], a[3], mode);
+                            let radius = a[4];
+                            // Transform radius for different coordinate systems
+                            if (mode === 'UV') {
+                                radius *= Math.min(this.canvas.width, this.canvas.height);
+                            } else if (mode === 'NDC') {
+                                radius *= Math.min(this.canvas.width, this.canvas.height) / 2;
+                            }
+                            return o[n].call(this, x1, y1, x2, y2, radius);
+                        }
+                        break;
+                    }
+                    case 'bezierCurveTo': {
+                        // arguments: c1x,c1y,c2x,c2y,x,y
+                        if (a.length >= 6 && typeof a[0] === 'number' && typeof a[1] === 'number') {
+                            const [c1x, c1y] = t(this, a[0], a[1], mode);
+                            const [c2x, c2y] = t(this, a[2], a[3], mode);
+                            const [x, y] = t(this, a[4], a[5], mode);
+                            return o[n].call(this, c1x, c1y, c2x, c2y, x, y);
+                        }
+                        break;
+                    }
+                    case 'quadraticCurveTo': {
+                        // arguments: cpx,cpy,x,y
+                        if (a.length >= 4 && typeof a[0] === 'number' && typeof a[1] === 'number') {
+                            const [cpx, cpy] = t(this, a[0], a[1], mode);
+                            const [x, y] = t(this, a[2], a[3], mode);
+                            return o[n].call(this, cpx, cpy, x, y);
+                        }
+                        break;
+                    }
+                }
+
+                // fallback if no transformation possible or arguments do not match expected
+                return o[n].apply(this, a);
+            }
+        });
+    })();
+
+    function addVec(vec1, vec2) {
+        return vec1.map((x, i) => x + vec2[i]);
+    }
+
+    function norm(vec) {
+        let sumSquares = 0;
+        for (let i = 0; i < vec.length; ++i) {
+            sumSquares += vec[i] * vec[i];
+        }
+        return Math.sqrt(sumSquares);
+    }
+
+    function normalize(vec) {
+        const n = norm(vec);
+        return vec.map(x => x / n);
+    }
+
+    function dotProduct(n, m) {
+        if (n.length !== m.length)
+            return 0;
+        let result = 0;
+        for (let i = 0; i < n.length; ++i)
+            result += n[i] * m[i];
+        return result;
+    }
+
+    function angleVecVec(n, m) {
+        if (n.length !== m.length)
+            throw 'vector sizesn don\'t match';
+        if ((norm(n) * norm(m)) === 0)
+            throw 'zero-norm vector';
+        let angle = Math.acos((dotProduct(n, m)) / (norm(n) * norm(m)));
+        let sign = Math.sign(n[0] * m[1] - n[1] * m[1]);
+        return angle * sign;
+    }
+
+    function projVecOnVec(n, m) {
+        let scalar = dotProduct(n, m) / Math.pow(norm(m), 2);
+        return m.map(v => scalar * v);
+    }
+
+    function circleDisc(center, radius = [0.01, 0.01], from = 0, to = Math.PI * 2, space = 'normal', fill = true, stroke = true, resolution = 12, open = false) {
+        let angle = to - from;
+        let segments = Math.max(2, Math.ceil(Math.abs(resolution * (angle / (Math.PI * 2)))));
+        ctx.beginPath();
+        ctx.moveTo(
+            center[0] + radius[0] * Math.cos(from),
+            center[1] + radius[1] * Math.sin(from),
+            space
+        );
+        for (let i = 1; i <= segments; ++i) {
+            let curAngle = from + (i / segments) * angle;
+            ctx.lineTo(
+                center[0] + radius[0] * Math.cos(curAngle),
+                center[1] + radius[1] * Math.sin(curAngle),
+                space
+            );
+        }
+        if (open) ctx.closePath();
+        if (fill) ctx.fill();
+        if (stroke) ctx.stroke();
+    }
+
+    function dot(center, radius = 0.01, space = 'normal', segments = 12) {
+        circleDisc(center, [radius, radius], 0, Math.PI * 2, space, true, false, segments)
+    }
+
+    function disc(center, radius = 0.01, from = 0, to = Math.PI * 2, space = 'normal', segments = 256) {
+        circleDisc(center, [radius, radius], from, to, space, true, false, segments)
+    }
+
+    function circle(center, radius = 0.01, from = 0, to = Math.PI * 2, space = 'normal', segments = 256) {
+        circleDisc(center, [radius, radius], from, to, space, false, true, segments)
+    }
+
+    function ellipseAna(center, size, from = 0, to = Math.PI * 2, space = 'default', segments = 256) {
+        circleDisc(center, size, from, to, space, false, true, segments);
+    }
+
+    function arcAna(center, size, from = 0, to = Math.PI * 2, space = 'default', segments = 256) {
+        circleDisc(center, size, from, to, space, false, true, segments, closed = false);
+    }
+    function ovalAna(center, size, from = 0, to = Math.PI * 2, space = 'default', segments = 256) {
+        circleDisc(center, size, from, to, space, true, false, segments);
+    }
+
+    function arrow(A, B, space = 'normal', tip = 1) {
+        let headLength;
+        if (space == 'normal') {
+            headLength = 5;
+        } else if (space == 'UV') {
+            headLength = 0.1;
+        } else if (space == 'NDC') {
+            headLength = 0.2;
+        } else {
+            headLength = 5;
+        }
+        const dx = B[0] - A[0];
+        const dy = B[1] - A[1];
+        const angle = Math.atan2(dy, dx);
+
+        ctx.beginPath();
+        ctx.moveTo(A[0], A[1], space);
+        ctx.lineTo(B[0], B[1], space);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(B[0], B[1], space);
+        ctx.lineTo(
+            B[0] - headLength * Math.cos(angle + Math.PI / 6) * tip,
+            B[1] - headLength * Math.sin(angle + Math.PI / 6) * tip,
+            space);
+        ctx.lineTo(
+            B[0] - headLength * Math.cos(angle - Math.PI / 6) * tip,
+            B[1] - headLength * Math.sin(angle - Math.PI / 6) * tip,
+            space);
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    function line(A, B, space = 'normal') {
+        ctx.beginPath();
+        ctx.moveTo(A[0], A[1], space);
+        ctx.lineTo(B[0], B[1], space);
+        ctx.stroke();
+    }
+
+    function measurement(A, B, space = 'normal') {
+        line(A, B, space);
+
+    }
+
+    function triangle(A, B, C, space = 'normal', fill = true, stroke = true) {
+        ctx.beginPath();
+        ctx.lineTo(A[0], A[1], space);
+        ctx.lineTo(B[0], B[1], space);
+        ctx.lineTo(C[0], C[1], space);
+        ctx.closePath();
+        if (fill) ctx.fill();
+        if (stroke) ctx.stroke();
+    }
+
+    function parallelogramme(O, A, B, space = 'normal', fill = true, stroke = true) {
+        const AB = [A[0] + B[0] - O[0], A[1] + B[1] - O[1]];
+        ctx.beginPath();
+        ctx.moveTo(O[0], O[1], space);
+        ctx.lineTo(A[0], A[1], space);
+        ctx.lineTo(AB[0], AB[1], space);
+        ctx.lineTo(B[0], B[1], space);
+        ctx.closePath();
+        if (fill) ctx.fill();
+        if (stroke) ctx.stroke();
+    }
+
+    function parallelepipede3Vec(O, A, B, C, space = 'normal') {
+        let AB = [A[0] + B[0] - O[0], A[1] + B[1] - O[1]];
+        let AC = [A[0] + C[0] - O[0], A[1] + C[1] - O[1]];
+        let BC = [B[0] + C[0] - O[0], B[1] + C[1] - O[1]];
+        let ABC = [A[0] + B[0] + C[0] - 2 * O[0], A[1] + B[1] + C[1] - 2 * O[1]];
+        ctx.beginPath();
+        ctx.globalAlpha = 0.3;
+        arrow(O, B, 'UV');
+        line(B, AB, 'UV');
+        line(B, BC, 'UV');
+        ctx.globalAlpha = 1;
+        arrow(O, A, 'UV');
+        arrow(O, C, 'UV');
+        line(A, AB, 'UV');
+        line(A, AC, 'UV');
+        line(C, AC, 'UV');
+        line(C, BC, 'UV');
+        line(ABC, AB, 'UV');
+        line(ABC, AC, 'UV');
+        line(ABC, BC, 'UV');
+    }
+
+    {
+        let O = [];
+        let A = [];
+        let B = [];
+        let C = [];
+
+
+        O = [0.4, 0.2];
+        A = [0.2, 0.8];
+        B = [0.9, 0.6];
+        C = [0, 0];
+
+        canvas = document.getElementById('canvasAngle');
+        ctx = canvas.getContext('2d');
+        ctx.strokeStyle = ctx.fillStyle = "#ddd";
+        arrow(O, A, 'UV');
+        arrow(O, B, 'UV');
+        ctx.strokeStyle = ctx.fillStyle = col.lorange;
+        ctx.lineWidth = 2;
+        let vecA = [A[0] - O[0], A[1] - O[1]];
+        let vecB = [B[0] - O[0], B[1] - O[1]];
+        circle(O, 0.2, angleVecVec([1, 0], vecA), angleVecVec([1, 0], vecB), 'UV')
+        ctx.lineWidth = 1;
+
+        O = [0.15, 0.2];
+        A = [0.5, 0.0];
+        B = [0.6, 0.45];
+        C = [0.05, 0.7];
+
+        canvas = document.getElementById('canvasCrossProduct');
+        ctx = canvas.getContext('2d');
+        ctx.strokeStyle = ctx.fillStyle = col.lred;
+        arrow(O, A, 'UV');
+        ctx.strokeStyle = ctx.fillStyle = col.lgreen;
+        arrow(O, B, 'UV');
+        ctx.strokeStyle = ctx.fillStyle = col.lblue;
+        arrow(O, C, 'UV');
+
+        canvas = document.getElementById('canvasAire2Vec');
+        ctx = canvas.getContext('2d');
+        ctx.strokeStyle = ctx.fillStyle = col.lorange;
+        ctx.globalAlpha = 0.3;
+        parallelogramme(O, A, B, 'UV', true, false);
+        ctx.strokeStyle = ctx.fillStyle = "#ddd";
+        ctx.globalAlpha = 1;
+        arrow(O, A, 'UV');
+        arrow(O, B, 'UV');
+        parallelogramme(O, A, B, 'UV', false, true);
+        ctx.strokeStyle = ctx.fillStyle = col.lorange;
+        line(O, C, 'UV');
+
+        canvas = document.getElementById('canvasProduitMixte');
+        ctx = canvas.getContext('2d');
+        ctx.strokeStyle = ctx.fillStyle = "#ddd";
+        parallelepipede3Vec(O, A, B, C, 'UV');
+
+        canvas = document.getElementById('canvasProduitMixte2');
+        ctx = canvas.getContext('2d');
+        ctx.strokeStyle = ctx.fillStyle = "#ddd";
+        parallelepipede3Vec([0.0, 0.2], [0.1, 0.0], [0.6, 0.5], [0.1, 0.7], 'UV');
+
+        canvas = document.getElementById('canvasPlaneTangentVector');
+        ctx = canvas.getContext('2d');
+        ctx.strokeStyle = ctx.fillStyle = "#ddd";
+        parallelogramme(O, A, B, 'UV', false, true);
+        ctx.strokeStyle = ctx.fillStyle = col.lorange;
+        let center = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+        arrow( // un peu trop zêlé...
+            center,
+            [(A[0] + B[0] + C[0] - A[0] + O[1]) / 2,
+            (A[1] + B[1] + C[1] - A[1] + O[1]) / 2],
+            'UV');
+    }
+
+    canvas = document.getElementById('canvasDroite2Points');
+    ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ddd';
+    dot([0.3, 0.425], 0.04, 'UV');
+    dot([0.7, 0.575], 0.04, 'UV');
+    ctx.strokeStyle = '#ddd';
+    line([0.0, 0.3], [1.0, 0.7], 'UV');
+
+    canvas = document.getElementById('canvas2DLinesIntersection');
+    ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ddd';
+    ctx.strokeStyle = '#ddd';
+    line([0.0, 0.325], [1.0, 0.075], 'UV');
+    line([0.0, 0.23], [.94, 1], 'UV');
+    ctx.fillStyle = col.lorange;
+    dot([0.1, 0.3], 0.04, 'UV');
+
+    canvas = document.getElementById('canvasPoint4Points');
+    ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ddd';
+    dot([0.4, 0.222], 0.04, 'UV');
+    dot([0.9, 0.1], 0.04, 'UV');
+    dot([0.45, 0.6], 0.04, 'UV');
+    dot([0.7, 0.8], 0.04, 'UV');
+    ctx.strokeStyle = '#ddd';
+    line([0.0, 0.325], [1.0, 0.075], 'UV');
+    line([0.0, 0.23], [.94, 1], 'UV');
+    ctx.fillStyle = col.lorange;
+    dot([0.1, 0.3], 0.04, 'UV');
+
+
+    // Projection vecteur sur vecteur, 4 cas
+    function drawProjVecVec(orig, v, d, space) {
+        ctx = canvas.getContext('2d');
+        let p = projVecOnVec(v, d);
+        ctx.strokeStyle = ctx.fillStyle = col.light;
+        ctx.lineWidth = 2;
+        circle(orig, .2, angleVecVec([1, 0], d), angleVecVec([1, 0], v), space)
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 4]);
+        line(addVec(orig, v), addVec(orig, p), space);
+        ctx.setLineDash([]);
+        ctx.strokeStyle = ctx.fillStyle = col.lorange;
+        arrow(orig, addVec(orig, v), space)
+        ctx.strokeStyle = ctx.fillStyle = col.lblue;
+        arrow(orig, addVec(orig, d), space)
+        ctx.strokeStyle = ctx.fillStyle = col.lgreen;
+        arrow(orig, addVec(orig, p), space)
+    }
+
+    canvas = document.getElementById('canvasdrawProjVecVec1');
+    drawProjVecVec([0, 0], [.3, .6], [.9, 0.3], 'NDC');
+    canvas = document.getElementById('canvasdrawProjVecVec2');
+    drawProjVecVec([0, 0], [.6, -.3], [.9, 0.3], 'NDC');
+    canvas = document.getElementById('canvasdrawProjVecVec3');
+    drawProjVecVec([0, 0], [-.6, .3], [.9, 0.3], 'NDC');
+    canvas = document.getElementById('canvasdrawProjVecVec4');
+    drawProjVecVec([0, 0], [-.3, -.6], [.9, 0.3], 'NDC');
+
+
+    canvas = document.getElementById('canvasProjVecPlane');
+    ctx = canvas.getContext('2d');
+    {
+        let O = [0.2, 0.5]
+        let I = [0.7, 0.4]
+        ctx.fillStyle = ctx.strokeStyle = col.lblue;
+        ctx.globalAlpha = 0.3;
+        line([0, 0.6], [0.5, 0.8], 'UV')
+        line([0.5, 0.8], [1, 0.6], 'UV')
+        line([0, 0.1], [0.25, 0], 'UV')
+        line([0.75, 0], [1, 0.1], 'UV')
+        ctx.globalAlpha = 1;
+        ctx.setLineDash([3, 4])
+        ctx.fillStyle = ctx.strokeStyle = col.light;
+        line(I, [I[0], I[1] + 0.4], 'UV')
+        ctx.setLineDash([])
+        ctx.fillStyle = ctx.strokeStyle = col.lblue;
+        arrow(I, [I[0], I[1] + 0.2], 'UV');
+        ctx.fillStyle = ctx.strokeStyle = col.lorange;
+        arrow(O, [I[0], I[1] + 0.4], 'UV');
+        ctx.fillStyle = ctx.strokeStyle = col.lgreen;
+        arrow(O, I, 'UV');
+    }
+
+    canvas = document.getElementById('canvasSymetricPoint3D');
+    ctx = canvas.getContext('2d');
+    {
+        let O = [0.2, 0.5]
+        let I = [0.7, 0.4]
+        ctx.fillStyle = ctx.strokeStyle = col.lblue;
+        ctx.globalAlpha = 0.3;
+        line([0, 0.6], [0.5, 0.8], 'UV');
+        line([0.5, 0.8], [1, 0.6], 'UV');
+        line([0, 0.1], [0.25, 0], 'UV');
+        line([0.75, 0], [1, 0.1], 'UV');
+        ctx.globalAlpha = 1;
+        ctx.setLineDash([3, 4]);
+        ctx.fillStyle = ctx.strokeStyle = col.light;
+        line([I[0], I[1] - 0.3], [I[0], I[1] + 0.4], 'UV')
+        ctx.setLineDash([]);
+        ctx.fillStyle = ctx.strokeStyle = col.lblue;
+        arrow(I, [I[0], I[1] + 0.2], 'UV');
+        dot(I, 0.02, 'UV');
+        ctx.fillStyle = ctx.strokeStyle = col.lorange;
+        dot([I[0], I[1] - 0.3], 0.02, 'UV');
+        dot([I[0], I[1] + 0.4], 0.02, 'UV');
+    }
+
+    canvas = document.getElementById('canvasLinearRegression');
+    ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ddd';
+    dot([0.2, 0.2], 0.02, 'UV');
+    dot([0.3, 0.5], 0.02, 'UV');
+    dot([0.4, 0.5], 0.02, 'UV');
+    dot([0.5, 0.6], 0.02, 'UV');
+    dot([0.6, 0.4], 0.02, 'UV');
+    dot([0.7, 0.8], 0.02, 'UV');
+    ctx.strokeStyle = '#ddd';
+    line([0, 0.14], [1, 0.8 + 0.14], 'UV');
+
+    canvas = document.getElementById('canvasPlaneIntersection');
+    ctx = canvas.getContext('2d');
+    ctx.strokeStyle = '#ddd';
+    parallelogramme([0.0, 0.1], [0.7, 0.2], [0.3, 0.6], 'UV', false, true);
+    parallelogramme([0.2, 0.0], [0.9, 0.1], [0.2, 0.8], 'UV', false, true);
+    ctx.strokeStyle = col.lorange;
+    line([0, 0.4], [1, 0.5], 'UV');
+
+    canvas = document.getElementById('canvasPerp2D');
+    ctx = canvas.getContext('2d');
+    ctx.strokeStyle = ctx.fillStyle = '#ddd';
+    line([-1, 0], [1, 0], 'NDC');
+    line([0, -1], [0, 1], 'NDC');
+    let scale = 0.4;
+    let x = 2 * scale;
+    let y = 1 * scale;
+    arrow([0, 0], [x, y], 'NDC')
+    ctx.strokeStyle = ctx.fillStyle = col.lblue;
+    arrow([0, 0], [-y, x], 'NDC')
+    ctx.strokeStyle = ctx.fillStyle = col.lorange;
+    arrow([0, 0], [y, -x], 'NDC')
+
+
+    canvas = document.getElementById('canvasMollerTrumbore');
+    ctx = canvas.getContext('2d');
+    {
+        ctx.lineWidth *= .5;
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = 0.2;
+        ctx.fillStyle = ctx.strokeStyle = '#fff';
+        parallelogramme([-1,0],[-1,1],[1,0],'NDC',true,false);
+        parallelogramme([0,-1],[0.5,-1],[0,1],'NDC',true,false);
+        parallelogramme([-.5,1],[1.5,-1],[-3,1],'NDC',true,false);
+        gamma(ctx, 1.5);
+
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = ctx.strokeStyle = "#fff";
+        arrow([0,-1],[0,1],'NDC',.5);
+        arrow([-1,0],[1,0],'NDC',.5);
+        ctx.lineWidth *= 4;
+        line([0.5,-.05],[0.5,.05],'NDC')
+        line([-.05,.5],[.05,.5],'NDC')
+
+    }
+
+</script>
+
+</html>

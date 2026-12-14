@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>PNG specs</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <link rel="stylesheet" href="Math.css">
+    <style>
+        body {
+            color: wheat;
+        }
+
+        .pres {
+            line-height: 20px;
+        }
+
+        pre {
+            font-family: Roboto Mono, Courier New;
+            font-size: 14px;
+            white-space: pre;
+            padding: 0px;
+            margin: 0px;
+        }
+
+
+        hr {
+            margin-top: 20px;
+            border: 0px;
+        }
+
+        table {
+            font-size: 14px;
+            font-family: Roboto Mono, Courier New;
+            border: 1px solid #444;
+        }
+
+        td,
+        th {
+            width: 30px;
+            height: 20px;
+            padding: 0px 3px;
+            border: 0px;
+            text-align: left;
+        }
+
+        th {
+            font-weight: 600;
+        }
+
+        .tables {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 5px;
+        }
+
+        .hide {
+            border: 0px;
+        }
+
+        .bb {
+            font-weight: 600;
+        }
+
+        .title {
+            color: #444;
+            font-weight: 600;
+            border: 0px;
+        }
+
+        .rr {
+            font-weight: 100;
+        }
+
+        .c0 {
+            color: wheat;
+        }
+
+        .c1 {
+            color: tomato;
+        }
+
+        .c2 {
+            color: steelblue;
+        }
+
+        .c3 {
+            color: goldenrod;
+        }
+
+        .c4 {
+            color: seagreen;
+        }
+
+        .c9 {
+            color: #444;
+        }
+
+        .tidx {
+            background-color: #191919;
+        }
+
+        .value {
+            color: wheat;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="pres">
+
+        <pre>PNG signature</pre>
+        <pre><span class="c1">8-bit-file</span></pre>
+        <pre><span class="c1">89</span> <span class="c2">50 4E 47</span> <span class="c3">0D 0A 1A 0A</span></pre>
+        <pre><span class="tidx"><span class="c1"> 0</span> <span class="c2"> 1  2  3</span> <span class="c3"> 4  5  6  7</span></span></pre>
+        <pre><span class="c1">  </span> <span class="c2"> P  N  G</span> <span class="c3">DOS-stuff</span></pre>
+
+        <hr>
+
+        <pre>IHDR - Image Header</pre>
+        <pre><span class="c1">00 00 00 0D</span> <span class="c2">49 48 44 52</span></pre>
+        <pre><span class="tidx"><span class="c1"> 8  9 10 11</span> <span class="c2">12 13 14 15</span>  ...  <span class="c2">29 30 31 32</span></span></pre>
+        <pre><span class="c1">Length     </span> <span class="c2"> I  H  D  R</span>       <span class="c2">CRC</span></pre>
+        <pre> </pre>
+        <pre>IHDR data</pre>
+        <pre>                              <span class="c3">00</span> <span class="c4">00</span></pre>
+        <pre><span class="tidx"><span class="c3">16 17 18 19</span> <span class="c4">20 21 22 23</span> <span class="c1">24</span> <span class="c2">25</span> <span class="c3">26</span> <span class="c4">27</span> <span class="c1">28</span></span></pre>
+        <pre><span class="c3">width      </span> <span class="c4">height     </span> <span class="c1">bit-depth</span></pre>
+        <pre>                         <span class="c2">color-type</span></pre>
+        <pre>                          <span class="c3">compression</span></pre>
+        <pre>                           <span class="c4">filter</span></pre>
+        <pre>                            <span class="c1">interlaced</span></pre>
+
+        <hr>
+
+        <pre>Chunk générique</pre>
+        <pre><span class="c1"> 0  1  2  3</span> <span class="c2"> 4  5  6  7</span> <span class="c3">  8   9 ... </span> <span class="c4">n0 n1 n2 n3</span></pre>
+        <pre><span class="c1">Length     </span> <span class="c2">Type       </span> <span class="c3">  Data      </span><span class="c4">CRC     </span></pre>
+
+        <hr>
+
+        <pre>pHYs - Physical pixel dimensions</pre>
+        <pre><span class="c1">00 00 00 09</span> <span class="c2">70 48 59 73</span> <span class="c3"></pre>
+        <pre><span class="c1"> 0  1  2  3</span> <span class="c2"> 4  5  6  7</span> <span class="c3"> 8  9 10 11</span> <span class="c4">12 13 14 15</span> <span class="c1">16</span> <span class="c2">17 18 19 20</span></pre>
+        <pre><span class="c1">Length     </span> <span class="c2"> p  H  Y  s</span> <span class="c3"> resX      </span> <span class="c4">resY</span>     <span class="c1">unit-is-meter</span> <span class="c2">CRC</span></pre>
+        </pre>
+        <hr>
+
+        <pre>iTXt - text, XMP/XML, adobe</pre>
+        <pre><span class="c1">           </span> <span class="c2">69 54 58 74</span> <span class="c3"></pre>
+        <pre><span class="c1"> 0  1  2  3</span> <span class="c2"> 4  5  6  7</span> <span class="c3">  8  9... </span> <span class="c4">n0 n1 n2 n3</span></pre>
+        <pre><span class="c1">Length     </span> <span class="c2"> i  T  X  t</span> <span class="c3">  Data    </span> <span class="c4">CRC</span></pre>
+
+        <hr>
+
+        <pre>tIME - Last modification time</pre>
+        <pre><span class="c1">00 00 00 07</span> <span class="c2">74 49 4D 45</span> <span class="c3"> </span><span class="c4"> </span><span class="c1"> </span><span class="c2"> </span></pre>
+        <pre><span class="c1"> 0  1  2  3</span> <span class="c2"> 4  5  6  7</span> <span class="c3">  8  9</span> <span class="c4">10</span> <span class="c1">11</span> <span class="c3">12</span> <span class="c4">13</span> <span class="c1">14</span> <span class="c2">12 13 14 15</span></pre>
+        <pre><span class="c1">Length     </span> <span class="c2"> t  I  M  E</span> <span class="c3">    year     hours</span>            <span class="c2">CRC</span></pre>
+        <pre>                               <span class="c4">month    minutes</span></pre>
+        <pre>                                  <span class="c1">day      seconds</span></pre>
+
+        <hr>
+
+        <pre>IEND - End of file</pre>
+        <pre><span class="c1">00 00 00 00</span> <span class="c2">49 45 4E 44</span> <span class="c3">AE 42 60 82</span></pre>
+        <pre><span class="c1"> 0  1  2  3</span> <span class="c2"> 4  5  6  7</span> <span class="c3"> 8  9 10 11</span></pre>
+        <pre><span class="c1">Length     </span> <span class="c2"> I  E  N  D</span> <span class="c3">CRC</span></pre>
+
+    </div>
+
+    <hr>
+
+    <div>
+        <pre><b>IHDR</b></pre>
+        <pre><b>compression</b>  allaways 0</pre>
+        <pre><b>filter</b>       allaways 0</pre>
+        <pre><b>interlaced</b>   0:false 1:true (Adam7)</pre>
+        <pre><b>depth and color type:</b></pre>
+        <pre>   1  2  4  8 16  bit depth</pre>
+        <pre>0  x  x  x  x  x  grayscale</pre>
+        <pre>1               </pre>
+        <pre>2           x  x  indexed color</pre>
+        <pre>3  x  x  x  x     grayscale + alpha</pre>
+        <pre>4           x  x  true color (RGB)</pre>
+        <pre>5               </pre>
+        <pre>6           x  x  true color + alpha (RGBA)</pre>
+    </div>
+
+</body>

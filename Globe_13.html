@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <title>Globe à imprimer</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-family: Roboto Slab, 'Arial';
+            font-weight: 300;
+            color: #ddd;
+            background-color: #111;
+            font-size: 12px;
+        }
+        b { font-weight: 700; }
+        h1,h2,h3,h4 { margin: 0px; }
+        hr { width: 100%; }
+
+
+        .userControls {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        .module {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 200px;
+
+            background-color: #222;
+
+            border: 1px solid #444;
+            border-radius: 15px;
+            padding: 10px;
+        }
+
+
+
+        #sourceImage_Cvs,
+        #resizedImage_Cvs,
+        #uvMap_Cvs,
+        #unwrapColor_Cvs,
+        #unwrapAlpha_Cvs {
+            border: 1px solid #444;
+            border-radius: 10px;
+        }
+        .canvasPrintImage {
+            width: 210px;
+            height: 297px;
+        }
+
+        .upToDateDisplayer {
+            font-family: 'Roboto Mono', 'Courier new', 'Monospace';
+            font-size: 10px;
+            font-weight: bold;
+            color: grey;
+            background-color: black;
+            width: fit-content;
+            padding: 2px 10px;
+            border-radius: 99px;
+        }
+
+
+
+        input[type=number],
+        #printingScale_Dsp {
+            display: inline-block;
+            box-sizing: border-box;
+            font-family: 'Roboto Mono', 'Courier New', monospace;
+            font-weight: 900;
+            background-color: #191919;
+            color: goldenrod;
+            text-align: center;
+            border: none;
+            width: 80px;
+            height: 18px;
+            line-height: 18px;
+            vertical-align: middle;
+        }
+
+
+
+        button {
+            font-family: Roboto Slab, 'Arial';
+            width: fit-content;
+            background-color: #222;
+            color: #ddd;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 5px 15px;
+            cursor: pointer;
+        }
+        button:hover {
+            font-weight: 900;
+            background-color: goldenrod;
+            color: #222;
+            border: 1px solid goldenrod;
+        }
+
+
+        table {
+            width: fit-content;
+        }
+
+
+
+        .box {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            padding: 5px;
+            border: 1px solid #444;
+            border-radius: 5px;
+        }
+
+        #imageSelection_Div {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            font-size: 10px;
+
+            background-color: #222;
+            border: 1px solid #444;
+            border-radius: 20px;
+            padding: 40px;
+
+            position: absolute;
+            z-index: 9999;
+
+        }
+        #hostedImages_Div {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        #helpDiv {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 20px;
+            border: 1px solid #444;
+            background-color: #222;
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        #warning_Div {
+            font-weight: 400;
+        }
+
+        .photo {
+            width: 100%;
+            opacity: 0.3;
+        }
+
+</style>
+</head>
+
+<body>
+
+    <h1>Globe à imprimer</h1>
+
+    <div class="userControls">
+
+        <div class="module">
+            <h3>Image</h3>
+            <span id="sourceImageSpecifications_Div"></span>
+            <canvas id="sourceImage_Cvs"></canvas>
+            <span id="sourceImage_Dsp" class="upToDateDisplayer">image source</span>
+
+            <div id="imageSelection_Div" style="display: none;">
+                <div id="hostedImages_Div"></div>
+                <input id="customImage_Inp" type="file">
+            </div>
+        </div>
+
+
+        <div class="module">
+            <h3>Dimensions du globe</h3>
+            <table>
+                <tr>
+                    <td>Diamètre</td>
+                    <td><input id="diameter_Inp" type="number" value="12"></td>
+                    <td>cm</td>
+                </tr>
+                <tr>
+                    <td>Circonférence</td>
+                    <td><input id="circumference_Inp" type="number" value="37.7"></td>
+                    <td>cm</td>
+                </tr>
+                <tr>
+                    <td>Bandelettes</td>
+                    <td><input id="stripHeight_Inp" type="number" value="18.85"></td>
+                    <td>cm</td>
+                </tr>
+            </table>
+            <h3>Bandelettes</h3>
+            <span>
+                Nombre
+                <input id="stripCount_Inp" type="number" step="1" value="12">
+            </span>
+            <span id="warning_Div"></span>
+        </div>
+
+
+        <div class="module">
+            <h3>Impression test</h3>
+            <button onclick="downloadPrintingTestPage()">
+                Télécharger la page test
+            </button>
+
+            <span>
+                <b>1.</b>
+                Vous avez imprimé la page test à
+            </span>
+            <span>
+                <input id="userPrintTestScale_Inp" type="number" value="100">
+                %
+            </span>
+
+            <span>
+                <b>2.</b>
+                Le carré imprimé mesure
+            </span>
+            <span>
+                <input id="userPrintBoxSize_Inp" type="number">
+                cm (de côté)
+            </span>
+
+            <span>
+                <b>3.</b>
+                Vous devez imprimer les images à
+                <span id="printingScale_Dsp">...</span> 
+                %
+            </span>
+        </div>
+
+        <div class="module">
+            <h3>Paramètres avancés :</h3>
+            <table>
+                <tr>
+                    <td> Marges </td>
+                </tr>
+                <tr>
+                    <td>haut</td>
+                    <td><input id="printMarginTop_Inp"  type="number" value="1" step="0.1"></td>
+                    <td>cm</td>
+                </tr>
+                <tr>
+                    <td>bas</td>
+                    <td><input id="printMarginBottom_Inp" type="number" value="1" step="0.1"></td>
+                    <td>cm</td>
+                </tr>
+                <tr>
+                    <td>gauche</td>
+                    <td><input id="printMarginLeft_Inp" type="number" value="1" step="0.1"></td>
+                    <td>cm</td>
+                </tr>
+                <tr>
+                    <td>droite</td>
+                    <td><input id="printMarginRight_Inp" type="number" value="1" step="0.1"></td>
+                    <td>cm</td>
+                </tr>
+                <tr>
+                    <td>Couleur de fond</td>
+                    <td><input id="backgroundPrintColor_Inp" type="color" value="#ffffff"></td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td>Débord de coupe</td>
+                    <td><input id="cutEdgOffset_Inp" type="number" value="0.1" step="0.1"></td>
+                    <td></td>
+                </tr>
+            </table>
+            <button onclick="resetAdvancedSettings()">Réinitialiser</button>
+        </div>
+
+        
+        <div class="module">
+            <button id="createStrips_Btn" onclick="createStrips()">
+                Créer les bandelettes
+            </button>
+            <canvas id="resizedImage_Cvs"></canvas>
+            <span id="resizedImage_Dsp" class="upToDateDisplayer">image redimensionnée</span>
+            <canvas id="uvMap_Cvs"></canvas>
+            <span id="uvMap_Dsp" class="upToDateDisplayer">uv map</span>
+            <canvas id="unwrapColor_Cvs"></canvas>
+            <span id="unwrapColor_Dsp" class="upToDateDisplayer">déformation (couleurs)</span>
+            <canvas id="unwrapAlpha_Cvs"></canvas>
+            <span id="unwrapAlpha_Dsp" class="upToDateDisplayer">déformation (alpha)</span>
+        </div>
+
+
+        <div class="module">
+            <span id="printPages_Dsp" class="upToDateDisplayer">images à imprimer</span>
+            <div id="printPages_Div" class="blocRow"></div>
+            <button id="downloadAllCanvases_Btn" onclick="downloadAllCanvases()">
+                Télécharger les images à imprimer
+            </button>
+        </div>
+
+
+
+        <div class="module">
+            <button onclick="displayHideHelp()">Voir l'aide</button>
+        </div>
+
+        
+        <div id="helpDiv" style="display: none;">
+
+            <h3> 🌍 Fabriquer un globe </h3>
+
+            <p>
+                Cette page permet d'imprimer <b>une texture de planète</b>
+                sur du papier à découper en <b>bandelettes</b>
+                à coller ensuite sur une <b>boule</b>
+                pour en faire un globe.
+            </p>
+
+            <h3>Comment ça marche ?</h3>
+
+            <h4>Choisissez une image</h4>
+            <p>
+                🔰 N'importe quelle image fera l'affaire.
+            </p>
+            <p>
+                <i>🔧 Pour un globe scientifiquement correct, 
+                l'image doit être une <b>projection équirectangulaire</b>.
+                Les projections de Mercator, Robinson ou Winkel-Tripel
+                par exemple donneront un résultat déformé.</i>
+            </p>
+
+            <h4>Entrer les dimensions</h4>
+            <p>
+                Vous pouvez renseigner le diamètre, la circonférence, le rayon ou
+                la demi-circonférence — les trois autres valeurs se calculent automatiquement.
+            </p>
+            <p>
+                Entrez aussi le nombre de bandelettes à réaliser.
+                Plus il y a de bandelettes, plus le résultat sera précis,
+                mais plus la découpe sera longue. <b>12 bandelettes</b> est un bon compromis.
+            </p>
+
+            <h4>Réglages avancés</h4>
+            <p>Vous pouvez aussi ajuster :</p>
+            <ul>
+                <li>les <b>marges d'impression</b>, pour rester dans la zone imprimable de votre imprimante</li>
+                <li>la <b>couleur de fond</b>, pour mieux voir où découper selon l'image choisie</li>
+                <li>le <b>débord de coupe</b> des bandelettes : une petite marge qui évite de devoir découper exactement au millimètre</li>
+            </ul>
+
+            <h4>Générer et télécharger</h4>
+            <p>
+                Une fois l'image choisie et les dimensions renseignées, le programme génère
+                les bandelettes sur une ou plusieurs feuilles A4, que vous pouvez ensuite télécharger.
+            </p>
+
+            <h4>⚠️ Imprimer — étape critique</h4>
+            <p>
+                L'impression est l'étape la plus délicate. Si votre logiciel réduit ou agrandit
+                la page ne serait-ce qu'un peu, les bandelettes n'auront plus les bonnes
+                dimensions et <b>votre globe sera raté.</b>
+            </p>
+            <p>
+                Pour vous aider, <b>utilisez la page de test d'impression</b>.
+                Imprimez-la et suivez les instructions (c'est rapide).
+            </p>
+
+        <img id="photosDeGlobesDemo" class="photo" src="https://arthurbourquin.ch/OuaisLesMedias/DecoupageGlobe.JPG">
+        </div class="controlWindow">
+    </div>
+
+    <img id="photosDeGlobesDemo" class="photo" src="https://arthurbourquin.ch/OuaisLesMedias/PhotoGlobes.JPG">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
+    <script src="https://unpkg.com/upng-js@2.1.0/UPNG.js"></script>
+
+    <script>
+
+        //========//========//========//========//========//========//========//========
+        // DEPENDENCIES ORIENTED GRAPH
+        //========//========//========//========//========//========//========//========
+        //
+        //     SOURCE      globe       strip                        BUFFERS   inputs
+        //     IMAGE       size        count                        
+        //          \_____/     \_____/                     
+        //             |           |                   
+        //          RESIZED        U.V.        cut.edg.
+        //           IMAGE         MAP         offset
+        //                \_______/   \_________/   
+        //                    |            |
+        //                 UNWRAPED      ALPHA        margins
+        //                  IMAGE         CUT         & bg color
+        //                       \_________|_________/
+        //                                 |
+        //                             PRINTING
+        //                              PAGES
+        //
+        //
+
+
+        //========//========//========//========//========//========//========//========
+        // HOSTED IMAGES
+        //========//========//========//========//========//========//========//========
+
+        [
+            "2k_ceres_fictional.jpg",
+            "2k_earth_clouds.jpg",
+            "2k_earth_daymap.jpg",
+            "2k_earth_nightmap.jpg",
+            "2k_eris_fictional.jpg",
+            "2k_haumea_fictional.jpg",
+            "2k_jupiter.jpg",
+            "2k_makemake_fictional.jpg",
+            "2k_mars.jpg",
+            "2k_mercury.jpg",
+            "2k_moon.jpg",
+            "2k_neptune.jpg",
+            "2k_saturn.jpg",
+            "2k_stars.jpg",
+            "2k_stars_milky_way.jpg",
+            "2k_sun.jpg",
+            "2k_uranus.jpg",
+            "2k_venus_atmosphere.jpg",
+            "2k_venus_surface.jpg",
+            "8k_earth_clouds.jpg",
+            "8k_earth_daymap.jpg",
+            "8k_earth_nightmap.jpg",
+            "8k_jupiter.jpg",
+            "8k_mars.jpg",
+            "8k_mercury.jpg",
+            "8k_moon.jpg",
+            "8k_saturn.jpg",
+            "8k_stars.jpg",
+            "8k_stars_milky_way.jpg",
+            "8k_sun.jpg",
+            "8k_venus_surface.jpg",
+            "earth_outlines.png"
+        ].forEach(filename => {
+            const img = new Image();
+            const baseURL = "https://arthurbourquin.ch/OuaisLesFichiers/Maps/";
+            const imagePath = baseURL + filename;
+            img.src = imagePath;
+
+            img.onload = () => {
+
+                const div = document.createElement('div');
+                div.style.display = 'flex';
+                div.style.flexDirection = 'column';
+                div.style.width = '100px';
+
+                const canvas = document.createElement("canvas");
+                const [W,H] = [100,50];
+                canvas.width = W;
+                canvas.height = H;
+                const ctx = canvas.getContext("2d");
+
+                ctx.drawImage(img, 0, 0, W, H);
+
+                const displayName =
+                    filename
+                    .replace( /[\d]k_/g, '')
+                    .replace( /_/g, ' ')
+                    .replace( /.jpg/g, '')
+                    .replace( /.png/g, '')
+                    ;
+                div.innerHTML = 
+                    `<span>${displayName}</span>` +
+                    `<span>${img.width} x ${img.height}, ` +
+                    (img.width/img.height===2
+                        ? `2:1` 
+                        : `~${(img.width/img.height).toFixed(2)}`
+                    + `</span>`)
+                    ;
+
+                div.appendChild(canvas);
+                document.getElementById("hostedImages_Div").appendChild(div);
+
+                div.style.cursor = "pointer";
+                div.style.border = '1px solid #222';
+                div.addEventListener("mouseenter", () => div.style.border = '1px solid goldenrod');
+                div.addEventListener("mouseleave", () => div.style.border = '1px solid #222');
+                div.addEventListener("click", () => {
+                    loadImageFromUrlOnSourceCanvas(imagePath);
+                    document.getElementById("imageSelection_Div").style.display = 'none';
+                });
+            };
+
+            img.onerror = () => {
+                console.warn("Impossible de charger l'image :", imagePath);
+            };
+        });
+
+
+
+        //========//========//========//========//========//========//========//========
+        // GLOBE SPECIFICATIONS
+        //========//========//========//========//========//========//========//========
+
+        // GLOBAL VARIABLES
+
+        let UVDATAS = undefined;
+        let SPECS = {
+                sourceImageKey: undefined,
+
+                stripCount: undefined,
+                diameter: undefined,
+                circumference: undefined,
+                stripHeight: undefined,
+
+                stripWidth: undefined,
+                stripsFullWidth: undefined,
+
+                marginTop: undefined,
+                marginRight: undefined,
+                marginBottom: undefined,
+                marginLeft: undefined,
+                cutEdgOffset: undefined,
+                bgPringColor: undefined,
+
+                printableZone210: undefined,
+                printableZone297: undefined,
+                printableOnPortrait: undefined,
+                printableOnLandscape: undefined,
+                requiredPortraitPages: undefined,
+                requiredLandscapePages: undefined,
+                orientation: undefined,
+                pageCount: undefined,
+                stripPerPage: undefined,
+
+                printable: undefined,
+            };
+        let LASTSPECS = structuredClone(SPECS); // to compare with SPECS
+
+
+        const STATE = {
+            sourceImage_ok: undefined,
+            resizedImage_ok: undefined,
+            uvMap_ok: undefined,
+            unwrapColor_ok: undefined,
+            unwrapAlpha_ok: undefined,
+            printPages_ok: undefined,
+        };
+
+        // FUNCTIONS
+
+        async function updateSpecifications() {
+
+            // We calculate everything and then check for any impossible results or divisions by zero
+            SPECS.printable = true;
+
+            SPECS.stripHeight       = cmToPx(Number(document.getElementById('stripHeight_Inp').value));
+            SPECS.stripsFullWidth   = SPECS.stripHeight * 2;
+            SPECS.stripCount        = parseInt(document.getElementById('stripCount_Inp').value, 10);
+            SPECS.stripWidth        = SPECS.stripsFullWidth / SPECS.stripCount;
+            SPECS.marginTop         = cmToPx(Number(document.getElementById('printMarginTop_Inp').value));
+            SPECS.marginRight       = cmToPx(Number(document.getElementById('printMarginRight_Inp').value));
+            SPECS.marginBottom      = cmToPx(Number(document.getElementById('printMarginBottom_Inp').value));
+            SPECS.marginLeft        = cmToPx(Number(document.getElementById('printMarginLeft_Inp').value));
+
+            SPECS.printableZone297  = cmToPx(29.7) - SPECS.marginTop  - SPECS.marginBottom;
+            SPECS.printableZone210  = cmToPx(21)   - SPECS.marginLeft - SPECS.marginRight;
+
+            SPECS.printableOnPortrait       = SPECS.printableZone297 > SPECS.stripHeight;
+            SPECS.stripsPerPortraitPage     = Math.floor(SPECS.printableZone210 / SPECS.stripWidth);
+            SPECS.requiredPortraitPages     = Math.ceil(SPECS.stripCount / SPECS.stripsPerPortraitPage);
+
+            SPECS.printableOnLandscape      = SPECS.printableZone210 > SPECS.stripHeight;
+            SPECS.stripsPerLandscapePage    = Math.floor(SPECS.printableZone297 / SPECS.stripWidth);
+            SPECS.requiredLandscapePages    = Math.ceil(SPECS.stripCount / SPECS.stripsPerLandscapePage);
+
+            if(SPECS.requiredLandscapePages < SPECS.requiredPortraitPages && SPECS.printableOnLandscape) {
+                SPECS.orientation   = 'landscape';
+                SPECS.pageCount     = SPECS.requiredLandscapePages;
+                SPECS.stripPerPage  = SPECS.stripsPerLandscapePage;
+            } else {
+                SPECS.orientation   = 'portrait';
+                SPECS.pageCount     = SPECS.requiredPortraitPages;
+                SPECS.stripPerPage  = SPECS.stripsPerPortraitPage;
+            }
+
+            SPECS.cutEdgOffset  = cmToPx(parseFloat(document.getElementById('cutEdgOffset_Inp').value, 10));
+            SPECS.bgPringColor  = document.getElementById('backgroundPrintColor_Inp').value;
+            SPECS.diameter      = cmToPx(parseFloat(document.getElementById('diameter_Inp').value, 10));
+            SPECS.circumference = cmToPx(parseFloat(document.getElementById('circumference_Inp').value, 10));
+
+            // errors handling and warning messages to user
+
+            const warningDiv = document.getElementById('warning_Div');
+            warningDiv.innerHTML = '';
+            function addHardWarning(message) {
+                warningDiv.innerHTML += `<span style="color:tomato">` + message + `</span><br>`;
+            }
+            function addWarning(message) {
+                warningDiv.innerHTML += `<span style="color:goldenrod">` + message + `</span><br>`;
+            }
+
+            // small
+            if(SPECS.diameter < 4) {
+                if(SPECS.stripHeight <= 0) {
+                    SPECS.printable = false;
+                    addHardWarning(
+                        `Les bandelettes ont une taille incorrecte.`);
+                } else {
+                    addWarning(
+                        `Le globe est petit et risque d'être difficile à réaliser.`);
+                }
+            }
+
+            // big
+            if(SPECS.stripHeight > SPECS.printableZone297) {
+                SPECS.printable = false;
+                if(SPECS.stripHeight > 29.7) {
+                    addHardWarning(
+                        `La taille des bandelettes excède la taille d'une feuille A4.`);
+                } else {
+                    addHardWarning(
+                        `La taille des bandelettes excède la taille d'impression.<br>` + 
+                        `Vous pouvez modifier les marges dans les paramètres avancés`
+                    );
+                }
+            }
+
+            // strip count
+            if(SPECS.stripCount < 4 || SPECS.stripCount > 20) {
+                if(SPECS.stripCount <= 0) {
+                    SPECS.printable = false;
+                    addHardWarning(
+                        `Il faut au moins une bandelette(!)`);
+                } else {
+                    addWarning(
+                        `(Il est recommandé de faire entre 12 et 16 bandelettes.)`);
+                }
+            }
+
+            // margins
+            if(SPECS.marginTop<0||SPECS.marginBottom<0||SPECS.marginLeft<0||SPECS.marginRight<0) {
+                SPECS.printable = false;
+                addHardWarning(
+                    `Les marges ont des tailles incorrectes.`);
+            }
+
+            const MAX = cmToPx(6);
+            if(SPECS.marginTop>MAX||SPECS.marginBottom>MAX||SPECS.marginLeft>MAX||SPECS.marginRight>MAX) {
+                SPECS.printable = false;
+                addHardWarning(
+                    `Le programme n'accepte pas les marges de plus de 6 centimètres.`);
+            }
+
+            if(!SPECS.printableOnPortrait) { // (cannot logically be printable on portrait and not on landscape)
+                SPECS.printable = false;
+                addHardWarning(
+                    `Les dimensions entrées ne permettent pas d'impression.`);
+            }
+
+
+            // CHECK FOR NEEDED CHANGES (AND POTENTIALLY SAVE STEPS)
+
+            if(SPECS.printable === false)
+                document.getElementById('createStrips_Btn').color = 'orangered';
+            else
+                document.getElementById('createStrips_Btn').color = 'yellowgreen';
+
+            function isTooDifferent(A,B,epsilon=1) { return Math.abs(A-B) > epsilon; }
+
+            const bgColMargins_udt =
+                !isTooDifferent(SPECS.marginTop,      LASTSPECS.marginTop) &&
+                !isTooDifferent(SPECS.marginRight,    LASTSPECS.marginRight) &&
+                !isTooDifferent(SPECS.marginBottom,   LASTSPECS.marginBottom) &&
+                !isTooDifferent(SPECS.marginLeft,     LASTSPECS.marginLeft) &&
+                SPECS.bgPringColor === LASTSPECS.bgPringColor;
+            const cutEdgOffset_udt =
+                !isTooDifferent(SPECS.cutEdgOffset, LASTSPECS.cutEdgOffset);
+            const stripCount_udt =
+                SPECS.stripCount === LASTSPECS.stripCount;
+            const globeDim_udt =
+                !isTooDifferent(SPECS.stripHeight, LASTSPECS.stripHeight);
+            STATE.sourceImage_ok =
+                SPECS.sourceImageKey !== undefined &&
+                SPECS.sourceImageKey === LASTSPECS.sourceImageKey;
+
+
+            // resized image is up to date if 
+            // - source image is not modified and 
+            // - globe dimensions are not modified
+            STATE.resizedImage_ok =  STATE.sourceImage_ok && globeDim_udt;
+            // uv map is up to date if 
+            // - globe dimensions are not modified and 
+            // - strip count is not modified
+            STATE.uvMap_ok =  globeDim_udt && stripCount_udt;
+            // unwrap rgb is up to date if 
+            // - resized image is up to date and 
+            // - strip count is not modified
+            STATE.unwrapColor_ok =  STATE.resizedImage_ok && STATE.uvMap_ok;
+            // unwrap alpha is up to date if 
+            // - uv map is up to date and 
+            // - cutting edge offset is not modified
+            STATE.unwrapAlpha_ok =  STATE.uvMap_ok && cutEdgOffset_udt;
+            // print pages are up to date if 
+            // - unwrap rgb and alpha are up to date and 
+            // - bg color and margins are not modified
+            STATE.printPages_ok =  STATE.unwrapColor_ok && STATE.unwrapAlpha_ok && bgColMargins_udt;
+
+            // user interface state display
+            [
+                [document.getElementById('sourceImage_Dsp'),    STATE.sourceImage_ok ],
+                [document.getElementById('resizedImage_Dsp'),   STATE.resizedImage_ok],
+                [document.getElementById('uvMap_Dsp'),          STATE.uvMap_ok       ],
+                [document.getElementById('unwrapColor_Dsp'),    STATE.unwrapColor_ok   ],
+                [document.getElementById('unwrapAlpha_Dsp'),    STATE.unwrapAlpha_ok ],
+                [document.getElementById('printPages_Dsp'),     STATE.printPages_ok  ]
+            ].forEach( ([elm,utd]) => {
+                elm.style.color = utd ? 'yellowgreen' : '#aaa';
+            })
+        }
+
+        // EVENT LISTENERS FOR USER INPUT MODIFICATIONS
+
+        // solo inputs
+        const SINP = {
+            stripCount:     document.getElementById('stripCount_Inp'),
+            marginTop:      document.getElementById('printMarginTop_Inp'),
+            marginRight:    document.getElementById('printMarginBottom_Inp'),
+            marginBottom:   document.getElementById('printMarginLeft_Inp'),
+            marginLeft:     document.getElementById('printMarginRight_Inp'),
+            bgColor:        document.getElementById('backgroundPrintColor_Inp'),
+            cutEdgOffset:   document.getElementById('cutEdgOffset_Inp'),
+        };
+        Object.values(SINP).forEach( input => {
+            input.addEventListener('input', () => {
+                updateSpecifications();
+            })
+        })
+        
+        // linked inputs
+        const LINP = {
+            diameter:       document.getElementById('diameter_Inp'),
+            circumference:  document.getElementById('circumference_Inp'),
+            stripHeight:    document.getElementById('stripHeight_Inp')
+        };
+        Object.values(LINP).forEach(input => {
+            input.addEventListener('input', () => {
+                let val = parseFloat(input.value);
+                if (isNaN(val) || val < 0)
+                    val = 4; // small value physically reasonable for any input
+
+                let stripHeight;
+                if (input === LINP.diameter)
+                    stripHeight = val * Math.PI / 2;
+                else if (input === LINP.circumference)
+                    stripHeight = val / 2;
+                else if (input === LINP.stripHeight)
+                    stripHeight = val;
+                else
+                    stripHeight = parseFloat(INP.stripHeight.value) || 18.85;
+
+                if (input !== LINP.diameter)      LINP.diameter.value      = stripHeight * 2 / Math.PI;
+                if (input !== LINP.circumference) LINP.circumference.value = stripHeight * 2;
+                if (input !== LINP.stripHeight)   LINP.stripHeight.value   = stripHeight;
+                
+                updateSpecifications();
+            });
+        });
+
+        function resetAdvancedSettings() {
+            document.getElementById('printMarginTop_Inp').value = 1;
+            document.getElementById('printMarginBottom_Inp').value = 1;
+            document.getElementById('printMarginLeft_Inp').value = 1;
+            document.getElementById('printMarginRight_Inp').value = 1;
+            document.getElementById('backgroundPrintColor_Inp').value = '#ffffff';
+            document.getElementById('cutEdgOffset_Inp').value = 0.1;
+        }
+
+
+
+
+        //========//========//========//========//========//========//========//========
+        // DRAWING
+        //========//========//========//========//========//========//========//========
+
+        const dpi = 300; // pixels / inch
+        const inch = 2.54; // centimeter / inch
+        function cmToPx(centimeter) { return Math.round((centimeter / inch) * dpi); }
+        function sp(x, y, c, W, C) { return (y * W + x) * C + c; }
+        const SAFEALPHA = 1;
+
+
+        async function drawSourceImageOnResizedCanvas() {
+            const sourceImage_Cvs = document.getElementById('sourceImage_Cvs');
+            const resizedImage_Cvs = document.getElementById("resizedImage_Cvs");
+            const ctx = resizedImage_Cvs.getContext("2d");
+            const H = cmToPx(Number(document.getElementById('stripHeight_Inp').value));
+            const W = H * 2;
+            resizedImage_Cvs.width = W;
+            resizedImage_Cvs.height = H;
+            ctx.drawImage(sourceImage_Cvs, 0, 0, W, H);
+        }
+
+        async function generateAlphaCut() {
+            const unwrapAlpha_Cvs = document.getElementById("unwrapAlpha_Cvs");
+            const W = unwrapAlpha_Cvs.width = unwrapColor_Cvs.width;
+            const H = unwrapAlpha_Cvs.height = unwrapColor_Cvs.height;
+            const ctx = unwrapAlpha_Cvs.getContext("2d");
+            const imageData = ctx.getImageData(0, 0, W, H);
+            const d = imageData.data;
+            const n = SPECS.stripCount;
+
+            for (let y = 0; y < H; y++) {
+                const v = y / (H - 1);
+                const ypart = Math.cos(Math.abs(v - 0.5) * Math.PI);
+                for (let x = 0; x < W; x++) {
+                    const u = x / (W - 1);
+                    const xpart = Math.abs((2 * u * n) % 2 - 1);
+                    const val = ypart > xpart ? 255 : 0;
+                    const i = (y * W + x) * 4;
+                    d[i] = d[i+1] = d[i+2] = val;
+                    d[i+3] = 255; // alpha toujours opaque
+                }
+            }
+            ctx.putImageData(imageData, 0, 0);
+        }
+
+        async function expandAlpha() {
+            const cvs = document.getElementById("unwrapAlpha_Cvs");
+            const radius = SPECS.cutEdgOffset;
+            const ctx = cvs.getContext('2d');
+            const [W, H] = [cvs.width, cvs.height];
+            const imageData = ctx.getImageData(0, 0, W, H);
+            const d = imageData.data;
+
+            // Source binaire : 1 si blanc (dans le matte)
+            const src = new Uint8Array(W * H);
+            for (let i = 0; i < W * H; i++)
+                src[i] = d[i * 4] > 128 ? 1 : 0;
+
+            const out = new Uint8Array(W * H);
+
+            // Pass 1 : dilatation horizontale
+            const rowPS = new Int32Array(W + 1);
+            for (let y = 0; y < H; y++) {
+                rowPS[0] = 0;
+                for (let x = 0; x < W; x++)
+                    rowPS[x + 1] = rowPS[x] + src[y * W + x];
+                for (let x = 0; x < W; x++) {
+                    const x0 = Math.max(0, x - radius);
+                    const x1 = Math.min(W, x + radius + 1);
+                    if (rowPS[x1] - rowPS[x0] > 0) out[y * W + x] = 1;
+                }
+            }
+
+            // Pass 2 : dilatation verticale (sur src original, indépendant)
+            const colPS = new Int32Array(H + 1);
+            for (let x = 0; x < W; x++) {
+                colPS[0] = 0;
+                for (let y = 0; y < H; y++)
+                    colPS[y + 1] = colPS[y] + src[y * W + x];
+                for (let y = 0; y < H; y++) {
+                    const y0 = Math.max(0, y - radius);
+                    const y1 = Math.min(H, y + radius + 1);
+                    if (colPS[y1] - colPS[y0] > 0) out[y * W + x] = 1;
+                }
+            }
+
+            // Réécrit le matte RGB
+            for (let i = 0; i < W * H; i++) {
+                const val = out[i] ? 255 : 0;
+                d[i*4] = d[i*4+1] = d[i*4+2] = val;
+                d[i*4+3] = 255;
+            }
+            ctx.putImageData(imageData, 0, 0);
+        }
+
+
+        //========//========//========//========//========//========//========//========
+        // UV MAPPING
+        //========//========//========//========//========//========//========//========
+
+        async function generateUnfoldGlobeUvMap() {
+            function globMap(u, v) {
+                // offset to unwrap from the center of strip
+                const stripIndex = Math.floor(u * SPECS.stripCount);
+                const offsetU = (stripIndex + 0.5) / SPECS.stripCount - 0.5;
+                u -= offsetU;
+                // normalize from [0,1][0,1] to [0,PI][-PI/2,PI/2]
+                let [theta, phi] = [u * Math.PI, (v - 0.5) * Math.PI];
+                // UV to spherical coordinates
+                x = Math.cos(phi) * Math.sin(theta);
+                y = Math.sin(phi) * Math.sin(theta);
+                z = Math.cos(theta);
+                // switch axis (cheap 90° rotation)
+                [x, y, z] = [z, x, y];
+                // Sphercial to UV
+                [u, v] = [Math.atan2(y, x), Math.acos(z)];
+                // normalize u from [-PI/2,PI/2] to [0,1]
+                u = u / Math.PI;
+                // normalize v from [0,PI] to v:[0,1]
+                v = v / Math.PI;
+                // offset
+                u += offsetU;
+                return {u: u, v: v};
+            }
+
+            const height = SPECS.stripHeight;
+            const width = height * 2;
+
+            const data = new Float32Array(width * height * 2);
+            UVDATAS = { data, width, height};
+            const INTERVAL_MS = 50;
+            let lastRender = performance.now();
+
+            for (let x = 0; x < width; x++) {
+                for (let y = 0; y < height; y++) {
+                    const u = x / (width - 1);
+                    const v = y / (height - 1);
+                    const coord = globMap(u, v);
+                    data[sp(x,y,0,width,2)] = coord.u;
+                    data[sp(x,y,1,width,2)] = coord.v;
+                }
+                // yield seulement si le délai est écoulé
+                const now = performance.now();
+                if (now - lastRender >= INTERVAL_MS) {
+                    displayUvMap(UVDATAS, document.getElementById("uvMap_Cvs"));
+                    await new Promise(r => setTimeout(r, 0));
+                    lastRender = performance.now();
+                }
+            }
+            await displayUvMap(UVDATAS, document.getElementById("uvMap_Cvs"));
+        }
+
+        async function uvMapResizedImage() {
+            if(!UVDATAS) return;
+            const canvasSource = document.getElementById("resizedImage_Cvs");
+            const W = canvasSource.width;
+            const H = canvasSource.height;
+            const ctxSrc = canvasSource.getContext("2d");
+            const sourceImageData = ctxSrc.getImageData(0, 0, W, H);
+            const sourceData = sourceImageData.data;
+
+            const unwrapColor_Cvs = document.getElementById("unwrapColor_Cvs");
+            unwrapColor_Cvs.width = W;
+            unwrapColor_Cvs.height = H;
+            const ctxFullPrint = unwrapColor_Cvs.getContext("2d");
+            const fullPrintImageData = ctxFullPrint.getImageData(0, 0, W, H);
+            const fullPrintData = fullPrintImageData.data;
+
+            const INTERVAL_MS = 50;
+            let lastRender = performance.now();
+
+            let iout = 0;
+            let iuv = 0;
+            for( let pix = 0; pix < W * H; pix++) {
+                const u = UVDATAS.data[iuv++];
+                const v = 1 - UVDATAS.data[iuv++]; // invert y
+                const x = Math.floor(u * (W - 1));
+                const y = Math.floor(v * (H - 1));
+                let isrc = sp(x,y,0,W,4);
+                for(let c = 0; c < 4; c++)
+                    fullPrintData[iout++] = sourceData[isrc++];
+
+                if((iout & 0xFF)===0) {
+                    const now = performance.now();
+                    if (now - lastRender >= INTERVAL_MS) {
+                        ctxFullPrint.putImageData(fullPrintImageData, 0, 0);
+                        await new Promise(r => setTimeout(r, 0));
+                        lastRender = performance.now();
+                    }
+                }
+            }
+            ctxFullPrint.putImageData(fullPrintImageData, 0, 0);
+        }
+
+        async function displayUvMap(UVDATAS, canvas) {
+            if(!UVDATAS) return;
+            const ctx = canvas.getContext("2d");
+            const W = UVDATAS.width;
+            const H = UVDATAS.height;
+            canvas.width = W;
+            canvas.height = H;
+            const imageData = ctx.createImageData(W, H);
+            const data = imageData.data;
+            let ii = 0;
+            for (let i = 0; i < data.length; i += 4) {
+                data[i + 0] = Math.floor(UVDATAS.data[ii++] * 255);
+                data[i + 1] = Math.floor(UVDATAS.data[ii++] * 255);
+                data[i + 2] = 0;
+                data[i + 3] = 255;
+            }
+            ctx.putImageData(imageData, 0, 0);
+        }
+
+
+        //========//========//========//========//========//========//========//========
+        // PRINT
+        //========//========//========//========//========//========//========//========
+
+        async function generatePrintpages() {
+            document.getElementById("printPages_Div").innerHTML = "";
+
+            function mergeCanvasColorAndRedAlpha(colorSrc, alphaSrc) {
+                const w = colorSrc.width;
+                const h = colorSrc.height;
+                const colorCtx = colorSrc.getContext("2d");
+                const alphaCtx = alphaSrc.getContext("2d");
+                const colorData = colorCtx.getImageData(0, 0, w, h).data;
+                const alphaData = alphaCtx.getImageData(0, 0, w, h).data;
+                const output = document.createElement("canvas");
+                output.width = w;
+                output.height = h;
+                const outCtx = output.getContext("2d");
+                const outImg = outCtx.createImageData(w, h);
+                const out = outImg.data;
+                for (let i = 0; i < w * h; i++) {
+                    const px = i * 4;
+                    out[px + 0] = colorData[px + 0];
+                    out[px + 1] = colorData[px + 1];
+                    out[px + 2] = colorData[px + 2];
+                    out[px + 3] = alphaData[px + 0];
+                }
+                outCtx.putImageData(outImg, 0, 0);
+                return output;
+            }
+            // create a new canvas for unwrap containing color + alpha
+            const unwrapColor_Cvs = document.getElementById('unwrapColor_Cvs');
+            const unwrapAlpha_Cvs = document.getElementById('unwrapAlpha_Cvs');
+            const unwrap_Cvs = mergeCanvasColorAndRedAlpha(unwrapColor_Cvs, unwrapAlpha_Cvs);
+
+            const W = SPECS.orientation === "landscape" ? 3508 : 2480;
+            const H = SPECS.orientation === "landscape" ? 2480 : 3508;
+
+            let marginLeft, marginTop;
+            if (SPECS.orientation === "landscape") {
+                marginLeft = SPECS.marginTop;
+                marginTop = SPECS.marginLeft;
+            } else {
+                marginLeft = SPECS.marginLeft;
+                marginTop = SPECS.marginTop;
+            }
+            const printableWidth = SPECS.orientation === "landscape" ? SPECS.printableZone297 : SPECS.printableZone210;
+            const offset = Math.floor(printableWidth / SPECS.stripWidth) * SPECS.stripWidth;
+
+            function rotateCanvas90(source) {
+                const canvas = document.createElement("canvas");
+                canvas.className = source.className;
+                canvas.id = source.id;
+                canvas.width = source.height;
+                canvas.height = source.width;
+                const ctx = canvas.getContext("2d");
+                ctx.translate(canvas.width / 2, canvas.height / 2);
+                ctx.rotate(Math.PI / 2);
+                ctx.drawImage(source, -source.width / 2, -source.height / 2);
+                return canvas;
+            }
+
+            let stripIdx = 0;
+            for (let i = 0; i < SPECS.pageCount; i++) {
+                const canvas = document.createElement("canvas");
+                canvas.id = ("canvasPrint" + i);
+                canvas.className = "canvasPrintImage";
+                canvas.width = W;
+                canvas.height = H;
+                const ctx = canvas.getContext("2d");
+
+                // background color
+                ctx.fillStyle = SPECS.bgPringColor;
+                ctx.fillRect(0,0,W,H);
+
+                // background numbers
+                ctx.font = "bold 14px monospace";
+                ctx.fillStyle = "black";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillStyle = '#aaaaaa';
+                for (let s = 0; s < SPECS.stripPerPage; s++) {
+                    const fromX = marginLeft + s * SPECS.stripWidth;
+                    const fromY = marginTop;
+                    for (let y = 0; y < SPECS.stripHeight; y += 20)
+                        for (let x = 0; x < SPECS.stripWidth; x += 20)
+                            if(stripIdx < SPECS.stripCount)
+                                ctx.fillText(`${stripIdx + 1}`, fromX + x, fromY + y);
+                    stripIdx++;
+                }
+
+                const srcX = SPECS.stripWidth * SPECS.stripPerPage * i;
+                const srcY = 0;
+                const srcWidth = SPECS.stripWidth * SPECS.stripPerPage;
+                const srcHeight = SPECS.stripHeight;
+                const destX = marginLeft;
+                const destY = marginTop;
+                const destWidth = SPECS.stripWidth * SPECS.stripPerPage;
+                const destHeight = SPECS.stripHeight;
+
+                // image map
+                ctx.drawImage(
+                    unwrap_Cvs,
+                    srcX, srcY, srcWidth, srcHeight,
+                    destX, destY, destWidth, destHeight
+                );
+
+                // append with rotatation if needed
+                const printPages_Div = document.getElementById("printPages_Div");
+                if (SPECS.orientation !== 'landscape')
+                    printPages_Div.appendChild(canvas);
+                else
+                    printPages_Div.appendChild(rotateCanvas90(canvas));
+            }
+
+            document.getElementById('downloadAllCanvases_Btn').disabled = false;
+        }
+
+        function downloadAllCanvases() {
+            const canvases = document.querySelectorAll('.canvasPrintImage');
+            if(canvases.length === 0) {
+                alert(
+                    `Erreur : Aucune impression prête\n` +
+                    `Créez d'abord les bandelettes à imprimer.`
+                );
+                return;
+            } else {
+                canvases.forEach((canvas, index) => {
+                    if (canvas instanceof HTMLCanvasElement) {
+                        const link = document.createElement('a');
+                        link.download = `canvas_${index + 1}.png`;
+                        link.href = canvas.toDataURL('image/png');
+                        link.click();
+                    }
+                });
+            }
+        }
+
+        // PRINTING TEST
+
+        [
+            document.getElementById('userPrintTestScale_Inp'),
+            document.getElementById('userPrintBoxSize_Inp')
+        ].forEach(input => input.addEventListener('input', () => {
+
+            const userScale   = Number(document.getElementById('userPrintTestScale_Inp').value);
+            const userBoxSize = Number(document.getElementById('userPrintBoxSize_Inp').value);
+
+            const expectedBoxSize = (cmToPx(10) / 2480) * 21;
+
+            if (!userBoxSize || userBoxSize <= 0 || !userScale || userScale <= 0) {
+                document.getElementById('printingScale_Dsp').innerText = '...';
+                return;
+            }
+
+            const measuredScale = (expectedBoxSize / userBoxSize) * 100;
+            const correctScale  = (measuredScale * 100) / userScale;
+
+            document.getElementById('printingScale_Dsp').innerText =
+                correctScale.toFixed(1);
+        }));
+
+        function downloadPrintingTestPage() {
+            const cvs = document.createElement('canvas');
+            cvs.width = 2480;
+            cvs.height = 3508;
+
+            const ctx = cvs.getContext('2d');
+
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, cvs.width, cvs.height);
+
+            ctx.fillStyle = 'black';
+            ctx.font = '55px Arial';
+            ctx.textAlign = 'center';
+
+            const text = [
+                "Imprimez cette page à 100 % si possible.",
+                "Sinon, utilisez le pourcentage de votre choix.",
+                "",
+                "Mesurez un côté du carré, puis indiquez cette",
+                "valeur ainsi que le pourcentage utilisé sur le site.",
+                "",
+                "Le site calculera automatiquement l'échelle correcte.",
+                "Utilisez cette échelle pour imprimer vos images",
+                "du globe afin qu'elles soient à la bonne taille."
+            ];
+
+            let startY = 400;
+            text.forEach((line, i) => {
+                ctx.fillText(line, cvs.width / 2, startY + i * 80);
+            });
+
+            ctx.strokeStyle = 'black';
+            ctx.lineWidth = 2;
+
+            const squareSize = cmToPx(10);
+            const x = (cvs.width - squareSize) / 2;
+            const y = (cvs.height - squareSize) / 2 + 200;
+
+            ctx.strokeRect(x, y, squareSize, squareSize);
+
+            // Télécharger le canvas test
+            const link = document.createElement('a');
+            link.download = 'test_canvas.png';
+            link.href = cvs.toDataURL('image/png');
+            link.click();
+        }
+
+
+
+        //========//========//========//========//========//========//========//========
+        // IMAGES
+        //========//========//========//========//========//========//========//========
+
+
+        function drawImageOnSourceCanvas(img) {
+            const canvas = document.getElementById('sourceImage_Cvs');
+            const ctx = canvas.getContext('2d');
+            const W = img.width;
+            const H = img.height;
+            canvas.width = W;
+            canvas.height = H;
+            ctx.clearRect(0, 0, W, H);
+            ctx.drawImage(img, 0, 0, W, H);
+
+            let specificationsMessage = `${img.width} x ${img.height}<br>`;
+            const ratio = img.width / img.height;
+            const ratioStr = ratio === 2
+                ? `2:1 (bien)` 
+                : ratio % 1 === 0
+                    ? (ratio.toFixed(0) + ':1') 
+                    : ('~ ' + ratio.toFixed(2) + ' (peut-être déformé)');
+            specificationsMessage += `ratio : ` + ratioStr;
+            specificationsMessage += `<br>`;
+            if(img.width<1000 || img.height<1000)
+                specificationsMessage +=
+                    `L'image n'est pas de très bonne qualité ` + 
+                    `et risque d'être pixelisée sur un gros globe`
+            document.getElementById('sourceImageSpecifications_Div').innerHTML =
+                specificationsMessage;
+        }
+
+        function loadImageFromUrlOnSourceCanvas(imagePath) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.crossOrigin = "anonymous";
+                img.onload = () => {
+                    drawImageOnSourceCanvas(img);
+                    SPECS.sourceImageKey = imagePath;
+                    updateSpecifications();
+                    resolve(img);
+                };
+                img.onerror = () => {
+                    alert(
+                        `L'image n'a pas pu être prise...\n` +
+                        `Raisons possibles :` +
+                        `- Vous êtes hors connextion Internet` +
+                        `- L'image n'est pas au bon format` +
+                        `Formats sûrs : .jpg .jpeg .png`
+                    );
+                    reject(new Error("Image load failed"));
+                };
+                img.src = imagePath;
+            });
+        }
+
+        function loadImageFromFileOnSourceCanvas(file) {
+            if (!file) return Promise.reject("No file");
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = async (e) => {
+                    try {
+                        const img = await loadImageFromUrlOnSourceCanvas(e.target.result);
+                        SPECS.sourceImageKey = crypto.randomUUID();
+                        updateSpecifications();
+                        resolve(img);
+                    } catch (err) {
+                        reject(err);
+                    }
+                };
+                reader.onerror = () => {
+                    reject(new Error("FileReader error"));
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        document.getElementById('customImage_Inp').addEventListener('change', async (e) => {
+            try {
+                await loadImageFromFileOnSourceCanvas(e.target.files[0]);
+                displayHideHostedImages();
+            } catch {;}
+        });
+
+        document.getElementById('sourceImage_Cvs').addEventListener('click', () => {
+            displayHideHostedImages();
+        })
+
+
+
+        //========//========//========//========//========//========//========//========
+        // UI
+        //========//========//========//========//========//========//========//========
+
+        // DISPLAY / HIDE ELEMENTS
+
+        // help
+        function displayHideHelp() {
+            const element = document.getElementById('helpDiv');
+            element.style.display = element.style.display === 'none' ? 'flex' : 'none';
+        }
+
+        // margin, backgrouns color, cutting edge offset
+        function displayHideAdvancedSettings() {
+            const elements = document.querySelectorAll('.advancedSettings_Div');
+            elements.forEach(el => {
+                el.style.display = el.style.display === 'none' ? 'flex' : 'none';
+            });
+        }
+
+        // hosted images
+        function displayHideHostedImages() {
+            const element = document.getElementById('imageSelection_Div');
+            element.style.display = element.style.display === 'none' ? 'flex' : 'none';
+        }
+
+
+        //========//========//========//========//========//========//========//========
+        // PROGRAM
+        //========//========//========//========//========//========//========//========
+
+        const DEBUG = true;
+        async function createStrips() {
+            if(DEBUG) console.log('=== START ===');
+            let t = performance.now();
+            updateSpecifications();
+            if(SPECS.sourceImageKey === undefined) {
+                if(DEBUG) console.log('no source image');
+                if(DEBUG) console.log('-');
+                alert(
+                    `Erreur : Aucune image chargée\n` +
+                    `Sélectionnez ou téléversez d'abord une image`
+                );
+                return;
+            }
+            if(!STATE.resizedImage_ok) {
+                if(DEBUG) console.log('resize');
+                t = performance.now();
+                await drawSourceImageOnResizedCanvas();
+                console.log(performance.now() - t);
+            }
+            if(!STATE.uvMap_ok) {
+                t = performance.now();
+                if(DEBUG) console.log('generate UVs');
+                await generateUnfoldGlobeUvMap();
+                console.log(performance.now() - t);
+            }
+            if(!STATE.unwrapColor_ok) {
+                if(DEBUG) console.log('unwrap');
+                t = performance.now();
+                await uvMapResizedImage();
+                console.log(performance.now() - t);
+            }
+            if(!STATE.unwrapAlpha_ok) {
+                if(DEBUG) console.log('alpha cut');
+                t = performance.now();
+                await generateAlphaCut();
+                await expandAlpha();
+                console.log(performance.now() - t);
+            }
+            if(!STATE.printPages_ok) {
+                if(DEBUG) console.log('generate prints');
+                t = performance.now();
+                await generatePrintpages();
+                console.log(performance.now() - t);
+            }
+
+            LASTSPECS = structuredClone(SPECS);
+            updateSpecifications();
+            if(DEBUG) console.log('-');
+        }
+
+        
+        //========//========//========//========//========//========//========//========
+        // SETUP
+        //========//========//========//========//========//========//========//========
+
+        {
+            const cvs = document.getElementById('sourceImage_Cvs');
+            const [W, H] = [cvs.width, cvs.height] = [200,100];
+            const ctx = cvs.getContext('2d');
+            ctx.fillStyle = 'steelblue';
+            ctx.fillRect(0,0,W,H);
+            ctx.fillStyle = '#ddd';
+            ctx.font = "600 18px 'Roboto Slab'";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("Salut", 111, 111);
+            ctx.fillText(`Cliquez ici pour`, W / 2, 40);
+            ctx.fillText(`ajouter une image.`, W / 2, 60);
+        }
+
+    </script>
+</body>

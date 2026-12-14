@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title> Meteo </title>
+        <meta charset="UTF-8" name="viewport" content="width=device-width, initial-scale=1.0">
+        <style>
+            body {
+                color: #ddd;
+                background-color: #222;
+            }
+            canvas {
+                border: 1px solid #444;
+                image-rendering: pixelated;
+                width: 100%;
+            }
+        </style>
+    </head>
+    <body>
+        <script>
+
+            const cvs = document.createElement('canvas');
+            document.body.appendChild(cvs);
+            const DAY_FROM  =    0, DAY_TO  =  365, DAYS  = DAY_TO - DAY_FROM; // skip 29 feb for simplicity
+            const TEMP_FROM =  -10, TEMP_TO =   50, TEMPS = TEMP_TO - TEMP_FROM;
+            const YEAR_FROM = 1950, YEAR_TO = 2026, YEARS = YEAR_TO - YEAR_FROM;
+            cvs.width = DAYS;
+            cvs.height = TEMPS;
+            const ctx = cvs.getContext('2d');
+            const imageData = ctx.getImageData(0, 0, DAYS, TEMPS);
+            const data = imageData.data;
+
+            function getTemp(year, day) {
+                // TBD...
+                return Math.random() * 30;
+            }
+
+            function renderTemperatures() {
+                const TEMPERATURES = new Uint32Array(TEMPS * DAYS);
+                for(let year = YEAR_FROM; year < YEAR_TO; year++)
+                    for(let day = DAY_FROM; day < DAY_TO; day++) {
+                        let temp = getTemp(year, day);
+                        temp = Math.floor(temp);
+                        temp = Math.min(Math.max(temp, TEMP_FROM), TEMP_TO - 1);
+                        const t = temp - TEMP_FROM;
+                        const y = year - YEAR_FROM;
+                        const d = day - DAY_FROM;
+                        TEMPERATURES[t * DAYS + d]++;
+                    }
+
+                for(let temp = TEMP_FROM; temp < TEMP_TO; temp++)
+                    for(let day = DAY_FROM; day < DAY_TO; day++) {
+                        const occ = TEMPERATURES[temp * DAYS + day];
+                        const val = 5000 * occ / YEARS;
+                        const t = temp - TEMP_FROM;
+                        const d = day - DAY_FROM;
+                        const y = TEMPS - t;
+                        data[(y * DAYS + d) * 4 + 0] = val;
+                        data[(y * DAYS + d) * 4 + 1] = val;
+                        data[(y * DAYS + d) * 4 + 2] = val;
+                        data[(y * DAYS + d) * 4 + 3] = 255;
+                    }
+                ctx.putImageData(imageData,0,0);
+            }
+            renderTemperatures();
+
+
+        </script>
+    </body>
+</html>

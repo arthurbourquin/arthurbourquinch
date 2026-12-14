@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Borel&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <title>Symétrie</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            color: tomato;
+            background-color: wheat;
+            align-items: center;
+            font-family: Borel;
+            font-size: 16px;
+        }
+
+        canvas {
+            border: 4px solid tomato;
+            border-radius: 50px;
+        }
+
+        button {
+            width: fit-content;
+            padding: 15px 30px;
+            margin: 5px;
+            font-family: Borel;
+            font-size: 30px;
+            border: 0px;
+            border-radius: 10px;
+            color: wheat;
+            background-color: tomato;
+        }
+
+        .option {
+            margin: 0px 10px;
+            white-space: nowrap;
+        }
+
+        .explainations {
+            max-width: 400px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="options">
+        <span class="option"><input id="symXInput" type="checkbox" checked>Mirroir horizontal</span>
+        <span class="option"><input id="symYInput" type="checkbox" checked>Mirroir vertical</span>
+        <span class="option"><input id="rotateInput" type="checkbox" checked>Rotation</span>
+        <span class="option"><input id="minLettersCheckbok" type="checkbox" checked>Minuscules</span>
+        <span class="option"><input id="capLettersCheckbok" type="checkbox" checked>Majuscules</span>
+        <span class="option"><input id="digitsCheckbok" type="checkbox" checked>Chiffres</span>
+    </div>
+    <button onclick="drawRandomLetterAuto()">Montrer une lettre</button>
+
+    <canvas id="canvas"></canvas>
+
+    <div class="explainations">
+        <p>
+            Ce petit "jeu" est fait pour aider les plus jeunes à reconnaître
+            des lettres inversées horizontalement, verticalement ou tournées
+            d'un demi-tour.
+        </p>
+        <p>
+            Problèmes d'affichage ? Feedback ? contactez-moi (Arthur Bourquin)
+            à l'adresse contact@tohm.ch.
+        </p>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const W = 300;
+        const H = 300;
+        canvas.width = W;
+        canvas.height = H;
+        const PI = Math.PI;
+        const TAU = Math.PI * 2;
+
+        const minLetters = 'abcdefghijklmnopqrstuvwxyz';
+        const capLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const digits = '0123456789';
+        let allLetters = minLetters + capLetters;
+
+        function setCtx() {
+            ctx.fillStyle = 'tomato';
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 15;
+            ctx.lineJoin = "round";
+            ctx.font = "bold 150px arial"; // "bold 150px Borel";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+        }
+
+        function setDefaultCheckboxes() {
+            document.getElementById('symXInput').checked = true;
+            document.getElementById('symYInput').checked = false;
+            document.getElementById('rotateInput').checked = false;
+            document.getElementById('minLettersCheckbok').checked = true;
+            document.getElementById('capLettersCheckbok').checked = false;
+            document.getElementById('digitsCheckbok').checked = false;
+        }
+
+        function drawRandomLetter(SymX = true, SymY = true, rotation = true) {
+
+            ctx.clearRect(0, 0, W, H);
+
+            const r = Math.floor(Math.random() * allLetters.length);
+            const letter = allLetters[r];
+
+            let rAngle = 0;
+            if (rotation)
+                rAngle = Math.floor(Math.random() * 4) * PI;
+            rAngle += (Math.random() - 0.5) * 0.5;
+
+            let rScale = { x: 1, y: 1 };
+            if (SymX)
+                rScale.x = Math.random() < 0.5 ? -1 : 1;
+            if (SymY)
+                rScale.y = Math.random() < 0.5 ? -1 : 1;
+
+            const x = W / 2;
+            const y = H / 2 + 30;
+
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rAngle);
+            ctx.scale(rScale.x, rScale.y);
+            ctx.translate(-x, -y);
+            ctx.strokeText(letter, x, y);
+            ctx.fillText(letter, x, y);
+            ctx.restore();
+        }
+
+        function drawRandomLetterAuto() {
+            const X = document.getElementById('symXInput').checked;
+            const Y = document.getElementById('symYInput').checked;
+            const R = document.getElementById('rotateInput').checked;
+
+            allLetters = '';
+            if (document.getElementById('minLettersCheckbok').checked)
+                allLetters += minLetters;
+            if (document.getElementById('capLettersCheckbok').checked)
+                allLetters += capLetters;
+            if (document.getElementById('digitsCheckbok').checked)
+                allLetters += digits;
+
+            drawRandomLetter(X, Y, R);
+        }
+
+        setCtx();
+        setDefaultCheckboxes();
+        drawRandomLetterAuto();
+
+    </script>
+
+</body>

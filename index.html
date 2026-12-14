@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/x-icon" href="/OuaisLesMedias/PhoTohm32circle.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <title>Arthur Bourquin .ch</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            font-family: Roboto;
+        }
+        .title {
+            font-family: 'Roboto Slab';
+            font-weight: 700;
+            padding: 0;
+            margin: 0;
+        }
+
+        .superDiv {
+            font-family: 'Roboto Slab';
+            color: #ddd;
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            border: 1px solid #888;
+            border-radius: 10px;
+        }
+        .superDiv:hover {
+            background-color: #dddddd22;
+        }
+
+        a {
+            color: #ddd;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 10px;
+        }
+        a:hover {
+            color: #222;
+            background-color: #ddd;
+        }
+
+        #canvasEtoiles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -10;
+        }
+
+        button {
+            font-family: Roboto Slab;
+            color: #ddd;
+            background-color: #222;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 5px 15px;
+        }
+
+        #displayUIButton {
+            margin: 40vh;
+        }
+
+        #hideUIButton {
+            width: fit-content;
+            height: fit-content;
+            margin: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="canvasEtoiles"></canvas>
+
+    <script>
+
+        const pictos = new Proxy({
+            PhoTohm: 'PhoTohm.png',
+            video: 'PictoVideo.png',
+            file: 'PictoFile.png',
+            sigma: 'PictoSigma.png',
+            _01: 'Picto01.png',
+            de: 'PictoDe.png',
+            print: 'print.jpg',
+            pencil: 'pencil.png',
+            afterEffects: 'aftereffects.png',
+            discord: 'discord.png'
+        },{
+            get: function (t, prop) 
+            {
+                return 'https://www.arthurbourquin.ch/OuaisLesMedias/' + t[prop];
+            }
+        });
+
+        const root = 'https://www.arthurbourquin.ch/';
+
+        const buildInstructions = {
+            name: "...",
+            content: [
+                {
+                    name: "Vidéo",
+                    content: [
+                        { rank: 1, name: "Régie Cid", link: "https://www.youtube.com/watch?v=TF-7Ub0Y1eM" },
+                        { rank: 1, name: "Les Cosmorégulateurs", link: "https://www.youtube.com/watch?v=CFcFmURJ3Dk" },
+                        { rank: 1, name: "Vidéo pour l'Unil", link: "https://www.youtube.com/watch?v=D5NxsleKgPg" },
+                        { rank: 1, name: "Terminaraison", link: "https://www.youtube.com/watch?v=ubZcd1Hzl2k" },
+                        { rank: 1, name: "Toutes les vidéos", link: root + "TohmLiens.html" },
+                    ]
+                },{
+                    name: "Pro",
+                    content: [
+                        { rank: 1, name: "Tohm Studio", link: "https://www.tohm.ch" },
+                        { rank: 1, name: "Réalisations", link: root + "TohmLiens.html" },
+                        { rank: 2, name: "CV", link: root + "CV.html" },
+                        { rank: 2, name: "Marché Suisse Romand Motion Design", link: root + "MarcheSuisseRomandMotionDesign.html", }
+                    ]
+                },{
+                    name: "Jeux et autres",
+                    content: [
+                        { rank: 1, name: "Kaprekar", link: root + "Kaprekar.html", },
+                        { rank: 1, name: "Globe à imprimer", link: root + "Globe.html", },
+                        { rank: 1, name: "Labyrinthe", link: root + "Labyrinth.html" },
+                        { rank: 1, name: "Jeu des boules", link: root + "Jeu.html" },
+                        { rank: 1, name: "Engrenages", link: root + "Engrenages.html" },
+                        { rank: 1, name: "Multiplications", link: root + "Multiplications.html" },
+                        { rank: 1, name: "Symétrie des lettres", link: root + "Symetrie.html" },
+                        { rank: 1, name: "Dés", link: root + "Des.html" },
+                    ]
+                },{
+                    name: "Cerveau plus",
+                    content: [
+                        { rank: 1, name: "Livret des multiplications", link: root + "Livret.html" },
+                        { rank: 2, name: "Instances Drawing", link: root + "InstanceDrawing.html" },
+                        { rank: 2, name: "Function Drawing", link: root + "FunctionDrawing.html" },
+                        { rank: 2, name: "Cartons", link: root + "Cartons.html" },
+                        { rank: 2, name: "Cercle Trigo", link: root + "CercleTrigo.html" },
+                        { rank: 1, name: "Entraînement Trigo", link: root + "QCM/QCM2.html", }
+                    ]
+                },{
+                    name: "Knowledge",
+                    content: [
+                        {
+                            name: "Maths-Maths",
+                            content: [
+                                { rank: 1, name: "Math", link: root + "Math.html" },
+                                { rank: 2, name: "Combinatoire", link: root + "MathCombinatoire.html" },
+                                { rank: 2, name: "Dérivées et Intégrales", link: root + "MathDeriveesIntegrales.html" },
+                                { rank: 2, name: "Ensembles", link: root + "MathEnsembles.html" },
+                                { rank: 2, name: "Exercices", link: root + "MathExos.html" },
+                                { rank: 2, name: "Fonctions", link: root + "MathFonctions.html" },
+                                { rank: 2, name: "Géométrie", link: root + "MathGeometrie.html" },
+                                { rank: 2, name: "Matrices", link: root + "MathMatrices.html" },
+                                { rank: 2, name: "Trigonométrie", link: root + "MathTrigo.html" },
+                                { rank: 2, name: "Identités remarquables", link: root + "idrem.html" },
+                            ]
+                        },{
+                            name: "Math",
+                            content: [
+                                { rank: 1, name: "Mapping", link: root + "Mapping.html" },
+                                { rank: 1, name: "Arthuriennes", link: root + "Arthuriennes.html" },
+                                { rank: 2, name: "Maths en Prog", link: root + "MathProg.html" },
+                                { rank: 2, name: "Produit cartésien et parties", link: root + "ProduitCartesienEtParties.html", }
+                            ]
+                        },{
+                            name: "Programmation",
+                            content: [
+                                { rank: 1, name: "Boucles", link: root + "Loop.html" },
+                                { rank: 1, name: "ASCII", link: root + "ASCII.html" },
+                                { rank: 1, name: "Prog", link: root + "Prog.html" },
+                                { rank: 1, name: "Algorithmes", link: root + "Algo.html" },
+                            ]
+                        },{
+                            name: "After Effects",
+                            content: [
+                                { rank: 1, name: "After Effects", link: root + "AfterEffects.html" },
+                                { rank: 1, name: "Midi to After Effects", link: root + "MidiToAfterEffects.html", }
+                            ]
+                        },{
+                            name: "Divers",
+                            content: [
+                                { rank: 2, name: "Blender", link: root + "Blender.html" },
+                                { rank: 2, name: "Colors", link: root + "Colors.html" },
+                                { rank: 2, name: "UTF-8", link: root + "Utf8.html", }
+                            ]
+                        }
+                    ]
+                },{
+                    name: "Outils",
+                    content: [
+                        { rank: 1, name: "LUT", link: root + "Lut.html" },
+                        { rank: 1, name: "Sous-titres", link: root + "SousTitres.html" },
+                        { rank: 1, name: "Brush", link: root + "Brush.html" },
+                        { rank: 1, name: "Calculettes", link: root + "Calculettes.html" },
+                        { rank: 2, name: "Step Op", link: root + "StepOp.html" },
+                        { rank: 1, name: "Écrire en LaTeX", link: root + "LaTeX.html" },
+                        { rank: 1, name: "PDF → jpeg", link: root + "PdfTo.html" },
+                        { rank: 1, name: "jpeg → PDF", link: root + "ToPDF.html" },
+                        { rank: 3, name: "Symboles mathématiques", link: root + "MathSymbols.html" },
+                        { rank: 2, name: "Infos appareil", link: root + "DeviceInfos.html" },
+                        { rank: 3, name: "Scroll Me", link: root + "ScrollMe.html" },
+                        { rank: 3, name: "Scroll Me 2", link: root + "ScrollMe2.html" },
+                        { rank: 3, name: "Fractions", link: root + "Fractions.html" },
+                        { rank: 2, name: "Carte aléatoire", link: root + "RandomCard.html" },
+                        { rank: 1, name: "Imprimer", link: root + "Imprimer.html" },
+                    ]
+                },{
+                    name: "Textes",
+                    content: [
+                            { rank: 1, name: "Réflexions", link: root + "Reflexions.html" },
+                            { rank: 3, name: "IA", link: root + "IA.html" },
+                            { rank: 3, name: "Indétermination", link: root + "Indetermination.html" },
+                            { rank: 2, name: "Dieu", link: root + "Dieu.html", },
+                            { rank: 3, name: "Douglas Kelly", link: root + "DouglasKelly.html" },
+                            { rank: 3, name: "Le Mauvais Séducteur", link: root + "LeMauvaisSeducteur.html" }
+                    ]
+                },{
+                    name: "À propos",
+                    content: [
+                        { rank: 1, name: "Arthur", link: root + "About.html" },
+                        { rank: 1, name: "Ce site", link: root + "AboutWebSite.html" },
+                        { rank: 1, name: "Contact", link: root + "Contact.html" },
+                        { rank: 1, name: "Serveur Discord", link: "https://discord.gg/JTHhAkmnhv" }
+                    ]
+                }
+            ]
+        }
+
+        const COLORS = ['#e83b30', '#7a4b38', '#f16d20', '#f0a600', '#67ae40', '#1b7e4e', '#30bcd1', '#424dec', '#a161cb', '#f78d90'];
+
+        // b u i l d
+
+        let rankDisplay = 1;
+
+        let colorIndex = 0;
+        function recurseBuild(obj, depth, parentContainer=document.body) {
+            if (obj && typeof obj === 'object') {
+                if (Array.isArray(obj))
+                    for (const subObj of obj) {
+                        if (depth === 0) colorIndex++;
+                        recurseBuild(subObj, depth + 1, parentContainer)
+                    }
+                else
+                    if (obj.hasOwnProperty('content')) {
+                        // Catégorie
+                        if (obj.hasOwnProperty('name') && obj.name !== '...') {
+                            const superDiv = newSuperDiv(obj.name, );
+
+                            const title = document.createElement('span');
+                            title.className = 'h' + depth;
+                            title.style.backgroundColor = COLORS[colorIndex % COLORS.length];
+                            title.innerText = obj.name;
+                            document.getElementById('linksDiv').appendChild(title);
+                        }
+                        recurseBuild(obj.content, depth);
+                    } else if (obj.hasOwnProperty('link') &&
+                        obj.hasOwnProperty('rank') && obj.rank <= rankDisplay) {
+                        // lien
+                        const a = document.createElement('a');
+                        a.className = 'link';
+                        a.style.color = COLORS[colorIndex % COLORS.length];
+                        a.innerText = obj.name;
+                        a.href = obj.link;
+                        document.getElementById('linksDiv').appendChild(a);
+                    }
+            }
+        }
+
+        function recurseBuild2(objOrArray, depth, parentContainer) {
+            const isArray = Array.isArray(objOrArray);
+            if(isArray) {
+                for(const subObjOrArray of objOrArray)
+                    recurseBuild2(subObjOrArray, depth+1, parentContainer);
+            } else {
+                const div = 42;
+            }
+        }
+
+        function newSuperDiv(title, parentContainer, direction='col', wrap=true) {
+            const superDiv = document.createElement('div');
+            superDiv.className = 'superDiv';
+
+            const titleDiv = document.createElement('span');
+            titleDiv.className = 'title';
+            titleDiv.innerText = title;
+            let hidden = false;
+            titleDiv.addEventListener('click', () => {
+                hidden = !hidden;
+                contentDiv.style.display = hidden ? 'none' : 'flex';
+            });
+
+            const contentDiv = document.createElement('div');
+            contentDiv.style.flexDirection = direction==='col?'? 'column' : 'row';
+            contentDiv.style.flexWrap = wrap? 'wrap' : 'no-wrap';
+
+            superDiv.appendChild(titleDiv);
+            superDiv.appendChild(contentDiv);
+
+            parentContainer.appendChild(superDiv);
+            return contentDiv;
+        }
+
+        const base = newSuperDiv('wesh', document.body, 'col', true);
+        const elm1 = newSuperDiv('mon anus', base, 'row', true);
+        const elm1_1 = newSuperDiv('mes poils', elm1, 'row', true);
+        const elm1_2 = newSuperDiv('mon sandwich', elm1, 'row', true);
+        const elm2 = newSuperDiv('mes pieds', base, 'row', true);
+        const elm3 = newSuperDiv('ma chatte de pute', base, 'row', true);
+        const a = document.createElement('a');
+        a.href = 'http://www.arthurbourquin.ch/Math.html';
+        a.innerText = 'ouell';
+        elm2.appendChild(a);
+
+
+
+        function buidUI() {
+            const linksDiv = document.createElement('div');
+            linksDiv.id = 'linksDiv';
+            document.body.appendChild(linksDiv);
+
+            colorIndex = 0;
+            recurseBuild(buildInstructions, 0);
+            const buttonDiv = document.createElement('div');
+            const more = document.createElement('button');
+            more.onclick = () => { showMoreOrLess(1) };
+            more.innerText = "Voir Plus"
+            buttonDiv.appendChild(more);
+            const less = document.createElement('button');
+            less.onclick = () => { showMoreOrLess(-1) };
+            less.innerText = "Voir Moins"
+            buttonDiv.appendChild(less);
+            linksDiv.appendChild(buttonDiv)
+        }
+
+
+
+
+        // Etoiles ----------------------------------------------------
+
+        function resizeCanvas() {
+            W = canvas.width = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+            ctx = canvas.getContext('2d');
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = 'black';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function update() {
+            time += 10 / 1000;
+            var animeScale = (Math.sin(time / 2) / 5 + 1);
+            let ox,oy,w,h;
+            const ratio = W/H;
+            if(ratio<1) {
+                ox = -(H-W)/2;
+                oy = 0;
+                w = H;
+                h = H;
+            } else {
+                ox = 0;
+                oy = -(W-H)/2;
+                w = W;
+                h = W;
+            }
+
+            ctx.save();
+            ctx.translate(W/2, H/2);
+            ctx.scale(animeScale, animeScale);
+            ctx.rotate(time / 10);
+            ctx.translate(-W/2, -H/2);
+
+            ctx.globalAlpha = 0.04;
+            ctx.drawImage(img, ox, oy, w, h);
+
+            ctx.globalCompositeOperation = 'screen';
+            ctx.globalAlpha = 0.5;
+            ctx.drawImage(img, ox, oy, w, h);
+
+            ctx.restore();
+        }
+
+        let time = 0;
+        const canvas = document.getElementById('canvasEtoiles');
+        let [W,H] = [canvas.width,canvas.height];
+        let ctx = canvas.getContext('2d');
+        let img = new Image();
+        img.src = 'https://www.arthurbourquin.ch/OuaisLesMedias/StarsSquare.png';
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        setInterval(update, 40);
+
+
+    </script>
+</body>
+
+</html>

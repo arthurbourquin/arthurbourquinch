@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <title>Math</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <link rel="stylesheet" href="Math.css">
+    <style>
+        canvas {
+            border: 1px solid #ddd;
+            image-rendering: pixelated;
+            width: 300px;
+            height: 300px;
+        }
+
+        input {
+            width: fit-content;
+            color: #ddd;
+            background-color: #222;
+            border: 1px solid #ddd;
+            padding: 5px;
+            border-radius: 5px;
+        }
+
+        button {
+            font-family: Roboto Slab;
+            font-weight: 600;
+            color: #222;
+            background-color: #ddd;
+            padding: 5px;
+            border-radius: 5px;
+            border: 0px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Sorting</h1>
+    <div class="row">
+        <div class="col memoCard">
+            <button onclick="reset()">Reset</button>
+            <button onclick="randomizeVector()">Randomize</button>
+        </div>
+        <div class="col memoCard">
+            <button onclick="sort('bubbleSortAndDraw')">Bubble Sort</button>
+            <button onclick="sort('selectionSortAndDraw')">Selection Sort</button>
+            <button onclick="sort('insertionSortAndDraw')">Insertion Sort</button>
+            <button onclick="stopSorting()">Stop</button>
+        </div>
+        <div class="col">
+            <span>Vector size</span>
+            <input id="vectorSizeInput" type="number" value="32">
+        </div>
+        <div class="col">
+            <span>Speed</span>
+            <input id="speedInput" type="number" value="30">
+        </div>
+        <div class="col">
+            <span>Steps</span>
+            <input id="stepsInput" type="number" value="1">
+        </div>
+        <canvas id="canvas"></canvas>
+        <canvas id="canvasBis"></canvas>
+        <span id="test"></span>
+    </div>
+</body>
+
+<script>
+
+    let sortRunning = false;
+    const DATA = {};
+
+    function setVector(size, type = 'random') {
+        // vecteur à retourner
+        const vector = [];
+        // remplir le vecteur ordre acendant
+        for (let i = 0; i < size; ++i)
+            vector.push({ val: i, initPos: 0, prevPos: 0, moved: false });
+        // shuffle
+        if (type === 'random') {
+            for (let i = size - 1; i >= 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [vector[i], vector[j]] = [vector[j], vector[i]];
+            }
+        }
+        // initiaiser les position avant tri
+        for (let i = 0; i < size; ++i) {
+            vector[i].initPos = vector[i].prevPos = i;
+        }
+        DATA.push({ vector: vector });
+        return vector;
+    }
+
+    function drawVectorAndPointers(vector, pointers, canvasId) {
+        // size = taille du vecteur
+        const size = vector.length;
+        const w = vector.length + 2; // 1 pixel à gauche pour prevFirst et un pixel à droite pour last
+        const ox = 1; // décalage à gauche (utile plus bas)
+        // nombre de pointeurs utiles
+        let pointerCount = 0;
+        for (const key in pointers)
+            if (Object.hasOwn(pointers, key))
+                pointerCount++;
+        const h = size + pointerCount;
+
+        const canvas = document.getElementById(canvasId);
+        canvas.width = w;
+        canvas.height = h;
+        if (canvas.clientWidth >= canvas.width)
+            canvas.style.imageRendering = 'pixelated';  // si agrandi -> nearest neighbour
+        else
+            canvas.style.imageRendering = 'auto';       // si réduit  -> antialiasing
+
+        const ctx = canvas.getContext('2d');
+
+        // tout effacer
+        ctx.clearRect(0 + ox, 0, w, h);
+
+        const col = { unmoved: '#444', moved: '#888', sorted: 'yellowgreen', locallySorted: 'steelblue', pointer: 'orange' }
+
+        // dessin du vecteur
+        for (let i = 0; i < size; i++) {
+            const val = vector[i].val;
+            const iPos = vector[i].initPos;
+            const pPos = vector[i].prevPos;
+            ctx.beginPath();
+            ctx.moveTo(i + 0.5 + ox, size);
+            ctx.lineTo(i + 0.5 + ox, size - val);
+            if (val === i)
+                ctx.strokeStyle = col.sorted;
+            else if (vector[i].moved == false)
+                ctx.strokeStyle = col.moved;
+            else if (
+                (i > 0 && i < size - 1 && vector[i - 1].val < vector[i].val && vector[i].val < vector[i + 1].val) ||
+                (i === 0 && vector[i].val < vector[i + 1]?.val) ||
+                (i === size - 1 && vector[i - 1]?.val < vector[i].val)
+            )
+                ctx.strokeStyle = col.locallySorted;
+            else {
+                ctx.strokeStyle = col.unmoved;
+            }
+            ctx.stroke();
+        }
+        // dessin des pointeurs
+        let verticalPos = size;
+        ctx.fillStyle = col.pointer;
+        for (const key in pointers)
+            if (Object.hasOwn(pointers, key)) {
+                ctx.fillRect(pointers[key] + ox, verticalPos, 1, 1)
+                verticalPos++;
+            }
+
+    }
+
+    async function bubbleSortAndDraw(vector, skip, speed) {
+        const p = { j: 0, fakeEnd: 0 };
+        const size = vector.length;
+        let step = 0;
+        for (let i = 0; i < size; i++) {
+            for (p.j = 0; p.j < size - i - 1; p.j++) {
+                p.fakeEnd = size - i - 1; // visualisation : avant ce qui est trié
+                if (vector[p.j].val > vector[p.j + 1].val) {
+                    vector[p.j].prevPos = p.j;
+                    vector[p.j + 1].prevPos = p.j + 1;
+                    [vector[p.j], vector[p.j + 1]] = [vector[p.j + 1], vector[p.j]];
+                    vector[p.j].moved = true;
+                    vector[p.j + 1].moved = true;
+                    step++;
+                    if (step % skip == 0) {
+                        await new Promise(r => setTimeout(r, 1000 / speed));
+                        drawVectorAndPointers(vector, p, 'canvas');
+                    }
+                    if (!sortRunning) return;
+                }
+            }
+        }
+        drawVectorAndPointers(vector, p, 'canvas');
+    }
+
+    async function selectionSortAndDraw(vector, skip, speed) {
+        const p = { i: 0, j: 0, m: 0 };
+        const size = vector.length;
+        let step = 0;
+        for (; p.i < size; p.i++) {
+            p.m = p.i;
+            for (p.j = p.i; p.j < size; ++p.j) {
+                if (vector[p.j].val < vector[p.m].val)
+                    p.m = p.j;
+                step++;
+                if (step % skip == 0) {
+                    await new Promise(r => setTimeout(r, 1000 / speed));
+                    drawVectorAndPointers(vector, p, 'canvas');
+                }
+                if (!sortRunning) return;
+            }
+            if (vector[p.i].val > vector[p.m].val) {
+                vector[p.i].prevPos = p.i;
+                vector[p.m].prevPos = p.m;
+                [vector[p.i], vector[p.m]] = [vector[p.m], vector[p.i]];
+                vector[p.i].moved = true;
+                vector[p.m].moved = true;
+            }
+        }
+        drawVectorAndPointers(vector, p, 'canvas');
+    }
+
+    async function insertionSortAndDraw(vector, skip, speed) {
+        const p = { i: 0, j: 0 };
+        const size = vector.length;
+        let step = 0;
+        for (p.i = 0; p.i < size - 1; p.i++) {
+            p.j = p.i + 1;
+            while (p.j > 0 && vector[p.j - 1].val > vector[p.j].val) {
+                vector[p.j].prevPos = p.j;
+                vector[p.j - 1].prevPos = p.j - 1;
+                [vector[p.j - 1], vector[p.j]] = [vector[p.j], vector[p.j - 1]];
+                vector[p.j].moved = true;
+                vector[p.j - 1].moved = true;
+                p.j--;
+                step++;
+                if (step % skip == 0) {
+                    await new Promise(r => setTimeout(r, 1000 / speed));
+                    drawVectorAndPointers(vector, p, 'canvas');
+                }
+                if (!sortRunning) return;
+            }
+        }
+        drawVectorAndPointers(vector, p, 'canvas');
+    }
+
+    async function sort(sortFunction) {
+        const speed = parseInt(document.getElementById('speedInput').value);
+        const skip = parseInt(document.getElementById('stepsInput').value);
+        const size = parseInt(document.getElementById('vectorSizeInput').value);
+        sortRunning = true;
+        const vector = setVector(size);
+        if (sortFunction == 'bubbleSortAndDraw')
+            await bubbleSortAndDraw(vector, skip, speed);
+        else if (sortFunction == 'selectionSortAndDraw')
+            await selectionSortAndDraw(vector, skip, speed);
+        else if (sortFunction == 'insertionSortAndDraw')
+            await insertionSortAndDraw(vector, skip, speed);
+        else {
+            alertation('fonction pas valide');
+        }
+    }
+
+    function stopSorting() {
+        sortRunning = false;
+    }
+
+    function reset() {
+        const size = Number(document.getElementById('vectorSizeInput').value);
+        const vector = setVector(size);
+        drawVectorAndPointers(vector, {}, 'canvas');
+    }
+
+    document.getElementById('vectorSizeInput').addEventListener('change', () => {
+        reset();
+    });
+
+    window.onload = () => {
+        reset();
+    };
+
+    function test() {
+        document.getElementById('test').innerText = 'OK SALUT WESH !';
+    }
+
+</script>

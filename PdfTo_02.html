@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF to JPEG Converter</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.14.305/pdf.min.js"></script>
+</head>
+
+<body>
+    <input type="file" id="pdfInput" accept="application/pdf">
+    <input type="text" id="fileNameInput" value="pdf">
+    <p id="status"></p>
+    <button id="downloadAll" style="display:none;">Download All</button>
+
+    <script>
+        async function pdfToJpeg(pdfFile) {
+            try {
+                const fileReader = new FileReader();
+                fileReader.readAsArrayBuffer(pdfFile);
+
+                return new Promise((resolve, reject) => {
+                    fileReader.onload = async function () {
+                        try {
+                            const pdfData = new Uint8Array(this.result);
+                            const pdf = await pdfjsLib.getDocument({ data: pdfData }).promise;
+                            let images = [];
+                            document.getElementById('status').textContent = `Processing ${pdf.numPages} pages...`;
+
+                            for (let i = 1; i <= pdf.numPages; i++) {
+                                const page = await pdf.getPage(i);
+                                const viewport = page.getViewport({ scale: 2 }); // Reduce scale to save memory
+                                const canvas = document.createElement('canvas');
+                                const context = canvas.getContext('2d');
+                                canvas.width = viewport.width;
+                                canvas.height = viewport.height;
+
+                                await page.render({ canvasContext: context, viewport }).promise;
+                                images.push(canvas.toDataURL('image/jpeg', 1)); // Reduce quality to optimize size
+
+                                canvas.remove(); // Free up memory
+                            }
+                            document.getElementById('status').textContent = "Conversion complete.";
+                            resolve(images);
+                        } catch (error) {
+                            reject("Error processing PDF: " + error.message);
+                        }
+                    };
+                    fileReader.onerror = () => reject("Failed to read file.");
+                });
+            } catch (error) {
+                throw new Error("PDF conversion failed: " + error.message);
+            }
+        }
+
+        function downloadImage(dataUrl, filename) {
+            const link = document.createElement('a');
+            link.href = dataUrl;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        document.getElementById('pdfInput').addEventListener('change', async function (event) {
+            const pdfFile = event.target.files[0];
+            if (!pdfFile) return;
+
+            document.getElementById('status').textContent = "Loading PDF...";
+            document.getElementById('downloadAll').style.display = "none";
+
+            try {
+                const images = await pdfToJpeg(pdfFile);
+                images.forEach((imgSrc, index) => {
+                    let img = document.createElement('img');
+                    img.src = imgSrc;
+                    img.style.maxWidth = "100%";
+                    document.body.appendChild(img);
+                });
+
+                document.getElementById('downloadAll').style.display = "block";
+                document.getElementById('downloadAll').onclick = function () {
+                    let fileName = document.getElementById('fileNameInput').value;
+                    images.forEach((imgSrc, index) => {
+                        downloadImage(imgSrc, `${fileName}_${index + 1}.jpg`);
+                    });
+                };
+
+            } catch (error) {
+                document.getElementById('status').textContent = error;
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <title>Math & Prog</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <link rel="stylesheet" href="Math.css">
+    <style>
+        .canvasModulo {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+
+        .memoIn {
+            display: flex;
+            flex-direction: row;
+            gap: 30px;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .col {
+            flex-direction: column;
+        }
+
+        .centered {
+            align-items: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Math et Prog</h1>
+
+    <p>Parallèles entre cours de Math et cours de Prog à la HEIG</p>
+
+    <p>
+        Rejoindre le
+        <a target="_blank" rel="noopener noreferrer" href="https://discord.com/invite/JTHhAkmnhv">
+            serveur Discord de Arthur Bourquin
+        </a>,
+        essentiellement dédié à la HEIG.
+    </p>
+
+
+    <section>
+
+        <h2>Promotions de type en C++</h2>
+
+        <div class="credits">
+            Merci à Fouad Hanna, Bastien Chaudet, Guo Yu Wu, pour l'aide et les vérifications.
+        </div>
+
+        <div class="article">
+            <p>
+                Les promotions de types en C++ garantissent qu'il n'y aura aucune perte de précision lors de la
+                conversion du type d'une variable. Cette conversion — qu'on pourrait appeler "lossless" — n'est pas
+                seulement vraie pour les promotions mais aussi pour les conversions suivantes.
+            </p>
+            <p>
+                Ci-dessous un diagramme de Hasse présentant deux relations entre les types C++. La relation <span
+                    style="color: #28ae7b;"><b>C</span></b> est la <span style="color: #28ae7b;"><b>conversions
+                        garanties sans pertes</span></b> entre deux types. La relation <span
+                    style="color: #6595ed;"><b>P</span></b> est la <span style="color: #6595ed;"><b>promotion de
+                        type</span></b> définie par C++. La relation P est incluse dans la relation C.
+            </p>
+            <div class="latex">
+                \[ \blue{P} \subset \green{C} \]
+            </div>
+            <p>
+                C comme P sont <b>réflexives</b> car pour chaque confrontation d'un type avec lui-même ce type
+                ressort.
+            </p>
+            <p>
+                C comme P sont <b>antisymétriques</b> car si un type l'emporte sur l'autre, alors l'autre ne
+                l'emportera
+                jamais sur le premier.
+            </p>
+            <p>
+                C comme P sont <b>transitives</b> car si a l'emporte sur b et b l'emporte sur c alors a l'emporte
+                sur
+                c.
+            </p>
+            <p>
+                C comme P sont donc des <b>relations d'ordre</b> et peuvent être représentées sous la forme d'un
+                <b>diagramme de Hasse</b>.
+            </p>
+            <p>
+                C comm P sont des <b>relationd d'ordre partiel</b> car dans les deux cas il existe des éléments non
+                comparables.<br>
+                Exemples :<br>
+                - (c, uc) ou n'importe quel type signé et son pendant non signé.<br>
+                - (int, float)<br>
+            </p>
+        </div>
+        <img width="400px" src="https://www.arthurbourquin.ch/OuaisLesMedias/ConversionPromotion_004.png">
+        <p>
+            La relation C peut être décrite ainsi :
+        </p>
+        <div class="latex">
+            \[ \begin{aligned}
+            & T_n = T_{\mathbb{N}} \cup T_{\mathbb{R}} \\[1em]
+            & \green{C} \subseteq T^2 \\[1em]
+            & T_n = \text{type nombre,} ~~ T_{\mathbb{N}} = \text{type entier,} ~~ T_{\mathbb{R}} = \text{type réel}
+            \end{aligned} \]
+        </div>
+        <div class="latex">
+            <table class="latexTableBofBof invisibleTable">
+                <tr>
+                    <td rowspan="3">\[ a \green{C} b ~~ \Leftrightarrow ~~ \]</td>
+                    <td rowspan="3">
+                        \[ \begin{aligned}
+                        \left\{ \begin{array}{ll}
+                        \\[5em] \\
+                        \end{array} \right.
+                        \end{aligned} \]
+                    </td>
+                    <td rowspan="2">
+                        \[ a_{max} \le b_{max} \\et\\ a_{min} \ge b_{min} \]
+                    </td>
+                    <td rowspan="2">
+                        \[ \begin{aligned}
+                        \left\{ \begin{array}{ll}
+                        \\[2em] \\
+                        \end{array} \right.
+                        \end{aligned} \]
+                    </td>
+                    <td>\[ \text{si} \quad (a, \; b) \; \in \; T_{\mathbb{N}}^2 \]</td>
+                </tr>
+                <tr>
+                    <td>\[ \text{si} \quad (a, \; b) \; \in \; T_{\mathbb{R}}^2 \]</td>
+                </tr>
+                <tr>
+                    <td>\[ a_{bits} \le b_{mant} + 1 \]</td>
+                    <td></td>
+                    <td>\[ \text{si} \quad (a, \; b) \; \in \; T_{\mathbb{N}} \times T_{\mathbb{R}} \]</td>
+                </tr>
+            </table>
+        </div>
+        <br>
+
+        <p>Exemples</p>
+
+        <div class="latex">
+            \[ \begin{aligned}
+            (short) ~~ & R ~~ (float) & 16 & \lt 23 + 1 \\
+            (int) ~~ & \cancel{R} ~~ (float) & 32 & \gt 23 + 1 \\
+            (int) ~~ & R ~~ (double) & 32 & \lt 53 + 1 \\
+            (long ~~ long ~~ int) ~~ & \cancel{R} ~~ (double) & 64 & \gt 23 + 1 \\
+            \end{aligned} \]
+        </div>
+        <p>
+            <a href="https://chatgpt.com/share/675da44b-0d48-8004-8ce3-cd7362e7f66f">Explications
+                avec GPT</a>
+        </p>
+        <p>
+            Le type <b>long int</b> est hors du diagramme car il est identique à <b>int</b>
+            ou <b>long long int</b> selon les systèmes.
+            Il en va de même pour <b>unsigned long int</b>.<br>
+            Le type <b>long double</b> aussi est différent selon les systèmes.
+        </p>
+        <table class="conversionTable" style="color: #28ae7b;">
+            <tr>
+                <td></td>
+                <td>b</td>
+                <td>uc</td>
+                <td>c</td>
+                <td>us</td>
+                <td>s</td>
+                <td>ui</td>
+                <td>i</td>
+                <td>ull</td>
+                <td>ll</td>
+                <td>f</td>
+                <td>d</td>
+            </tr>
+            <tr>
+                <td>b</td>
+                <td>1</td>
+                <td>1</td>
+                <td>1</td>
+                <td>1</td>
+                <td>1</td>
+                <td>1</td>
+                <td style="color: #6595ed;">1</td>
+                <td>1</td>
+                <td>1</td>
+                <td>1</td>
+                <td>1</td>
+            </tr>
+            <tr>
+                <td>uc</td>
+                <td></td>
+                <td>1</td>
+                <td></td>
+                <td>1</td>
+                <td>1</td>
+                <td>1</td>
+                <td style="color: #6595ed;">1</td>
+                <td>1</td>
+                <td>1</td>
+                <td>1</td>
+                <td>1</td>
+            </tr>
+            <tr>
+                <td>c</td>
+                <td></td>
+                <td></td>
+                <td>1</td>
+                <td></td>
+                <td>1</td>
+                <td>1</td>
+                <td style="color: #6595ed;">1</td>
+                <td>1</td>
+                <td>1</td>
+                <td>1</td>
+                <td>1</td>
+            </tr>
+            <tr>
+                <td>us</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>1</td>
+                <td></td>
+                <td>1</td>
+                <td style="color: #6595ed;">1</td>
+                <td>1</td>
+                <td>1</td>
+                <td>1</td>
+                <td>1</td>
+            </tr>
+            <tr>
+                <td>s</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>1</td>
+                <td></td>
+                <td style="color: #6595ed;">1</td>
+                <td>1</td>
+                <td>1</td>
+                <td>1</td>
+                <td>1</td>
+            </tr>
+            <tr>
+                <td>ui</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>1</td>
+                <td></td>
+                <td>1</td>
+                <td>1</td>
+                <td></td>
+                <td>1</td>
+            </tr>
+            <tr>
+                <td>i</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>1</td>
+                <td></td>
+                <td>1</td>
+                <td></td>
+                <td>1</td>
+            </tr>
+            <tr>
+                <td>ull</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>ll</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>1</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>f</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>1</td>
+                <td style="color: #6595ed;">1</td>
+            </tr>
+            <tr>
+                <td>d</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>1</td>
+            </tr>
+        </table>
+        </div>
+    </section>
+
+
+    <section>
+        <h2>Modulo(s)</h2>
+
+        <div class="rowCentered">
+            <div class="memoCard">
+                <div class="memoIn">
+                    <div class="flex col centered">
+                        <span class="memoTitle">(Floored) Modulo in \( \mathbb{N} \)</span>
+                        \[
+                        \blue{ f(x) } \quad=\quad
+                        x \text{ mod } \orange{m} \quad=\quad
+                        k \orange{m} + r \\[1em]
+                        \gray { m \neq 0 \quad r \geq 0 }
+                        \]
+                    </div>
+                    <canvas class="canvasModulo" id="canvasModuloN1"></canvas>
+                    <canvas class="canvasModulo" id="canvasModuloN2"></canvas>
+                </div>
+            </div>
+            <div class="memoCard">
+                <div class="memoIn">
+                    <div class="flex col centered">
+                        <span class="memoTitle">Floored Modulo in \( \mathbb{R} \)</span>
+                        \[
+                        \blue{ f(x) } \quad=\quad
+                        x \text{ mod } \orange{m} \quad=\quad
+                        x - \left\lfloor \frac{x}{\orange{m}} \right\rfloor \orange{m} \\[1em]
+                        \gray { m \neq 0 }
+                        \]
+                    </div>
+                    <canvas class="canvasModulo" id="canvasFlooredModulo1"></canvas>
+                    <canvas class="canvasModulo" id="canvasFlooredModulo2"></canvas>
+                </div>
+            </div>
+            <div class="memoCard">
+                <div class="memoIn">
+                    <div class="flex col centered">
+                        <span class="memoTitle">Truncated Modulo in \( \mathbb{R} \)</span>
+                        \[
+                        \blue{ f(x) } \quad=\quad
+                        x \text{ mod } \orange{m} \quad=\quad
+                        x - \left\lfloor \frac{|x|}{\orange{m}} \right\rfloor \frac{x}{|x|} ~ \orange{m} \\[1em]
+                        \gray{ m \neq 0 \quad x \neq 0 }
+                        \]
+                    </div>
+                    <canvas class="canvasModulo" id="canvasTruncatedModulo"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="memoCard" style="font-size: larger;">
+            <p>
+                Floored modulo : le <b>modulus</b> donne le signe
+            </p>
+            <p>
+                Truncated modulo : le <b>modulé</b> donne le signe
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <h2>Logarithme</h2>
+        <h3>"log ≠ log"</h3>
+        <p>
+            Implicitement, en mathématiques, un logarithme est en base <b>10</b>, alors qu'en
+            programmation, il est
+            en
+            base <i><b>e</b></i>.
+        </p>
+        <div class="row">
+            <div class="box">
+                <b>Mathématiques</b><br>
+                \[ \begin{aligned}
+                & log(a) & = \quad & log_{10}(a) \\[1em]
+                & ln(a) & = \quad & log_e(a) \\
+                \end{aligned} \]
+            </div>
+            <div class="box">
+                <b>Programmation</b><br><br>
+                <table class="mono invisibleTable">
+                    <tr>
+                        <td>log(a)</td>
+                        <td>=</td>
+                        <td>logarithme naturel de a</td>
+                    </tr>
+                    <tr>
+                        <td>log10(a)</td>
+                        <td>=</td>
+                        <td>logarithme en base 10 de a</td>
+                    </tr>
+                    <tr>
+                        <td>log2(a)</td>
+                        <td>=</td>
+                        <td>logarithme en base 2 de a</td>
+                    </tr>
+                </table>
+                <br>
+                Du moins dans la plupart des languages dont C++, JavaScript et Python.
+            </div>
+        </div>
+    </section>
+
+
+    <h2>Propositions d'exercices</h2>
+
+    <h3>Attention, certains exercices sont satyriques.</h3>
+
+    <section>
+        <h2>Rotation 2D</h2>
+        <h3 class="Math">Math : trigo</h3>
+        <div class="article">
+            <p>
+                Faire Burner une image.
+            </p>
+            <p>
+                1. En faisant une opération sur les coordonnées de l'image, la faire Burner d'un
+                angle arbitraire.
+            </p>
+            <p>
+                2. Ajouter un point pour le centre auBur duquel l'image Burne.
+            </p>
+        </div>
+        <div class="latex">
+            \[ \begin{aligned}
+            & \text{Formules à trouver :} \\[1em]
+            & \text{Point en coordonnées cartésiennes : } \\
+            & C(x, ~ y) \\
+            & \text{Point en coordonnées polaires : } \\
+            & P(\theta, ~ r) \\
+            \\
+            & \text{Conversion cart. à pol. :} \\
+            & \theta = (at2(x, ~ y)) \\
+            & r = \sqrt{x^2 + y^2} \\
+            \\
+            & \text{Conversion pol. à cart. :} \\
+            & x = cos(\theta) \cdot r \\
+            & y = sin(\theta) \cdot r \\
+            \\
+            & \text{Ajout de l'angle arbitraire (paramètre) :} \\
+            & x = cos(\theta \orange{+ \alpha}) \cdot r \\
+            & y = sin(\theta \orange{+ \alpha}) \cdot r \\
+            \\
+            & \text{Nouvelle coordonnée (cartésienne) :} \\
+            & C_2(x_2, ~ y_2) \\
+            & x_2 = cos(\theta + \alpha) \cdot r \\
+            & y_2 = sin(\theta + \alpha) \cdot r \\
+            \\
+            & \text{Formule intermédiaire :} \\
+            & x_2 = cos((at2(x, ~ y)) + \alpha) \cdot \sqrt{x^2 + y^2} \\
+            & y_2 = sin((at2(x, ~ y)) + \alpha) \cdot \sqrt{x^2 + y^2} \\
+            \\
+            & at2() = {...} \\
+            \\
+            & \text{Substitution / simplification :} \\
+            \\
+            & x_2 = cos(\theta + \alpha) \cdot r \\
+            & y_2 = sin(\theta + \alpha) \cdot r \\
+            \\
+            & \green{sin(\alpha + \beta) = cos(\alpha)sin(\beta) + sin(\alpha)cos(\beta)} \\
+            & \green{cos(\alpha + \beta) = cos(\alpha)cos(\beta) - sin(\alpha)sin(\beta)} \\
+            \\
+            & x_2 = (cos(\theta)cos(\alpha) - sin(\theta)sin(\alpha)) \cdot r \\
+            & y_2 = (cos(\theta)sin(\alpha) + sin(\theta)cos(\alpha)) \cdot r \\
+            \\
+            & x_2 = r \cdot cos(\theta) \cdot cos(\alpha) ~~ - ~~ r \cdot sin(\theta) \cdot
+            sin(\alpha) \\
+            & y_2 = r \cdot cos(\theta) \cdot sin(\alpha) ~~ + ~~ r \cdot sin(\theta) \cdot
+            cos(\alpha) \\
+            \\
+            & \text{Formule finale :} \\
+            & x_2 = x \cdot cos(\alpha) - y \cdot sin(\alpha) \\
+            & y_2 = x \cdot sin(\alpha) + y \cdot cos(\alpha) \\
+            \\
+            & \text{Formule avec l'origine :} \\
+            & O(x_o, ~ y_o) \\
+            & x_2 = (x - x_o) \cdot cos(\alpha) - (y - y_o) \cdot sin(\alpha) + x_o \\
+            & y_2 = (x - x_o) \cdot sin(\alpha) + (y - y_o) \cdot cos(\alpha) + y_o \\
+            \\
+            \end{aligned} \]
+        </div>
+    </section>
+
+    <section>
+        <h2>La bouteille</h2>
+        <h3 class="MathD">Math D : séries</h3>
+        <div class="article">
+            <p>
+                La HEIG-VD doit remplir une bouteille d'un litre avec 1,1 litre d'eau.
+            </p>
+            <p>
+                Elle fait appel à un expert rémunéré 1'000 CHF/jour. Cet expert ne parvient pas
+                à trouver de
+                solution,
+                si bien qu'un nouvel expert est engagé pour le lendemain (jour ouvré), rémunéré
+                15% plus que le
+                premier.
+            </p>
+            <p>
+                Chaque jour, un nouvel expert est ajouté au projet avec un salaire de 15%
+                suppérieur au
+                précédent.
+            </p>
+            <p>
+                Quel sera le coût Btal pour la HEIG-VD au bout d'une année (240 jours ouvrés) ?
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <h2>Sommes</h2>
+        <h3 class="Prog">Prog : fonction récursive ?</h3>
+        <h3 class="MathD">Math D : Séries</h3>
+        <br>
+        <p>
+            Implémenter un script qui teste les égalités suivantes sur 1000 itérations avec
+            des nombres
+            aléaBires.
+            \[
+            \sum_{k \in K} (a_k + b_k)
+            ~~ = ~~
+            \sum_{k \in K} (a_k) ~ + ~ \sum_{k \in K} (b_k)
+            \]
+            et
+            \[
+            \sum_{a = b}^c \sum_{x = y}^z (a_{ij})
+            ~~ = ~~
+            \sum_{x = y}^z \sum_{a = b}^c (a_{ij})
+            \]
+        </p>
+    </section>
+
+    <section>
+        <h2>Labo 02 - Temps de trajet</h2>
+        <h3 class="Prog">Prog : Bases</h3>
+        <h3 class="Math">Math : Dérivées, optimisation</h3>
+
+        <div class="article">
+            <p>
+                Implémenter une fonction qui optimise le temps de parcours d'un robot
+                devant aller récupérer un
+                objet
+                sur un terrain But en pouvant emprunter une route sur une distance
+                arbitraire.
+            </p>
+            <p>
+                La route est droite et le robot est dessus au début.
+            </p>
+        </div>
+        <p>
+            1. Trouver et implémenter la fonction reBurnant le temps de trajet du robot
+            à l'objet :
+        </p>
+        <div class="latex">
+            \[ \begin{aligned}
+            &&& \text{Paramètres :} \\
+            \\
+            && D_x : ~~ & \text{Distance du robot au point de la route le plus proche de
+            l'objet} \\
+            && D_y : ~~ & \text{Distance minimale de l'objet à la route} \\
+            && v_r : ~~ & \text{Vitesse du robot sur la route} \\
+            && v_t : ~~ & \text{Vitesse du robot sur le terrain} \\
+            && d_r : ~~ & \text{Distance parcourue sur la route} \\
+            && d_t : ~~ & \text{Distance parcourue sur le terrain} \\
+            \\
+            &&& \text{Inconnues :} \\
+            \\
+            && d_r : ~~ & \text{Distance parcourue sur la route} \\
+            && d_t : ~~ & \text{Distance parcourue sur le terrain} \\
+            \\
+            && d_x (=d_t) : ~~ & \text{distance à laquelle le robot quitte la route pour
+            emprunter le terrain} \\
+            \\
+            &&& \text{Formules :} \\
+            \\
+            &&& \text{Temps de parcours :}~~ f(d_x) = \frac{d_x}{v_r} + \frac{d_t}{v_t}
+            \\\\
+            &&& \text{Distance parcourue sur le terrain :}~~ d_t = \sqrt{(D_x - d_x)^2 +
+            D_y^2} \\\\
+            &&& \text{Temps de parcours :}~~ f(d_x) = \frac{d_x}{v_r} + \frac{\sqrt{(D_x
+            - d_x)^2 + D_y^2}}{v_t} \\
+            \end{aligned} \]
+        </div>
+        <p>
+            2. Trouver et implémenter la fonction d'optimisation,
+            soit la fonction qui reBurne la distance optimale à laquelle le robot doit
+            quitter la route :
+        <div class="latex">
+            \[
+            \text{Dérivée (pour extrémum) :} \\[2em]
+            f'(d_x) = \frac{1}{v_r} - \frac{D_x - d_x}{v_t \sqrt{(D_x - d_x)^2 + D_y^2}}
+            \\[4em]
+            d_x ~ \text{tel que la dérivée } f'(x) = 0 ~~ \text{(minimum)} \\[2em]
+            d_x = D_x - \sqrt{\frac{D_y^2}{(\frac{v_r}{v_t})^2 - 1} }
+            \]
+        </div>
+        </p>
+    </section>
+
+
+
+    <script>
+
+        const canvasSize = 200;
+        const p = 9;
+
+        const latexColors = {
+            red: '#e00030',
+            green: '#28ae7b',
+            blue: '#6595ed',
+            orange: '#ffa502',
+            violet: '#9d39be',
+            gray: '#808080',
+            pink: '#ff00af'
+        };
+
+
+        function drawAxes(ctx) {
+            ctx.strokeStyle = '#444';
+            ctx.beginPath();
+            ctx.moveTo(100, 0);
+            ctx.lineTo(100, 200);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(0, 100);
+            ctx.lineTo(200, 100);
+            ctx.stroke();
+        }
+
+        function x(coord) {
+            return (coord + p / 2) * canvasSize / p;
+        }
+
+        function y(coord) {
+            return canvasSize - (coord + p / 2) * canvasSize / p;
+        }
+
+        function dot(ctx, coord, style, color) {
+
+            ctx.lineWidth = 1.5;
+
+            ctx.strokeStyle = ctx.fillStyle = color;
+
+            ctx.beginPath();
+            ctx.arc(x(coord[0]), y(coord[1]), 4, 0, Math.PI * 2);
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.fill();
+            ctx.globalCompositeOperation = 'source-over';
+            if (style === 'fill')
+                ctx.fill();
+            else if (style === 'stroke')
+                ctx.stroke();
+            else
+                ;
+        }
+
+        function line(ctx, A, B, AStyle, BStyle, color) {
+
+            ctx.lineWidth = 1.5;
+
+            ctx.fillStyle = ctx.strokeStyle = color;
+
+            ctx.beginPath();
+            ctx.moveTo(x(A[0]), y(A[1]));
+            ctx.lineTo(x(B[0]), y(B[1]));
+            ctx.stroke();
+
+            if (AStyle !== 'no')
+                dot(ctx, A, AStyle, color);
+
+            if (BStyle !== 'no')
+                dot(ctx, B, BStyle, color);
+
+        }
+
+        let canvas = document.getElementById('canvasFlooredModulo1');
+        let ctx = canvas.getContext('2d');
+
+
+        // BEGIN drawing in canvas
+
+        canvas = document.getElementById('canvasModuloN1');
+        canvas.width = canvasSize;
+        canvas.height = canvasSize;
+
+        ctx = canvas.getContext('2d');
+
+        drawAxes(ctx);
+        ctx.setLineDash([7, 5]);
+        line(ctx, [-10, 2], [10, 2], 'no', 'no', latexColors.orange);
+        ctx.setLineDash([]);
+
+        for (let i = 0; i < 10; ++i) {
+            dot(ctx, [-6 + i * 2, 0], 'fill', latexColors.blue)
+            dot(ctx, [-5.5 + i * 2, 0.5], 'fill', latexColors.blue)
+            dot(ctx, [-5 + i * 2, 1], 'fill', latexColors.blue)
+            dot(ctx, [-4.5 + i * 2, 1.5], 'fill', latexColors.blue)
+        }
+
+        canvas = document.getElementById('canvasModuloN2');
+        canvas.width = canvasSize;
+        canvas.height = canvasSize;
+
+        ctx = canvas.getContext('2d');
+
+        drawAxes(ctx);
+        ctx.setLineDash([7, 5]);
+        line(ctx, [-10, -2], [10, -2], 'no', 'no', latexColors.orange);
+        ctx.setLineDash([]);
+
+        for (let i = 0; i < 10; ++i) {
+            dot(ctx, [-6 + i * 2, -2], 'fill', latexColors.blue)
+            dot(ctx, [-5.5 + i * 2, -1.5], 'fill', latexColors.blue)
+            dot(ctx, [-5 + i * 2, -1], 'fill', latexColors.blue)
+            dot(ctx, [-4.5 + i * 2, -0.5], 'fill', latexColors.blue)
+        }
+
+        canvas = document.getElementById('canvasFlooredModulo1');
+        canvas.width = canvasSize;
+        canvas.height = canvasSize;
+
+        ctx = canvas.getContext('2d');
+
+        drawAxes(ctx);
+        ctx.setLineDash([7, 5]);
+        line(ctx, [-10, 2], [10, 2], 'no', 'no', latexColors.orange);
+        ctx.setLineDash([]);
+
+        for (let i = 0; i < 6; ++i) {
+            line(ctx, [i * 2 - 6, 0], [i * 2 - 4, 2], 'fill', 'stroke', latexColors.blue);
+        }
+
+        canvas = document.getElementById('canvasFlooredModulo2');
+        canvas.width = canvasSize;
+        canvas.height = canvasSize;
+
+        ctx = canvas.getContext('2d');
+
+        drawAxes(ctx);
+        ctx.setLineDash([7, 5]);
+        line(ctx, [-10, -2], [10, -2], 'no', 'no', latexColors.orange);
+        ctx.setLineDash([]);
+
+        for (let i = 0; i < 6; ++i) {
+            line(ctx, [i * 2 - 6, -2], [i * 2 - 4, 0], 'fill', 'stroke', latexColors.blue);
+        }
+
+        canvas = document.getElementById('canvasTruncatedModulo');
+        canvas.width = canvas.height = canvasSize;
+        ctx = canvas.getContext('2d');
+
+        drawAxes(ctx);
+        ctx.setLineDash([7, 5]);
+        ctx.globalAlpha = 0.25;
+        line(ctx, [-10, -2], [10, -2], 'no', 'no', latexColors.orange);
+        ctx.globalAlpha = 1;
+        line(ctx, [-10, 2], [10, 2], 'no', 'no', latexColors.orange);
+        ctx.setLineDash([]);
+
+        line(ctx, [-6, -2], [-4, 0], 'fill', 'stroke', latexColors.blue);
+        line(ctx, [-4, -2], [-2, 0], 'fill', 'stroke', latexColors.blue);
+        line(ctx, [-2, -2], [2, 2], 'fill', 'stroke', latexColors.blue);
+        line(ctx, [2, 0], [4, 2], 'fill', 'stroke', latexColors.blue);
+        line(ctx, [4, 0], [6, 2], 'fill', 'stroke', latexColors.blue);
+        dot(ctx, [0, 0], 'fill', latexColors.green);
+
+
+    </script>
+</body>

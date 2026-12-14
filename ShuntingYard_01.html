@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <title>Math</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <link rel="stylesheet" href="Math.css">
+    <style>
+        .middleContainer {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .stackContainer {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stack {
+            display: flex;
+            gap: 5px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 5px;
+            font-weight: 700;
+        }
+
+        .token,
+        .activeToken {
+            height: 24px;
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .activeToken {
+            color: var(--tc3-yellow);
+            border-color: var(--tc3-yellow);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="middleContainer">
+        <textarea id="rawExpTextarea">(1.2+2.3)*3</textarea>
+        <div class="stackContainer">
+            Expression :
+            <span class="stack" id="expSpan"></span>
+        </div>
+        <div>
+            <button onclick="expToPostfixStep()">Expression to postfix: 1 step</button>
+            <button onclick="expToPostfix()">Expression to postfix: All</button>
+        </div>
+        <div class="stackContainer">
+            Operators :
+            <span class="stack" id="opSpan"></span>
+        </div>
+        <div class="stackContainer">
+            Postfix expression :
+            <span class="stack" id="outSpan"></span>
+        </div>
+        <button onclick="postfixEvaluation()">Postfix Evaluation</button>
+        <div class="stackContainer">
+            temp for evaluation :
+            <span class="stack" id="tmpSpan"></span>
+        </div>
+        <div class="stackContainer">
+            result :
+            <span class="stack" id="resultSpan"></span>
+        </div>
+        <div class="stackContainer">
+            <button onclick="test()">test</button>
+            test :
+            <span id="test">test</span>
+        </div>
+    </div>
+    <script>
+        let rawExp = document.getElementById('rawExpTextarea').value;
+        const exp = [];
+        const op = [];
+        const out = [];
+        const tmp = [];
+        const result = [];
+
+        function isNum(char) {
+            if (typeof char === 'string' && char.length === 1)
+                return /^\d$/.test(char) || char === '.';
+            else
+                return false;
+        }
+
+        function isOp(char) {
+            if (typeof char === 'string' && char.length === 1)
+                return char === '+' ||
+                    char === '-' ||
+                    char === '*' ||
+                    char === '/' ||
+                    char === '%' ||
+                    char === '^';
+            else
+                return false;
+        }
+
+        function isSymbol(char) {
+            const validSymbols = ['+', '-', '*', '/', '%', '^', '(', ')'];
+            return typeof char === 'string' && char.length === 1 &&
+                validSymbols.includes(char);
+        }
+
+        function displayTokens(elementId, tokenArray, reversed = false) {
+            const tokenArray_ = reversed ? [...tokenArray].reverse() : tokenArray;
+            const elm = document.getElementById(elementId);
+            elm.innerHTML = '';
+            if (tokenArray_.length == 0) {
+                const cur = document.createElement('span');
+                cur.className = 'token';
+                cur.innerText = '';
+                elm.appendChild(cur);
+            } else {
+                for (let i = 0; i < tokenArray_.length; ++i) {
+                    const cur = document.createElement('span');
+                    if ((i === tokenArray_.length - 1) && (!reversed) ||
+                        ((i === 0) && (reversed))) {
+                        cur.className = 'activeToken';
+                    } else {
+                        cur.className = 'token';
+                    }
+                    cur.innerText = tokenArray_[i];
+                    elm.appendChild(cur);
+                }
+            }
+        }
+
+        function expToTokens() {
+            const rawExpTextarea = document.getElementById('rawExpTextarea');
+            rawExp = rawExpTextarea.value.split('');
+            const expSpan = document.getElementById('expSpan');
+
+            exp.length = 0;
+            while (rawExp.length !== 0) {
+                let c = rawExp[rawExp.length - 1];
+                if (isNum(c)) {
+                    let number = "";
+                    while (isNum(c)) {
+                        number += rawExp.pop();
+                        c = rawExp[rawExp.length - 1];
+                    }
+                    number = number.split('').reverse().join('');
+                    exp.push(parseFloat(number));
+                } else if (isSymbol(c)) {
+                    exp.push(rawExp.pop());
+                } else {
+                    rawExp.pop();
+                }
+            }
+            update();
+        }
+
+        function associativeType(x) {
+            if (x === '+' || x === '-' || x === '*' || x === '%' || x === '%')
+                return 'left';
+            else if (x === '^')
+                return 'right';
+            else
+                return 'undefined';
+        }
+
+        function pre(x) {
+            if (x === '^')
+                return 2;
+            if (x === '*' || x === '/' || x === '%')
+                return 1;
+            if (x == '+' || x === '-')
+                return 0;
+            else return -1;
+        }
+
+        function expToPostfixStep() {
+            if (exp.length != 0) {
+                const t = exp[exp.length - 1];
+                if (typeof t === 'number')
+                    out.push(exp.pop());
+                else if (isOp(t)) {
+                    const op_ = op[op.length - 1];
+                    while (op.length != 0 && isOp(op[op.length - 1]) &&
+                        pre(op_) > pre(t) || pre(op_) === pre(t) && associativeType(t) === 'left')
+                        out.push(op.pop());
+                    op.push(exp.pop());
+                } else if (t === '(') {
+                    op.push(exp.pop());
+                } else if (t === ')') {
+                    while (op[op.length - 1] != '(')
+                        out.push(op.pop());
+                    op.pop();
+                    exp.pop();
+                }
+            } else {
+                if (op.length != 0)
+                    out.push(op.pop());
+            }
+            update();
+        }
+
+        function expToPostfix() {
+            while (exp.length != 0 || op.length != 0)
+                expToPostfixStep();
+        }
+
+        function postfixEvaluation() {
+
+        }
+
+        document.getElementById('rawExpTextarea').addEventListener('input', expToTokens);
+
+        expToTokens();
+
+        function test() {
+            out.push(exp.pop());
+            update();
+        }
+
+        function update() {
+            displayTokens('expSpan', exp, true);
+            displayTokens('opSpan', op);
+            displayTokens('outSpan', out);
+            displayTokens('tmpSpan', tmp);
+            displayTokens('resultSpan', result);
+        }
+
+    </script>
+</body>

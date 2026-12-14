@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<head>
+    <title>Corner Pin</title>
+    <style>
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            color: #ddd;
+            background-color: #222;
+        }
+
+        #canvaseContainer {
+            width: 300px;
+            height: 300px;
+        }
+
+        canvas { border: 1px solid #444; }
+
+        #pins,
+        #srcImg,
+        #destImg {
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        #pins    {z-index: 2;}
+        #destImg {z-index: 1;}
+        #srcImg  {z-index: 0;}
+    </style>
+</head>
+
+<body>
+
+    <div id="canvaseContainer">
+        <canvas id="pins"     width="256" height="256"></canvas>
+        <canvas id="destImg"  width="256" height="256"></canvas>
+        <canvas id="srcImg"   width="256" height="256"></canvas>
+    </div>
+    <textarea id="sourceImagePath">StreetSign.jpg</textarea>
+
+    <script src="matrix.js"></script>
+    <script src="transform2D.js"></script>
+    <script src="gaussjordan.js"></script>
+    <script src="homography.js"></script>
+    <script src="cornerpin.js"></script>
+    <script src="draw.js"></script>
+    <script>
+
+        // canvases
+        const canvases = {
+            pins    : document.getElementById("pins"),
+            destImg : document.getElementById("destImg"),
+            srcImg  : document.getElementById("srcImg")
+        }
+        // pins
+        const pins = {
+            from : [{x : 48, y : 32}, {x : 198, y : 77}, {x : 208, y : 217}, {x : 56, y : 178}],
+            to   : [{x : 0, y : 0}, {x : 256, y : 0}, {x : 256, y : 256}, {x : 0, y : 256}],
+        }
+        const input = { mouseX: 0 , mouseY: 0 , isMouseDown: false};
+        const sprite = { activePin: undefined , isDragging: false , dragOffset: {x: 0, y: 0} };
+
+        // source image
+        const sourceImage = new Image();
+        sourceImage.onload = () => {
+            const cvs = canvases.srcImg;
+            const ctx = cvs.getContext('2d');
+            ctx.drawImage(sourceImage,0,0,cvs.width,cvs.height);
+        }
+        sourceImage.crossOrigin = "anonymous";
+        sourceImage.src = document.getElementById("sourceImagePath").value
+
+        // program
+
+        function draw() {
+            drawPins(canvases.pins,pins)
+            cornerPin(canvases.srcImg, canvases.destImg, pins);
+        }
+
+        function setup(pinCanvas) {
+            function detectHoverdPin(x,y) {
+                const tolerance = 10;
+                for(const set in pins)
+                    for(const pin of pins[set]) {
+                        const dx = pin.x - x;
+                        const dy = pin.y - y;
+                        const inX = Math.abs(dx) < tolerance
+                        const inY = Math.abs(dy) < tolerance
+                        if(inX && inY)
+                            return pin;
+                    }
+                    return undefined;
+            }
+            pinCanvas.addEventListener("mousemove", e => {
+                const rect =pinCanvas.getBoundingClientRect();
+                input.mouseX = e.clientX - rect.left;
+                input.mouseY = e.clientY - rect.top;
+            });
+            pinCanvas.addEventListener("mousedown", () => {
+                input.isMouseDown = true;
+                sprite.activePin = detectHoverdPin(input.mouseX, input.mouseY);
+                if(sprite.activePin) {
+                    sprite.isDragging = true;
+                    sprite.dragOffset.x = sprite.activePin.x - input.mouseX;
+                    sprite.dragOffset.y = sprite.activePin.y - input.mouseY;
+                }
+            });
+            window.addEventListener("mouseup", () => {
+                input.isMouseDown = false;
+                sprite.isDragging = false;
+                sprite.activePin = undefined;
+            });
+        }
+
+        function updatePin() {
+            if(sprite.isDragging && sprite.activePin) {
+                sprite.activePin.x = input.mouseX + sprite.dragOffset.x;
+                sprite.activePin.y = input.mouseY + sprite.dragOffset.y;
+            }
+        }
+
+        function run() {
+            updatePin();
+            draw();
+            requestAnimationFrame(run);
+        }
+
+        setup(canvases.pins);
+        run();
+
+    </script>
+</body>

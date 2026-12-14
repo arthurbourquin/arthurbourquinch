@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css" integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+        <script
+            defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+            integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+            crossorigin="anonymous">
+        </script>
+        <script
+            defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+            integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI"
+            crossorigin="anonymous"
+            onload="renderMathInElement(document.body, {
+                output: 'html'
+            });">
+        </script>
+        <title>Globe projection conversion</title>
+        <style>
+            body {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                font-family: Roboto Slab, 'Arial';
+                font-weight: 300;
+                color: #ddd;
+                background-color: #111;
+                font-size: 12px;
+                padding: 16px;
+            }
+            b { font-weight: 900; }
+            .gap20 {height: 20px;}
+            .gap40 {height: 40px;}
+
+            label {
+                font-weight: 600;
+            }
+
+            .separation {
+                padding: 2px;
+                background-color: #444;
+                border-radius: 10px;
+            }
+
+            canvas {
+                width: 100%;
+                border: 1px dashed #ddd;
+            }
+
+            #map_Div {
+                display: flex;
+                flex-direction: row;
+                flex-wrap: nowrap;
+                align-items: flex-start;
+            }
+
+            .flexRow,
+            .flexCol {
+                display: flex;
+                gap: 5px;
+            }
+            .flexRow {
+                flex-direction: row;
+                align-items: center;
+            }
+            .flexCol {
+                flex-direction: column;
+            }
+            .flexColCenter {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+
+            select, button, input {
+                background: #222;
+                color: #ddd;
+                border: 1px solid #555;
+                padding: 4px 8px;
+                font-family: inherit;
+                font-size: 12px;
+                cursor: pointer;
+            }
+            input[type="number"] {
+                width: 50px;
+                text-align: center;
+            }
+ 
+            button:hover { background: #333; }
+ 
+            #status_Dsp {
+                font-family: 'Roboto Mono', monospace;
+                font-size: 11px;
+                color: #aaa;
+                min-height: 16px;
+            }
+            #progress_Dsp {
+                width: 0%;
+                height: 4px;
+                background: #5af;
+                transition: width 0.1s;
+            }
+            #progress_Div {
+                width: 100%;
+                background: #333;
+                display: none;
+            }
+ 
+            #controlsTable {
+                width: fit-content;
+            }
+            #controlsTable th,
+            #controlsTable td  {
+                padding: 0;
+            }
+            #controlsTable th {
+                background-color: #333;
+            }
+ 
+            .bloc {
+                background-color: #222;
+                border: 1px solid #444;
+                width: fit-content;
+            }
+
+            table {
+                border-collapse: collapse;
+            }
+            th, td {
+                border: 1px solid #444;
+                padding: 10px;
+                text-align: center;
+            }
+            th {
+                font-weight: bold;
+            }
+
+            #formulas_Div {
+                display: flex;
+                flex-direction: column;
+                gap: 40px;
+            }
+
+            #offCanvases_Div {
+                display: flex;
+                flex-direction: row;
+                flex-wrap: nowrap;
+                justify-content: space-between;
+            }
+            .labelCanvas {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                width: 20%;
+            }
+
+            .hollowTable {
+                border-collapse: collapse;
+                border: none;
+            }
+            .hollowTable td,
+            .hollowTable th {
+                border: none;
+                padding: 10px;
+                vertical-align: top;
+                text-align: left;
+            }
+            .hollowTable {
+                background: transparent;
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <input id="sourceImg_Inp" type="file" accept="image/*">
+
+        <div class="flexRow">
+            <label> Width (pixels) </label>
+            <input id="sourceImageSize_Inp" type="number" min="1" value="1000" step="1">
+            <button id="sourceImageSizeReset_Btn">Reset</button>
+        </div>
+        <div class="flexRow">
+            <label> Source Offset (%) </label>
+            <span class="separation"></span>
+            <label> x </label>
+            <input id="offsetX_Inp" type="number" value="0">
+            <span class="separation"></span>
+            <label> y </label>
+            <input id="offsetY_Inp" type="number" value="0">
+            <span class="separation"></span>
+            <button id="offsetReset_Btn">Reset</button>
+        </div>
+        <table id="controlsTable">
+            <tr>
+                <td colspan="3">
+                    <label> Source Crop (%) </label>
+                </td>
+            </tr>
+            <tr>
+                <td></td>
+                <td><input id="sourceImageCroppingTop_Inp" type="number" value="0"></td>
+                <td></td>
+                <th><input id="sourceImageCustomColorFill_Inp" type="color"></th>
+                <td></td>
+            </tr>
+            <tr>
+                <td><input id="sourceImageCroppingLeft_Inp" type="number" value="0"></td>
+                <td><button id="sourceImageCroppingReset_Btn">Reset</button></td>
+                <td><input id="sourceImageCroppingRight_Inp" type="number" value="0"></td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr>
+                <td></td>
+                <td><input id="sourceImageCroppingBottom_Inp" type="number" value="0"></td>
+                <td></td>
+                <td></td>
+            </tr>
+        </table>
+        <div class="flexRow">
+            <label> Final Image Overlay </label>
+            <span class="separation"></span>
+            <select id="sourceImageOverlayMap_Sel">
+                <option value="Equirectangular.png"> Equirectangular </option>
+                <option value="Mercator.png"> Mercator </option>
+                <option value="Robinson.png"> Robinson </option>
+                <option value="OrthoEarth.png"> Orthogonal </option>
+                <option value="BiOrthoEarth.png"> Two Spheres </option>
+            </select>
+            <span class="separation"></span>
+            <label> Opacity </label>
+            <input id="sourceImageOverlayMapOpacity_Inp" type="range" min="0" value="0.5" max="1" step="0.01">
+        </div>
+        <div class="flexRow">
+            <label> Rotation (rad) </label>
+            <span class="separation"></span>
+            <span>
+                <b>Z</b> <input id="rotateZ_Inp" type="number" value="0">
+            </span>
+            <span class="separation"></span>
+            <span>
+                <label>Y</label> <input id="rotateY_Inp" type="number" value="0">
+            </span>
+            <span class="separation"></span>
+            <span>
+                <label>X</label> <input id="rotateX_Inp" type="number" value="0">
+            </span>
+            <span class="separation"></span>
+            <span> <input id="use2piInRotation_Cbx" type="checkbox" checked> Use \( 2 \pi \)</span>
+            <span class="separation"></span>
+            <button id="longLatReset_Btn"> Reset </button>
+        </div>
+ 
+        <div class="flexRow">
+            <label> From </label>
+            <select id="sourceImageProjectionType_Sel">
+                <option value="equirectangular"> Equirectangular </option>
+                <option value="mercator"> Mercator </option>
+                <option value="robinson"> Robinson </option>
+                <option value="orthogonal"> Orthogonal </option>
+                <option value="bi-orthogonal"> Two Spheres </option>
+            </select>
+            <label> To </label>
+            <select id="resultImageProjectionType_Sel">
+                <option value="equirectangular"> Equirectangular </option>
+                <option value="mercator"> Mercator </option>
+                <option value="robinson"> Robinson </option>
+                <option value="orthogonal"> Orthogonal </option>
+                <option value="bi-orthogonal"> Two Spheres </option>
+            </select>
+
+            <span class="separation"></span>
+
+            <button id="mapLayout_Btn"> Change View </button>
+        </div>
+ 
+        <div id="map_Div">
+            <canvas id="croppedImage_cvs"></canvas>
+            <canvas id="userPreview_cvs"></canvas>
+        </div>
+        <div id="offCanvases_Div">
+            <span class="labelCanvas"> original image <canvas id="origImage_cvs"></canvas></span>
+            <span class="labelCanvas"> resized image <canvas id="scaledSource_cvs"></canvas></span>
+            <span class="labelCanvas"> overlay <canvas id="overlayImage_cvs"></canvas></span>
+            <span class="labelCanvas"> final image <canvas id="finalImage_cvs"></canvas></span>
+        </div>
+        <div class="flexRow">
+            <label> Inject: </label>
+            <button id="equirectangularSource_Btn">Equi</button>
+            <button id="mercatorSource_Btn">Mer</button>
+            <button id="robinsonSource_Btn">Rob</button>
+            <span class="separation"></span>
+            <button id="hardReset_Btn"> Debug Reset </button>
+            <select id="canvasRendering_Sel">
+                <option value="pixelated"> Pixelated </option>
+                <option value="smooth"> Interpolated </option>
+            </select>
+        </div>
+        <button id="downloadResultImage_Btn">
+            Download Map
+        </button>
+ 
+        <script>
+
+
+            //========//========//========//========//========//========//========//========
+            // DOM Wiring
+            //========//========//========//========//========//========//========//========
+
+            // canvas
+            const origImage_cvs = document.getElementById('origImage_cvs');
+            const scaledSource_cvs =document.getElementById('scaledSource_cvs');
+            const croppedImage_cvs = document.getElementById('croppedImage_cvs');
+            const overlayImage_cvs = document.getElementById('overlayImage_cvs');
+            const userPreview_cvs = document.getElementById('userPreview_cvs');
+            const finalImage_cvs = document.getElementById('finalImage_cvs');
+            // contexts
+            const origImageCtx = origImage_cvs.getContext('2d');
+            const resizedCtx = scaledSource_cvs.getContext('2d');
+            const croppedImageCtx = croppedImage_cvs.getContext('2d'); 
+            const overlayImageCtx = overlayImage_cvs.getContext('2d');
+            const userPreviewCtx = userPreview_cvs.getContext('2d');
+            const finalCtx = finalImage_cvs.getContext('2d');
+
+            const sourceImageSize_Inp = document.getElementById('sourceImageSize_Inp');
+            const sourceImageSizeReset_Btn = document.getElementById('sourceImageSizeReset_Btn');
+
+            const sourceImageCroppingTop_Inp = document.getElementById('sourceImageCroppingTop_Inp');
+            const sourceImageCroppingRight_Inp = document.getElementById('sourceImageCroppingRight_Inp');
+            const sourceImageCroppingBottom_Inp = document.getElementById('sourceImageCroppingBottom_Inp');
+            const sourceImageCroppingLeft_Inp = document.getElementById('sourceImageCroppingLeft_Inp');
+            const sourceImageCroppingReset_Btn = document.getElementById('sourceImageCroppingReset_Btn');
+            const offsetX_Inp = document.getElementById('offsetX_Inp');
+            const offsetY_Inp = document.getElementById('offsetY_Inp');
+            const offsetReset_Btn = document.getElementById('offsetReset_Btn');
+
+            const sourceImageProjectionType_Sel = document.getElementById('sourceImageProjectionType_Sel');
+            const resultImageProjectionType_Sel = document.getElementById('resultImageProjectionType_Sel');
+
+            const downloadResultImage_Btn = document.getElementById('downloadResultImage_Btn');
+            const sourceImg_Inp = document.getElementById('sourceImg_Inp');
+
+            const sourceImageOverlayMap_Sel = document.getElementById('sourceImageOverlayMap_Sel');
+            const sourceImageOverlayMapOpacity_Inp = document.getElementById('sourceImageOverlayMapOpacity_Inp');
+
+            const mapLayout_Btn = document.getElementById('mapLayout_Btn');
+
+            const rotateX_Inp = document.getElementById('rotateX_Inp');
+            const rotateY_Inp = document.getElementById('rotateY_Inp');
+            const rotateZ_Inp = document.getElementById('rotateZ_Inp');
+
+            const equirectangularSource_Btn = document.getElementById('equirectangularSource_Btn');
+            const mercatorSource_Btn = document.getElementById('mercatorSource_Btn');
+            const robinsonSource_Btn = document.getElementById('robinsonSource_Btn');
+            const use2piInRotation_Cbx = document.getElementById('use2piInRotation_Cbx');
+
+            const hardReset_Btn = document.getElementById('hardReset_Btn');
+            const canvasRendering_Sel = document.getElementById('canvasRendering_Sel');
+
+            //========//========//========//========//========//========//========//========
+            // EVENT LISTENERS
+            //========//========//========//========//========//========//========//========
+
+            // Source Image
+            sourceImg_Inp.onchange = async e => {
+                const file = e.target.files[0];
+                if(!file) return;
+                await new Promise(resolve => {
+                    const img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    img.onload = () => {
+                        const W = origImage_cvs.width = croppedImage_cvs.width = img.width;
+                        const H = origImage_cvs.height = croppedImage_cvs.height = img.height;
+                        origImageCtx.drawImage(img,0,0);
+                        croppedImageCtx.drawImage(img,0,0);
+                        resolve();
+                    }
+                    img.src = URL.createObjectURL(file);
+                });
+                resizeImage();
+            }
+            sourceImageSizeReset_Btn.onclick = () => {
+                sourceImageSize_Inp.value = origImage_cvs.width;
+                resizeImage();
+            }
+
+
+            // Size
+            sourceImageSize_Inp.addEventListener('input', () => {
+                resizeImage();
+            });
+
+            // Crop
+            const cropInputs = [
+                sourceImageCroppingTop_Inp,
+                sourceImageCroppingRight_Inp,
+                sourceImageCroppingBottom_Inp,
+                sourceImageCroppingLeft_Inp,
+                offsetX_Inp,
+                offsetY_Inp
+            ].forEach(input => {
+                input.addEventListener('input', () => {
+                    cropImage();
+                });
+            });
+            sourceImageCroppingReset_Btn.onclick = () => {
+                [
+                    sourceImageCroppingTop_Inp,
+                    sourceImageCroppingRight_Inp,
+                    sourceImageCroppingBottom_Inp,
+                    sourceImageCroppingLeft_Inp
+                ].forEach(inp => inp.value = 0);
+                cropImage();
+            }
+            offsetReset_Btn.onclick = () => {
+                [offsetX_Inp, offsetY_Inp].forEach(inp => inp.value = 0);
+                cropImage();
+            };
+            longLatReset_Btn.onclick = () => {
+                [
+                    rotateX_Inp,
+                    rotateY_Inp,
+                    rotateZ_Inp
+                ].forEach(inp => inp.value = 0);
+                cropImage();
+            }
+
+
+            // Projection Type
+            // Rotation (long lat)
+            [
+                sourceImageProjectionType_Sel,
+                resultImageProjectionType_Sel,
+                rotateX_Inp,
+                rotateY_Inp,
+                rotateZ_Inp
+            ].forEach(input => {
+                input.addEventListener('input', () => {
+                    performProjection();
+                });
+            })
+
+            // Overlay Image
+            sourceImageOverlayMapOpacity_Inp.addEventListener('input', () => {
+                drawOverlayComposite();
+            });
+            sourceImageOverlayMap_Sel.addEventListener('change', e => {
+                updateOverlayImage();
+            });
+
+            // Download result image
+            downloadResultImage_Btn.onclick = async () => {
+                const blob = await new Promise(resolve => finalImage_cvs.toBlob(resolve, "image/png"));
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.download = "image.png";
+                link.href = url;
+                link.click();
+                URL.revokeObjectURL(url);
+            };
+
+
+            // Wheel events
+            [
+                [sourceImageSize_Inp,           'A'],
+                [sourceImageCroppingTop_Inp,    'B'],
+                [sourceImageCroppingRight_Inp,  'B'],
+                [sourceImageCroppingBottom_Inp, 'B'],
+                [sourceImageCroppingLeft_Inp,   'B'],
+                [offsetX_Inp,                   'B'],
+                [offsetY_Inp,                   'B'],
+                [rotateX_Inp,                   'C'],
+                [rotateY_Inp,                   'C'],
+                [rotateZ_Inp,                   'C'],
+            ].forEach(([input,cat]) => {
+                input.addEventListener('wheel', e => {
+                    e.preventDefault();
+                    let inp         = parseFloat(input.value);
+                    inp             = isNaN(inp) ? 100 : inp;
+                    const sign      = (e.deltaY < 0 ? 1 : -1);
+                    const keyScale  = (e.shiftKey?10:1) * (e.ctrlKey?0.1:1);
+                    let val;
+                    switch(cat) {
+                        default:
+                        case 'A':
+                            val = Math.min(Math.max(Math.floor(inp + sign * keyScale * 10), 100), 1000);
+                            break;
+                        case 'B':
+                            val = inp + sign * keyScale * 0.1;
+                            break;
+                        case 'C':
+                            val = inp + sign * keyScale * 0.1;
+                            break;
+                    }
+                    input.value = val;
+                    input.dispatchEvent(new Event('input'));
+                })
+            });
+
+
+            // UI
+            mapLayout_Btn.onclick = () => {
+                const div = document.getElementById('map_Div');
+                const current = getComputedStyle(div).flexDirection;
+                div.style.flexDirection = current === 'row' ? 'column' : 'row';
+            };
+            canvasRendering_Sel.addEventListener('change', () => {
+                document.querySelectorAll('canvas').forEach(cvs => {
+                    cvs.style.imageRendering = canvasRendering_Sel.value;
+                })
+            });
+            canvasRendering_Sel.dispatchEvent(new Event('change'));
+
+
+            //========//========//========//========//========//========//========//========
+            // -   M A P P I N G   -
+            //========//========//========//========//========//========//========//========
+            // latitude ranges from -pi/2 to pi/2 making cartesian-geographic conversions 
+            // slightly different from standard physical formulas
+            //
+
+            let currentRenderToken = 0;
+
+            const PI = Math.PI;
+            const TAU = PI * 2;
+
+            const d = {  x:0,y:0,i:0,  u:0,v:0,  W:0,H:0,  r:0  };
+            const s = {  x:0,y:0,i:0,  u:0,v:0,  W:0,H:0,  r:0  };
+
+            const GEO = {  long:0,lat:0,  };
+            const CART = {  x:0,y:0,z:0,  rx:0,ry:0,rz:0,  m:[1,0,0, 0,1,0, 0,0,1]  };
+
+            const ROB = {  a:0,b:0,  w:0,k1:0,k2:0,  absLat:0,sign:undefined,
+                ratio: 0.8487 * PI / 1.3523,
+                A: [1.0000, 0.9986, 0.9954, 0.9900, 0.9822, 0.9730, 0.9600, 0.9427, 0.9216, 0.8962, 0.8679, 0.8350, 0.7986, 0.7597, 0.7186, 0.6732, 0.6213, 0.5722, 0.5322],
+                B: [0.0000, 0.0620, 0.1240, 0.1860, 0.2480, 0.3100, 0.3720, 0.4340, 0.4958, 0.5571, 0.6176, 0.6769, 0.7346, 0.7903, 0.8435, 0.8936, 0.9394, 0.9761, 1.0000]
+            };
+            const MER  = {  isoLat:0  };
+
+            // m'a l'air bancal ou moche
+            hardReset_Btn.onclick = () => {
+                for(const obj of [ d,s, GEO,CART, MER,ROB,ORTH])
+                    for(const key of Object.keys(obj))
+                        if(typeof obj[key] === 'number')
+                            obj[key] = 0;
+                for(const [i,v] of [1,0,0, 0,1,0, 0,0,1].entries())
+                    CART.m[i] = v;
+                ROB.sign = undefined;
+                ROB.ratio = 0.8487 * PI / 1.3523;
+            }
+
+            // HELPERS
+            const lerp=(a,b,w)=>(1-w)*a+w*b;
+            const unlerp=(min,max,val)=>(val-min)/(max-min);
+            const mapRange=(v,fm,fM,tm,tM)=>(v-fm)*(tM-tm)/(fM-fm)+tm;
+            const isInGEO = ()  => Math.abs(GEO.long)<PI && Math.abs(GEO.lat)<PI/2;
+            const isInXY = spc => spc.x >= 0 && spc.x < spc.W && spc.y >= 0 && spc.y < spc.H ;
+            const isInUV = spc => spc.u >= 0 && spc.u <= 1    && spc.v >= 0 && spc.v <= 1    ;
+
+            // IMAGE <-> (self)
+            function xy_from_i(spc){spc.x=spc.i%spc.W;spc.y=Math.floor(spc.i/spc.W);}
+            function i_from_xy(spc){spc.i=spc.y*spc.W+spc.x;}
+            function x_from_uW(spc){spc.x=Math.floor(spc.u*(spc.W-1));}
+            function y_from_vH(spc){spc.y=Math.floor(spc.v*(spc.H-1));}
+            function xy_from_uvWH(spc){x_from_uW(spc);y_from_vH(spc);}
+            function u_from_xW(spc){spc.u=spc.x/(spc.W-1);}
+            function v_from_yH(spc){spc.v=spc.y/(spc.H-1);}
+            function uv_from_xyWH(spc){u_from_xW(spc);v_from_yH(spc);}
+            function ratio_from_WH(spc){spc.r=spc.W/spc.H;}
+
+            function buildRotationCartMatrix(order='ZYX') {
+                const cx = Math.cos(CART.rx), sx = Math.sin(CART.rx);
+                const cy = Math.cos(CART.ry), sy = Math.sin(CART.ry);
+                const cz = Math.cos(CART.rz), sz = Math.sin(CART.rz);
+                
+                switch(order) {
+                    case 'XYZ':
+                        CART.m[0]=cy*cz;           CART.m[1]=cy*sz;           CART.m[2]=-sy;
+                        CART.m[3]=sx*sy*cz-cx*sz;  CART.m[4]=sx*sy*sz+cx*cz;  CART.m[5]=sx*cy;
+                        CART.m[6]=cx*sy*cz+sx*sz;  CART.m[7]=cx*sy*sz-sx*cz;  CART.m[8]=cx*cy;
+                        break;
+                        
+                    case 'XZY':
+                        CART.m[0]=cy*cz;           CART.m[1]=sz;              CART.m[2]=-sy*cz;
+                        CART.m[3]=sx*sy*cz-cx*sz;  CART.m[4]=cx*cz;           CART.m[5]=sx*cy;
+                        CART.m[6]=cx*sy*cz+sx*sz;  CART.m[7]=-sx*cz;          CART.m[8]=cx*cy;
+                        break;
+                        
+                    case 'YXZ':
+                        CART.m[0]=cy*cz+sx*sy*sz;  CART.m[1]=cy*sz-sx*sy*cz;  CART.m[2]=-sy*cx;
+                        CART.m[3]=cx*sz;           CART.m[4]=cx*cz;           CART.m[5]=sx;
+                        CART.m[6]=sx*sy*cz-cy*sz;  CART.m[7]=sx*sy*sz+cy*cz;  CART.m[8]=cx*cy;
+                        break;
+                        
+                    case 'YZX':
+                        CART.m[0]=cy*cz;           CART.m[1]=sx*sy*cz+cx*sz;  CART.m[2]=cx*sy*cz-sx*sz;
+                        CART.m[3]=-sz;             CART.m[4]=cx*cz;           CART.m[5]=-sx*cz;
+                        CART.m[6]=sy*cz;           CART.m[7]=sx*cy;           CART.m[8]=cx*cy;
+                        break;
+                        
+                    case 'ZXY':
+                        CART.m[0]=cy*cz-sx*sy*sz;  CART.m[1]=cx*sz;           CART.m[2]=sy*cz+sx*cy*sz;
+                        CART.m[3]=-cy*sz-sx*sy*cz; CART.m[4]=cx*cz;           CART.m[5]=-sy*sz+sx*cy*cz;
+                        CART.m[6]=-cx*sy;          CART.m[7]=-sx;             CART.m[8]=cx*cy;
+                        break;
+                        
+                    case 'ZYX':
+                        CART.m[0]=cy*cz;           CART.m[1]=sx*sy*cz-cx*sz;  CART.m[2]=cx*sy*cz+sx*sz;
+                        CART.m[3]=cy*sz;           CART.m[4]=sx*sy*sz+cx*cz;  CART.m[5]=cx*sy*sz-sx*cz;
+                        CART.m[6]=-sy;             CART.m[7]=sx*cy;           CART.m[8]=cx*cy;
+                        break;
+                }
+            }
+            function rotateCart() {
+                const x = CART.x;
+                const y = CART.y;
+                const z = CART.z;
+                CART.x = CART.m[0]*x + CART.m[1]*y + CART.m[2]*z;
+                CART.y = CART.m[3]*x + CART.m[4]*y + CART.m[5]*z;
+                CART.z = CART.m[6]*x + CART.m[7]*y + CART.m[8]*z;
+            }
+
+            // SPACE <-> SPACE
+            // Geo <-> Cartesian
+            function Cart_from_Geo() {
+                const sinLat  = Math.sin(GEO.lat + PI/2);
+                const cosLat  = Math.cos(GEO.lat + PI/2);
+                const sinLong = Math.sin(GEO.long);
+                const cosLong = Math.cos(GEO.long);
+                CART.x = cosLong * sinLat;
+                CART.y = sinLong * sinLat;
+                CART.z = -cosLat;
+                return true;
+            }
+
+            function Geo_from_Cart() {
+                const x2 = CART.x**2;
+                const y2 = CART.y**2;
+                const z2 = CART.z**2;
+                GEO.lat  = -Math.acos(CART.z) + PI/2;
+                GEO.long = Math.atan2(CART.y, CART.x);
+                return true;
+            }
+
+            // SPACE <-> IMAGE
+            // Mercator
+            function isoLat_from_MerV(mer){
+                if(!isInUV(mer)) return false;
+                MER.isoLat = TAU * (mer.v - 1/2) / mer.r;
+                return true;
+            }
+            function MerV_from_isoLat(mer){
+                mer.v = 1/2 + mer.r * MER.isoLat / TAU;
+                return true;
+            }
+            function lat_from_isoLat(){
+                if(!isInGEO()) return false;
+                GEO.lat = 2 * Math.atan(Math.exp(MER.isoLat)) - PI/2;
+                return true;
+            }
+            function isoLat_from_lat(){
+                if(!isInGEO()) return false;
+                MER.isoLat = Math.log(Math.tan(PI / 4 + GEO.lat / 2));
+                return true;
+            }
+            // Robinson
+            function k1k2w_from_b() {
+                if(ROB.b < 0.0 || ROB.b > 1.0) {
+                    ROB.k1 = ROB.k2 = -1; // out of B range
+                } else {
+                    ROB.k2 = ROB.B.findIndex(v => v > ROB.b);
+                    if(ROB.k2===-1) ROB.k2=18;
+                    ROB.k1 = Math.max(0,ROB.k2-1);
+                    ROB.w = unlerp(ROB.B[ROB.k1], ROB.B[ROB.k2], ROB.b);
+                }
+            }
+            function a_from_k1k2w(){ROB.a = lerp(ROB.A[ROB.k1], ROB.A[ROB.k2], ROB.w);}
+            function b_from_k1k2w(){ROB.b = lerp(ROB.B[ROB.k1], ROB.B[ROB.k2], ROB.w);}
+
+
+            // SPACE <-> Geo
+            // Equirectangular
+            function long_from_EqU(eq){
+                GEO.long = (eq.u - 1/2) * TAU;
+            }
+            function lat_from_EqV(eq) {
+                GEO.lat  = (eq.v - 1/2) * PI;
+            }
+            function EqU_from_long(eq){
+                eq.u = GEO.long / TAU + 1/2;
+            }
+            function EqV_from_lat(eq) {
+                eq.v = GEO.lat  / PI  + 1/2;
+            }
+            function Geo_from_EqUV(eq){
+                if(!isInUV(eq)) return false;
+                long_from_EqU(eq); lat_from_EqV(eq);
+                return true;
+            }
+            function EqUV_from_Geo(eq){
+                EqU_from_long(eq); EqV_from_lat(eq);
+                return true;
+            }
+            // Mercator
+            function Geo_from_MerUV(mer){
+                if(!isInUV(mer)) return false;
+                long_from_EqU(mer);
+                isoLat_from_MerV(mer);
+                lat_from_isoLat();
+                return isInGEO();
+            }
+            function MerUV_from_Geo(mer){
+                if(!isInGEO()) return false;
+                EqU_from_long(mer);
+                isoLat_from_lat();
+                MerV_from_isoLat(mer);
+                return isInUV(mer);
+            }
+            // Robinson
+            function Geo_from_RobUV(rob){
+                ROB.b = 2 * Math.abs(rob.v - 1/2)
+                k1k2w_from_b();
+                a_from_k1k2w();
+                const f = 5 * PI / 180;
+                const absLat1 = f * ROB.k1;
+                const absLat2 = f * ROB.k2;
+                ROB.absLat = lerp(absLat1, absLat2, ROB.w);
+                ROB.sign = (rob.v - 1/2) < 0 ? -1 : 1;
+                GEO.long = (rob.u - 1/2) * TAU / ROB.a;
+                GEO.lat = ROB.absLat * ROB.sign;
+                return isInGEO();
+            }
+            function RobUV_from_Geo(rob){
+                if(!isInGEO()) return false;
+                ROB.sign = GEO.lat < 0 ? -1 : 1;
+                const k = Math.abs(GEO.lat) * 36 / PI;
+                ROB.k1 = Math.floor(k);
+                ROB.k2 = Math.ceil(k);
+                ROB.w  = k - ROB.k1;
+                a_from_k1k2w();
+                b_from_k1k2w();
+                rob.u = ROB.a * GEO.long / TAU + 1/2;
+                rob.v = ROB.b * ROB.sign / 2   + 1/2;
+                return true;
+            }
+            // Ortho tout faux WIP
+            function Geo_from_OrthUV(orth) {
+                let isIn;
+                isIn = Cart_from_OrthUV(orth);
+                if(isIn)
+                    isIn = Geo_from_Cart();
+                return isIn;
+            }
+            function OrthUV_from_Geo(orth) {
+                Cart_from_Geo();
+                const ok = OrthUV_from_Cart(orth);
+                return ok;
+            }
+            function Cart_from_OrthUV(orth) {
+                CART.x = (orth.u - 1/2) * 2;
+                CART.z = (orth.v - 1/2) * 2;
+                const xy2 = CART.x**2 + CART.z**2;
+                if(xy2 > 1)
+                    return false;
+                CART.y = -Math.sqrt(1 - xy2);
+                return true;
+            }
+            function OrthUV_from_Cart(orth) {
+                orth.u = CART.x / 2 + 1/2;
+                orth.v = CART.z / 2 + 1/2;
+                return isInUV(orth);
+            }
+            // Bi-Ortho tout faux WIP
+            function Geo_from_BiOrthUV(orth) {
+                let isIn;
+                isIn = Cart_from_BiOrthUV(orth);
+                if(isIn)
+                    isIn = Geo_from_Cart();
+                return isIn;
+            }
+            function BiOrthUV_from_Geo(orth) {
+                Cart_from_Geo();
+                const ok = BiOrthUV_from_Cart(orth);
+                return ok;
+            }
+            function Cart_from_BiOrthUV(orth) {
+                if(orth.u<1/2) {
+                    CART.x = mapRange(orth.u,   0, 1/2, -1,  1);
+                    CART.z = mapRange(orth.v,   0,   1, -1,  1);
+                } else {
+                    CART.x = mapRange(orth.u, 1/2,   1,  1, -1);
+                    CART.z = mapRange(orth.v,   0,   1, -1,  1);
+                }
+                const xy2 = CART.x**2 + CART.z**2;
+                CART.y = Math.sqrt(1 - xy2);
+                if(orth.u < 1/2)
+                    CART.y = -CART.y;
+                return true;
+            }
+            function BiOrthUV_from_Cart(orth) {
+                if(CART.y<0) {
+                    orth.u = mapRange(CART.x, -1,  1,   0, 1/2);
+                    orth.v = mapRange(CART.z, -1,  1,   0,   1);
+                } else {
+                    orth.u = mapRange(CART.x,  1, -1, 1/2,   1);
+                    orth.v = mapRange(CART.z, -1,  1,   0,   1);
+                }
+                return isInUV(orth);
+            }
+
+
+            //========//========//========//========//========//========//========//========
+            // DRAWING
+            //========//========//========//========//========//========//========//========
+
+            function resizeImage() {
+                console2.log('resize image');
+                const W = origImage_cvs.width;
+                const H = origImage_cvs.height;
+                const W2 = scaledSource_cvs.width = parseInt(sourceImageSize_Inp.value);
+                const H2 = scaledSource_cvs.height = Math.round(H * (W2/W));
+                resizedCtx.drawImage(origImage_cvs, 0,0, W,H, 0,0, W2,H2);
+                cropImage();
+            }
+
+            function cropImage() {
+                console2.log('crop image');
+                let to = parseFloat(sourceImageCroppingTop_Inp.value);
+                let ri = parseFloat(sourceImageCroppingRight_Inp.value);
+                let bo = parseFloat(sourceImageCroppingBottom_Inp.value);
+                let le = parseFloat(sourceImageCroppingLeft_Inp.value);
+                const W = scaledSource_cvs.width;
+                const H = scaledSource_cvs.height;
+                [ri,le] = [ri,le].map(val => val * W / 100);
+                [to,bo] = [to,bo].map(val => val * H / 100);
+                [to,ri,bo,le] = [to,ri,bo,le].map(Math.round);
+
+                const w = croppedImage_cvs.width  = W - le - ri;
+                const h = croppedImage_cvs.height = H - to - bo;
+
+                let x = parseFloat(offsetX_Inp.value);
+                let y = parseFloat(offsetY_Inp.value);
+                x = Math.floor(x * w / 100) % w;
+                y = Math.floor(y * h / 100) % h;
+                if(x===0&&y===0) {
+                    croppedImageCtx.drawImage(
+                        scaledSource_cvs,
+                        le, to,   // sx, sy  → point de départ dans l'image source (on saute le bord gauche et haut)
+                        w, h,     // sWidth, sHeight → combien on prend dans la source
+                        0, 0,     // dx, dy  → où on dessine sur le canvas destination
+                        w, h      // dWidth, dHeight → taille de rendu (1:1)
+                    );
+                } else {
+                    const coords = [ [x-w, y-h], [x, y-h], [x-w, y], [x, y]];
+                    for(const [x,y] of coords)
+                        croppedImageCtx.drawImage(
+                            scaledSource_cvs,
+                            le, to,
+                            w, h,
+                            x, y,
+                            w, h
+                        );
+                }
+                performProjection();
+            }
+
+            function getImage(url) {
+                return new Promise((resolve, reject) => {
+                    const img_ = new Image();
+                    img_.crossOrigin = 'anonymous';
+                    img_.onload = () => resolve(img_);
+                    img_.onerror = reject;
+                    img_.src = url;
+                })
+            }
+
+            async function updateOverlayImage() {
+                const local = '../img/';
+                const online = 'https://arthurbourquin.ch/OuaisLesFichiers/Maps/';
+                const imgName = sourceImageOverlayMap_Sel.value;
+
+                let img = null;
+                try { img = 
+                    await getImage(local  + imgName); } catch {}
+                if(!img) { try { img = 
+                    await getImage(online + imgName); } catch {}
+                }
+
+                if(img) {
+                    const W = overlayImage_cvs.width = img.width;
+                    const H = overlayImage_cvs.height = img.height;
+                    overlayImageCtx.fillStyle = '#bdf';
+                    overlayImageCtx.fillRect(0, 0, W, H);
+                    overlayImageCtx.drawImage(img, 0, 0);
+                } else {
+                    overlayImage_cvs.width = overlayImage_cvs.height = 32;
+                    overlayImageCtx.fillStyle = 'black';
+                    overlayImageCtx.fillRect(0, 0, 32, 32);
+                }
+                drawOverlayComposite();
+            }
+
+            async function drawExistingImage(imageName, canvas) {
+                const local = '../img/';
+                const online = 'https://arthurbourquin.ch/OuaisLesFichiers/Maps/';
+
+                let img = null;
+                while(true) {
+                    img = await getImage(local  + imageName);
+                    if(img) break;
+                    img = await getImage(online + imageName);
+                    if(img) break;
+                    return;
+                }
+
+                const ctx = canvas.getContext('2d');
+                const W = canvas.width = img.width;
+                const H = canvas.height = img.height;
+                ctx.drawImage(img, 0, 0);
+            }
+            [
+                [equirectangularSource_Btn, 'Equirectangular.png'],
+                [mercatorSource_Btn, 'Mercator.png'],
+                [robinsonSource_Btn, 'Robinson.png']
+            ].forEach(([btn,imgName]) => {
+                btn.onclick = () => {
+                    drawExistingImage(imgName, origImage_cvs);
+                    resizeImage();
+                }
+            });
+
+            function performProjection(step=1e6) {
+                console2.log('perform projection');
+
+                const token = ++currentRenderToken;
+
+                const f = use2piInRotation_Cbx.checked ? 2 * PI : 1;
+                function parseRot(inp) {
+                    const v = parseFloat(inp.value);
+                    return isNaN(v) ? 0 : v;
+                }
+                CART.rx = parseRot(rotateX_Inp) * f;
+                CART.ry = parseRot(rotateY_Inp) * f;
+                CART.rz = parseRot(rotateZ_Inp) * f;
+                const hasRotation = CART.rx!==0||CART.ry!==0||CART.rz!==0;
+                if(hasRotation)
+                    buildRotationCartMatrix();
+
+                const srcType = sourceImageProjectionType_Sel.value;
+                const destType = resultImageProjectionType_Sel.value;
+                s.W = croppedImage_cvs.width;
+                s.H = croppedImage_cvs.height;
+                s.r = s.W / s.H;
+
+                d.W = s.W; // arbitrary choice
+
+                const Geo_from_destUV = {
+                    'equirectangular': Geo_from_EqUV,
+                    'mercator': Geo_from_MerUV,
+                    'robinson': Geo_from_RobUV,
+                    'orthogonal': Geo_from_OrthUV,
+                    'bi-orthogonal': Geo_from_BiOrthUV
+                }[destType];
+                const srcUV_from_Geo = {
+                    'equirectangular': EqUV_from_Geo,
+                    'mercator': MerUV_from_Geo,
+                    'robinson': RobUV_from_Geo,
+                    'orthogonal': OrthUV_from_Geo,
+                    'bi-orthogonal': BiOrthUV_from_Geo
+                }[srcType];
+
+                switch(destType) {
+                    case 'equirectangular':
+                    case 'bi-orthogonal':
+                        d.H = Math.floor(d.W / 2);
+                        break;
+                    case 'mercator':
+                    case 'orthogonal':
+                        d.H = d.W;
+                        break;
+                    case 'robinson':
+                        d.H = Math.round(d.W / ROB.ratio);
+                        break;
+                }
+
+                finalImage_cvs.width  = d.W;
+                finalImage_cvs.height = d.H;
+                d.r = d.W / d.H;
+
+                const sImageData = croppedImageCtx.getImageData(0, 0, s.W, s.H);
+                const sU32 = new Uint32Array(sImageData.data.buffer);
+                const dImageData = finalCtx.getImageData(0, 0, d.W, d.H);
+                const dU32 = new Uint32Array(dImageData.data.buffer);
+
+                const bgColor = sourceImageCustomColorFill_Inp.value;
+                const bgColU32 =
+                    (parseInt(bgColor[1]+bgColor[2],16)      ) |
+                    (parseInt(bgColor[3]+bgColor[4],16) <<  8) |
+                    (parseInt(bgColor[5]+bgColor[6],16) << 16) |
+                    0xFF000000
+                ;
+
+                d.i = 0;
+                function runStep() {
+                    const to = Math.min(d.i + step, d.W*d.H);
+                    if(token!==currentRenderToken) return;
+                    while(d.i < to) {
+                        xy_from_i(d);
+                        uv_from_xyWH(d);
+                        const GeoIn = Geo_from_destUV(d);
+                        if(hasRotation) {
+                            Cart_from_Geo();
+                            rotateCart();
+                            Geo_from_Cart();
+                        }
+                        const srcUVIN = srcUV_from_Geo(s);
+                        xy_from_uvWH(s);
+                        i_from_xy(s);
+                        dU32[d.i] = (GeoIn && srcUVIN)
+                            ? sU32[s.i]
+                            : bgColU32;
+                        d.i++;
+                    }
+                    finalCtx.putImageData(dImageData,0,0);
+                    drawOverlayComposite(true);
+                    const completionString =
+                        (100 * (1 - d.i/(d.W*d.H))).toFixed(0) + ' %';
+                    drawMessage(userPreviewCtx, completionString);
+                    if(d.i < d.W*d.H)
+                        setTimeout(() => runStep(), 0);
+                    else {
+                        drawOverlayComposite(true);
+                    }
+                }
+                runStep(); // if code below, it will be executed before recursion loop!
+            }
+
+            function drawOverlayComposite(needResize=true) {
+                console2.log('draw overlay');
+                const W = finalImage_cvs.width;
+                const H = finalImage_cvs.height;
+                if(needResize) {
+                    userPreview_cvs.width = W
+                    userPreview_cvs.height = H;
+                }
+                userPreviewCtx.clearRect(0,0,W,H);
+                userPreviewCtx.globalAlpha = 1;
+                userPreviewCtx.drawImage(finalImage_cvs, 0,0, W,H );
+                const o = parseFloat(sourceImageOverlayMapOpacity_Inp.value);
+                const smooth = x => {const a = x*x; const b=1-x; return a/(a+b*b);}
+                userPreviewCtx.globalAlpha = smooth(o);
+                userPreviewCtx.drawImage(overlayImage_cvs, 0,0, W,H)
+                userPreviewCtx.globalAlpha = 1;
+            }
+
+
+            function drawMessage(ctx, message) {
+                ctx.save();
+                const W = ctx.canvas.width;
+                const H = ctx.canvas.height;
+                ctx.strokeStyle = '#222';
+                ctx.fillStyle = '#ddd';
+                ctx.font = `bold ${W/15}px Arial`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.lineWidth = Math.min(W,H) / 50;
+                ctx.strokeText(message, W/2, H/2);
+                ctx.fillText(message, W/2, H/2);
+                ctx.restore();
+            }
+
+
+            //========//========//========//========//========//========//========//========
+            // Logs
+            //========//========//========//========//========//========//========//========
+
+
+            class Console2 {
+                constructor() {
+                    this.logs = '';
+                }
+                log(message) {
+                    this.logs += `\n${String(message)}`
+                }
+                print() {
+                    console.log(this.logs);
+                }
+            }
+            const console2 = new Console2();
+
+
+            //========//========//========//========//========//========//========//========
+            // Seteup /Defult
+            //========//========//========//========//========//========//========//========
+
+            rotateZ_Inp.min = -PI;
+            rotateZ_Inp.max = PI;
+            rotateY_Inp.min  = -PI;
+            rotateY_Inp.max  = PI;
+
+            async function SETUP() {
+                await new Promise(resolve => {
+                    const img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    img.onload = () => {
+                        const W = origImage_cvs.width = img.width;
+                        const H = origImage_cvs.height = img.height;
+                        origImageCtx.drawImage(img,0,0);
+                        croppedImageCtx.drawImage(img,0,0);
+                        resolve();
+                    }
+                    img.src = '../img/Equirectangular.png';
+                }); // Equirectangular Mercator Robinson OrthoEarth BiOrthoEarth
+
+                await updateOverlayImage();
+
+                resizeImage();
+            }
+            SETUP();
+
+
+
+
+ 
+        </script>
+
+        <div id="formulas_Div">
+
+            <div class="flexColCenter">
+                <h3> General </h3>
+                <table>
+                    <tr>
+                        <th> Geo </th>
+                        <td> Longitude </td>
+                        <td>\( \lambda \)</td>
+                        <td>\( \in [-\pi,\pi] \)</td>
+                        <td> Latitude </td>
+                        <td>\( \phi \)</td>
+                        <td>\( \in [-\frac{\pi}{2},\frac{\pi}{2}] \)</td>
+                    </tr>
+                    <tr>
+                        <th> UV Space </th>
+                        <td> </td>
+                        <td>\( u \)</td>
+                        <td>\( \in [0,1[ \)</td>
+                        <td> </td>
+                        <td>\( v \)</td>
+                        <td>\( \in [0,1[ \)</td>
+                    </tr>
+                    <tr>
+                        <th> Image </th>
+                        <td> </td>
+                        <td>\( x \)</td>
+                        <td>\( \in [0,W[ \)</td>
+                        <td> </td>
+                        <td>\( y \)</td>
+                        <td>\( \in [0,H[ \)</td>
+                    </tr>
+                </table>
+
+                <table class="hollowTable">
+                    <tr>
+                        <td>\( \frac{x}{W} ~~=~~ u ~~=~~ \frac{\lambda}{2 \pi} + \frac{1}{2} \)</td>
+                        <td>\( ; \)</td>
+                        <td>\( \lambda ~~=~~ 2 \pi (u - \frac{1}{2}) \)</td>
+                    </tr>
+                    <tr>
+                        <td>\( \frac{y}{H} ~~=~~ v ~~=~~ \frac{\phi}{\pi} + \frac{1}{2} \)</td>
+                        <td>\( ; \)</td>
+                        <td>\( \phi ~~=~~ \pi (v - \frac{1}{2}) \)</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="flexColCenter">
+                <h3> Equirectangular </h3>
+                <table class="hollowTable">
+                    <tr>
+                        <td>\( \lambda \Leftrightarrow u \)</td>
+                        <td>\( ; \)</td>
+                        <td>\( \lambda = \left( u - \frac{1}{2} \right) 2 \pi \)</td>
+                        <td>\( ; \)</td>
+                        <td>\( u = \left( \frac{\lambda}{2 \pi} + \frac{1}{2} \right) \)</td>
+                    </tr>
+                    <tr>
+                        <td>\( \phi \Leftrightarrow v \)</td>
+                        <td>\( ; \)</td>
+                        <td>\( \phi = \left( v - \frac{1}{2} \right) \pi \)</td>
+                        <td>\( ; \)</td>
+                        <td>\( v = \left( \frac{\phi}{\pi} + \frac{1}{2} \right) \)</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="flexColCenter">
+                <h3> Mercator </h3>
+                <table class="hollowTable">
+                    <tr>
+                        <td>\( \phi \Leftrightarrow \psi \)</td>
+                        <td>\( ; \)</td>
+                        <td>\( \phi = 2 \arctan ( e^{\psi} ) - \frac{\pi}{2} \)</td>
+                        <td>\( ; \)</td>
+                        <td>\( \psi = \ln \left( \tan \left( \frac{\pi}{4} + \frac{\phi}{2} \right) \right) \)</td>
+                    </tr>
+                    <tr>
+                        <td>\( \lambda \Leftrightarrow u \)</td>
+                        <td>\( ; \)</td>
+                        <td>\( \lambda = \left( u - \frac{1}{2} \right) 2 \pi \)</td>
+                        <td>\( ; \)</td>
+                        <td>\( u = \left( \frac{\lambda}{2 \pi} + \frac{1}{2} \right) \)</td>
+                    </tr>
+                    <tr>
+                        <td>\( \psi \Leftrightarrow v \)</td>
+                        <td>\( ; \)</td>
+                        <td>\( \psi = \frac{2 \pi}{r} \left( v - \frac{1}{2} \right) \)</td>
+                        <td>\( ; \)</td>
+                        <td>\( v = \frac{1}{2} + \frac{r\,\psi}{2 \pi} \)</td>
+                    </tr>
+                </table>
+                <span class="gap40"></span>
+
+                <span> With isometric latitude \( \psi \) and mercator image ration \( r = \frac{W_m}{H_m}\) </span>
+                <span class="gap20"></span>
+
+                <span> Merctor - Equirectangular shortcut </span>
+                <span class="gap20"></span>
+                <table class="hollowTable">
+                    <tr>
+                        <td colspan="3">\( W_e = W_m = W = 2 H_e \quad\Rightarrow \)</td>
+                    </tr>
+                    <tr>
+                        <td>\( x_e = x_m \)</td>
+                        <td>\( ; \)</td>
+                        <td>\( y_e = \frac{W}{\pi} \arctan \left( e^{ \frac{\pi}{W} (2 y_m - H_m) } \right) \)</td>
+                    </tr>
+                    <tr>
+                        <td>\( x_m = x_e \)</td>
+                        <td>\( ; \)</td>
+                        <td>\( y_m = \frac{\frac{W}{\pi} \ln \left( \tan \frac{y_e \pi}{W} \right) + H_m}{2} \)</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="flexColCenter">
+                <h3> Robinson </h3>
+                <span> Robinson table </span>
+                <span>
+                    \[
+
+                    R(\phi) =
+                    \left\{
+                    \begin{array}{lll}
+                    a = 1      & b = 0      & \text{si } \phi = 0° \\
+                    a = 0.9986 & b = 0.062  & \text{si } \phi = 5° \\
+                    a = 0.9954 & b = 0.124  & \text{si } \phi = 10° \\
+                    a = 0.99   & b = 0.186  & \text{si } \phi = 15° \\
+                    a = 0.9822 & b = 0.248  & \text{si } \phi = 20° \\
+                    a = 0.973  & b = 0.31   & \text{si } \phi = 25° \\
+                    a = 0.96   & b = 0.372  & \text{si } \phi = 30° \\
+                    a = 0.9427 & b = 0.434  & \text{si } \phi = 35° \\
+                    a = 0.9216 & b = 0.4958 & \text{si } \phi = 40° \\
+                    a = 0.8962 & b = 0.5571 & \text{si } \phi = 45° \\
+                    a = 0.8679 & b = 0.6176 & \text{si } \phi = 50° \\
+                    a = 0.835  & b = 0.6769 & \text{si } \phi = 55° \\
+                    a = 0.7986 & b = 0.7346 & \text{si } \phi = 60° \\
+                    a = 0.7597 & b = 0.7903 & \text{si } \phi = 65° \\
+                    a = 0.7186 & b = 0.8435 & \text{si } \phi = 70° \\
+                    a = 0.6732 & b = 0.8936 & \text{si } \phi = 75° \\
+                    a = 0.6213 & b = 0.9394 & \text{si } \phi = 80° \\
+                    a = 0.5722 & b = 0.9761 & \text{si } \phi = 85° \\
+                    a = 0.5322 & b = 1      & \text{si } \phi = 90°
+                    \end{array}
+                    \right.
+                    \]
+                </span>
+                <span>
+                    \[
+                    s = \text{Sign}(\phi) = \text{Sign}(v - \frac{1}{2})
+                    \]
+                </span>
+                <span class="gap20"></span>
+                <span>
+                    \( a \) et \( b \) ne sont pas des valeurs de même nature !<br>
+                    \( a \) est un facteur, \( b \) est une coordonnée normaliée non signée<br>
+                    (J'ai donné les noms \(a\) et \(b\) au lieu de \(X\) et \(Y\) 
+                    comme c'est le cas sur 
+                    <a href="https://en.wikipedia.org/wiki/Robinson_projection">l'article Wikipedia</a> 
+                    pour souligner ce fait.)
+                </span>
+                <span class="gap40"></span>
+                <span> \(u, v\) &nbsp;&nbsp; from &nbsp;&nbsp; \(\lambda, \phi\) </span>
+                <span>
+                    \[
+                    \begin{array}{l}
+
+                    \left\{
+                    \begin{array}{l}
+                    \mathbf{r}_1 = R(\phi_1) \\[0.5em]
+                    \mathbf{r}_2 = R(\phi_2)
+                    \end{array}
+                    \quad \middle\vert \quad
+                    \phi_1 \leq \phi \leq \phi_2
+                    \quad,\quad
+                    \phi_2 - \phi_1 = 5^\circ
+                    \right.
+                    \\[2.5em]
+
+                    w = \frac{\phi - \phi_1}{\phi_2 - \phi_1}
+                    \quad;\quad
+                    (a, b) = \mathbf{r} = (1-w)\,\mathbf{r}_1 + w\,\mathbf{r}_2
+
+                    \end{array}
+                    \]
+                </span>
+                <span>
+                    \[
+                    u = a \, \frac{\lambda}{2 \pi} + \frac{1}{2}
+                    \quad;\quad
+                    v = b \, \frac{s}{2} + \frac{1}{2}
+                    \]
+                </span>
+                <span class="gap40"></span>
+                <span> \(\lambda, \phi\) &nbsp;&nbsp; from &nbsp;&nbsp; \(u, v\) </span>
+                <span>
+                    \[
+                    \begin{array}{l}
+
+                    b = 2 \left| v - \frac{1}{2} \right|
+                    \\[1.5em]
+
+                    \left\{
+                    \begin{array}{l}
+                    \phi_1 = R^{-1}(b_k) \\[0.5em]
+                    \phi_2 = R^{-1}(b_{k+1})
+                    \end{array}
+                    \quad \middle\vert \quad
+                    b_k \leq b \leq b_{k+1}
+                    \right.
+                    \\[3em]
+
+                    w = \frac{b - b_k}{b_{k+1} - b_k}
+                    \quad;\quad
+                    \left| \phi \right| ~~=~~ (1-w) \, \phi_1 ~~+~~  w \, \phi_2
+                    \\[2em]
+
+                    \left\{
+                    \begin{array}{l}
+                    a_1 = R(\phi_1)_a \\[0.5em]
+                    a_2 = R(\phi_2)_a
+                    \end{array}
+                    \quad \middle\vert \quad
+                    \phi_1 \leq \phi \leq \phi_2
+                    \quad,\quad
+                    \phi_2 - \phi_1 = 5°
+                    \right.
+                    \\[2.5em]
+
+                    \gray{w = \frac{\phi - \phi_1}{\phi_2 - \phi_1}}
+                    \quad;\quad
+                    a ~~=~~ (1-w_a) \, a_1 ~~+~~ w_a \, a_2
+
+                    \end{array}
+                    \]
+                </span>
+                <span>
+                    \[
+                    \lambda = \left( u - \frac{1}{2} \right) \frac{2 \pi}{a}
+                    \quad;\quad
+                    \phi = s \left| \phi \right|
+                    \]
+                </span>
+            </div>
+
+
+
+        </div>
+    </body>
+</html>
+ 
+

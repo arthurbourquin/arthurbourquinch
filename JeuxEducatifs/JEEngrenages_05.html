@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <title>Engrenages</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <link rel="stylesheet" href="Math.css">
+    <style>
+        #mainContainer {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            gap: 10px;
+        }
+
+        canvas {
+            background-color: #202020;
+            border: 1px solid wheat;
+            border-radius: 15px;
+        }
+
+        .controlsDiv {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        input.cogwheelCheckbox {
+            height: 25px;
+        }
+
+        .spanButtonContainer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            border-radius: 10px;
+            background-color: wheat;
+        }
+
+        .spanButtonButton,
+        .spanButtonVal {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .spanButtonButton {
+            width: 50px;
+            height: 40px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 30px;
+            font-weight: bold;
+            border: 0px;
+            border-radius: 15px;
+            color: #222;
+            background-color: wheat;
+        }
+
+        .spanButtonVal {
+            width: 30px;
+            height: 10px;
+            font-family: Roboto Slab;
+            font-size: 20px;
+            font-weight: 900;
+            color: #222;
+        }
+    </style>
+</head>
+
+<body>
+
+    <button id="audioButton">Audio</button>
+
+    <input id="globalSpeed_tpsInput" type="range" min="-0.999" max="0.999" value="0.2" step="0.1">
+
+    <div id="mainContainer">
+
+        <div>
+            <canvas id="canvas" width="300" , height="800"></canvas>
+        </div>
+
+        <div class="controlsDiv">
+            <div>
+                <div class="spanButtonContainer">
+                    <button class="spanButtonButton" onclick="modifyWheel('CW1ValSpan', 1)">
+                        +
+                    </button>
+                    <div id="CW1ValSpan" class="spanButtonVal">
+                        8
+                    </div>
+                    <button class="spanButtonButton" onclick="modifyWheel('CW1ValSpan', -1)">
+                        -
+                    </button>
+                </div>
+            </div>
+            <div>
+                <div class="spanButtonContainer">
+                    <button class="spanButtonButton" onclick="modifyWheel('CW2ValSpan', 1)">
+                        +
+                    </button>
+                    <div id="CW2ValSpan" class="spanButtonVal">
+                        8
+                    </div>
+                    <button class="spanButtonButton" onclick="modifyWheel('CW2ValSpan', -1)">
+                        -
+                    </button>
+                </div>
+            </div>
+            <div>
+                <div class="spanButtonContainer">
+                    <button class="spanButtonButton" onclick="modifyWheel('CW3ValSpan', 1)">
+                        +
+                    </button>
+                    <div id="CW3ValSpan" class="spanButtonVal">
+                        4
+                    </div>
+                    <button class="spanButtonButton" onclick="modifyWheel('CW3ValSpan', -1)">
+                        -
+                    </button>
+                </div>
+            </div>
+            <div>
+                <div class="spanButtonContainer">
+                    <button class="spanButtonButton" onclick="modifyWheel('CW4ValSpan', 1)">
+                        +
+                    </button>
+                    <div id="CW4ValSpan" class="spanButtonVal">
+                        57
+                    </div>
+                    <button class="spanButtonButton" onclick="modifyWheel('CW4ValSpan', -1)">
+                        -
+                    </button>
+                </div>
+            </div>
+            <div>
+                <div class="spanButtonContainer">
+                    <button class="spanButtonButton" onclick="modifyWheel('CW5ValSpan', 1)">
+                        +
+                    </button>
+                    <div id="CW5ValSpan" class="spanButtonVal">
+                        12
+                    </div>
+                    <button class="spanButtonButton" onclick="modifyWheel('CW5ValSpan', -1)">
+                        -
+                    </button>
+                </div>
+            </div>
+        </div>
+        <script>
+            let fps = 25; // frame / sec
+            let interval_sec = 1 / fps; // sec
+            let globalSpeed_tps = 0; // rotation / sec
+            let rotationAcc_turn = 0; // turns
+            let sizeScale = 20;
+            let motionBlurFactor = 1;
+            const TAU = Math.PI * 2;
+            const PI = Math.PI;
+            const TAU_4 = Math.PI / 2;
+            // pour tourner les roues d'un quart de tour pour
+            // aider à les aligner :
+            const AL = TAU_4;
+            const CWs = [
+                { count: 0, spaceOffset_px: 0, factor: 1, offsetToMatchPrevious_turn: 0, generatedOffset_turn: 0, active: true },
+                { count: 0, spaceOffset_px: 0, factor: 1, offsetToMatchPrevious_turn: 0, generatedOffset_turn: 0, active: true },
+                { count: 0, spaceOffset_px: 0, factor: 1, offsetToMatchPrevious_turn: 0, generatedOffset_turn: 0, active: true },
+                { count: 0, spaceOffset_px: 0, factor: 1, offsetToMatchPrevious_turn: 0, generatedOffset_turn: 0, active: true },
+                { count: 0, spaceOffset_px: 0, factor: 1, offsetToMatchPrevious_turn: 0, generatedOffset_turn: 0, active: true },
+            ];
+
+            function modifyWheel(spanId, val) {
+                document.getElementById(spanId).innerText =
+                    val + Number(document.getElementById(spanId).innerText, 10);
+                updateWheelSizes();
+            }
+
+            function map(val, fromMin, fromMax, toMin, toMax) {
+                const scale = (toMax - toMin) / (fromMax - fromMin);
+                return (val - fromMin) * scale + toMin;
+            }
+
+            function cogwheel(ctx, pos, radius, count, rotation_rad, tps) {
+                let cavity = 4;
+                let bulge = 3;
+                let symetricAngle_rad = TAU / count;
+                let twoFramesAngle_rad = Math.abs(tps * TAU) * interval_sec;
+                let steps = 8;
+                let subFrameOffset_rad = twoFramesAngle_rad / steps;
+                if (Math.abs(twoFramesAngle_rad) < Math.abs(symetricAngle_rad)) {
+
+                    let globalCompositeOperation_tmp = ctx.globalCompositeOperation;
+                    ctx.globalCompositeOperation = 'lighter';
+                    let globalAlpha_tmp = ctx.globalAlpha;
+                    ctx.globalAlpha = 1 / steps;
+                    let fillStyle_tmp = ctx.fillStyle;
+                    ctx.fillStyle = '#000';
+                    let straighteningAngle = 2 / count; // mettre la première dent au centre en haut
+
+                    for (let b = 0; b < steps; ++b) {
+                        ctx.beginPath();
+                        for (let i = 0; i < count * 4; ++i) {
+                            let pointAngle_rad = TAU * i / (count * 4);
+                            let radiusFactor = map((i % 4) >= 2, 0, 1, -cavity, bulge);
+                            let x = Math.sin(pointAngle_rad + straighteningAngle - rotation_rad + b * subFrameOffset_rad) * (radius + radiusFactor) + pos[0];
+                            let y = Math.cos(pointAngle_rad + straighteningAngle - rotation_rad + b * subFrameOffset_rad) * (radius + radiusFactor) + pos[1];
+                            if (i === 0)
+                                ctx.moveTo(x, y);
+                            else
+                                ctx.lineTo(x, y);
+                        }
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                    ctx.fillStyle = fillStyle_tmp;
+                    ctx.globalAlpha = globalAlpha_tmp;
+                    ctx.globalCompositeOperation = 'source-in';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.globalCompositeOperation = globalCompositeOperation_tmp;
+
+                } else {
+
+                    ctx.beginPath();
+                    ctx.arc(pos[0], pos[1], radius - cavity, 0, TAU);
+                    ctx.fill();
+                    let lineWidth_tmp = ctx.lineWidth;
+                    ctx.lineWidth = 1.5;
+                    for (let i = 0; i < cavity + bulge; ++i) {
+                        ctx.globalAlpha = Math.pow(1 - i / (cavity + bulge), .4) - 0.2;
+                        ctx.beginPath();
+                        ctx.arc(pos[0], pos[1], radius - cavity + i, 0, TAU);
+                        ctx.stroke();
+                    }
+                    ctx.globalAlpha = 1;
+                    ctx.lineWidth = lineWidth_tmp;
+                }
+            }
+
+            function cogwheelPlay(ctx, pos, count, rotation_rad, color, tps) {
+                let radius = sizeScale * count / TAU;
+                ctx.fillStyle = ctx.strokeStyle = color;
+                cogwheel(ctx, pos, radius, count, rotation_rad, tps);
+                ctx.save();
+                ctx.translate(pos[0], pos[1]);
+                ctx.rotate(rotation_rad);
+                ctx.translate(-pos[0], -pos[1]);
+                ctx.font = "900 " + count * 2 + "px Roboto Slab";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.fillText(count, pos[0], pos[1]);
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.restore();
+            }
+
+            function clear(ctx) {
+                ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+            }
+
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+
+            ctx.strokeStyle = ctx.fillStyle = '#ddd';
+
+            function drawSystem(ctx) {
+                let pad = 100;
+                clear(ctx);
+                for (let i = 0; i < 5; ++i) {
+                    if (CWs[i].active === true) {
+                        let position = [150, pad + CWs[i].spaceOffset_px];
+                        let count = CWs[i].count;
+                        let rotation_rad = TAU * (
+                            rotationAcc_turn * CWs[i].factor +
+                            CWs[i].offsetToMatchPrevious_turn
+                        );
+                        let color = 'wheat';
+                        let tps = globalSpeed_tps * CWs[i].factor;
+                        cogwheelPlay(ctx, position, count, rotation_rad, color, tps)
+                    }
+                }
+            }
+
+            function displaySystemValues() {
+                const test = document.getElementById('testDiv');
+                test.innerHTML =
+                    '<h4>System values</h4>' +
+                    '<p>input value : <b>' + parseFloat(document.getElementById('globalSpeed_tpsInput').value).toFixed(1) + '</b></p>' +
+                    '<p>global speed (globalSpeed_tps) : <b>' + globalSpeed_tps.toFixed(1) + '</b> rotations per seconds</p>' +
+                    '<p>Accumulated rotation : <b>' + rotationAcc_turn.toFixed(1) + '</b> turns</p>' +
+                    '<p>' +
+                    CWs[0].factor.toFixed(1) + ' ; ' +
+                    CWs[1].factor.toFixed(1) + ' ; ' +
+                    CWs[2].factor.toFixed(1) + ' ; ' +
+                    CWs[3].factor.toFixed(1) + ' ; ' +
+                    CWs[4].factor.toFixed(1) + ' ; ' +
+                    '</p>'
+                    ;
+            }
+
+            function updateWheelSizes() {
+                CWs[0].count = Number(document.getElementById('CW1ValSpan').innerText, 10);
+                CWs[1].count = Number(document.getElementById('CW2ValSpan').innerText, 10);
+                CWs[2].count = Number(document.getElementById('CW3ValSpan').innerText, 10);
+                CWs[3].count = Number(document.getElementById('CW4ValSpan').innerText, 10);
+                CWs[4].count = Number(document.getElementById('CW5ValSpan').innerText, 10);
+            }
+
+            function update() {
+                globalSpeed_tps = Math.tan(parseFloat(document.getElementById('globalSpeed_tpsInput').value) * TAU_4);
+                globalSpeed_tps = 0;
+                rotationAcc_turn += globalSpeed_tps * interval_sec;
+                if (rotationAcc_turn >= Number.MAX_VALUE)
+                    rotationAcc_turn = 0;
+                for (let i = 0; i < 5; ++i) {
+                    if (i === 0) {
+                        CWs[i].offsetToMatchPrevious_turn = 0;
+                        CWs[i].generatedOffset_turn = 1 / (2 * CWs[i].count);
+                    } else {
+                        CWs[i].spaceOffset_px =
+                            CWs[i - 1].spaceOffset_px +
+                            CWs[i - 1].count * sizeScale / TAU +
+                            CWs[i].count * sizeScale / TAU;
+                        CWs[i].factor =
+                            -1 * CWs[i - 1].factor * (CWs[i - 1].count / CWs[i].count);
+                        CWs[i].offsetToMatchPrevious_turn =
+                            CWs[i - 1].offsetToMatchPrevious_turn +
+                            CWs[i - 1].generatedOffset_turn;
+                        CWs[i].generatedOffset_turn = 1 / CWs[i].count + CWs[i].offsetToMatchPrevious_turn;
+                    }
+                }
+                let toggle = false;
+                if (globalSpeed_tps !== 0 || toggle === false) {
+                    drawSystem(ctx);
+                    toggle = true;
+                }
+                updateAudio();
+            }
+
+
+            let audioCtx;
+            const oscs = [];
+            const gains = [];
+            const NUM_OSC = 6;
+            let freqFactor = 1;
+
+            // Initialisation
+            let isPlaying = false;
+
+            // Bouton Play/Stop
+            document.querySelector('#audioButton').addEventListener('click', () => {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+                    const N_HARM = 32;
+                    const real = new Float32Array(N_HARM + 1);
+                    const imag = new Float32Array(N_HARM + 1);
+                    for (let n = 1; n <= N_HARM; n++) {
+                        real[n] = 1 / n;
+                        imag[n] = Math.random() * 0.2;
+                    }
+                    const richWave = audioCtx.createPeriodicWave(real, imag);
+
+                    for (let i = 0; i < NUM_OSC; i++) {
+                        let freq = Math.abs(globalSpeed_tps * CWs[i].factor * freqFactor);
+                        const osc = audioCtx.createOscillator();
+                        osc.setPeriodicWave(richWave);
+                        osc.frequency.value = freq;
+
+                        const gainNode = audioCtx.createGain();
+                        gainNode.gain.value = 0; // start muted
+
+                        osc.connect(gainNode).connect(audioCtx.destination);
+                        osc.start(audioCtx.currentTime + Math.random() * 0.01);
+
+                        oscs[i] = osc;
+                        gains[i] = gainNode;
+                    }
+                }
+
+                // Toggle gain
+                isPlaying = !isPlaying;
+                gains.forEach(g => g.gain.setTargetAtTime(isPlaying ? 0.8 / NUM_OSC : 0, audioCtx.currentTime, 0.01));
+            });
+
+            function updateAudio() {
+                if (!audioCtx) return; // si pas encore démarré
+                for (let i = 0; i < NUM_OSC; i++) {
+                    oscs[i].frequency.value = globalSpeed_tps * CWs[i].factor * freqFactor;
+                }
+            }
+
+            document.querySelector('#audioButton').addEventListener('click', updateAudio);
+
+
+
+            updateWheelSizes();
+
+            const id = setInterval(update, interval_sec * 1000);
+
+            for (let i = 0; i < 5; i++) {
+                document.getElementById('CW' + (i + 1) + 'CheckboxInput').checked =
+                    CWs[i].active;
+            }
+
+        </script>
+    </div>
+
+    <div>
+        <div id="testDiv"></div>
+    </div>
+</body>

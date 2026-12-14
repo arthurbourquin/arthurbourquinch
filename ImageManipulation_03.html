@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title> Image Manipulation </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+</head>
+<style>
+body {
+    font-family: 'Roboto Slab', 'Arial';
+    font-size: 12px;
+    color: #ddd;
+    background-color: #222;
+}
+h1 { 
+    display: inline; 
+    font-size: 12px; 
+    padding: 0px 20px;
+    color: seagreen;
+}
+
+
+#theTwoMainWindows_Div {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+}
+#controls_Div,
+#preview_Div {
+    display: flex;
+    flex-direction: column;
+    width: 50%;
+    gap: 15px;
+}
+
+
+
+.rowFlexWrap {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+.rowFlexNoWrap {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: nowrap;
+}
+.colFlexLeft {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+.colFlexCenter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+
+#origImg_Cvs { display: none; }
+
+.pattern_Cvs {
+    width: 20px;
+}
+
+
+#customFunction_Inp {
+    font-family: 'Roboto Mono', 'Courier New', 'Courier', 'monospace';
+    font-weight: bold;
+    font-size: 12px;
+    color: #ddd;
+    background-color: #1b1b1b;
+    border: 1px solid #444;
+}
+input{
+    font-family: 'Roboto Mono', 'Courier New', 'Courier', 'monospace';
+    color: #ddd;
+    background-color: #1b1b1b;
+    border: 1px solid #444;
+}
+input[type=number] { width: 60px; }
+input[type=text] { width: 120px; }
+select {
+    color: #ddd;
+    background-color: #1b1b1b;
+    border: 1px solid #444;
+}
+
+button {
+    color: #ddd;
+    background-color: #1b1b1b;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    width: fit-content;
+    padding: 5px 10px;
+}
+button:hover {
+    color: #222;
+    background-color: #ddd;
+    border: 1px solid #222;
+}
+.copyToClipboard:hover {
+    cursor: pointer;
+}
+
+code,
+pre {
+    color: seagreen;
+    background-color: #1b1b1b;
+    font-family: 'Roboto Mono', 'Courier New', Courier, monospace;
+    font-weight: bold;
+}
+code {
+    padding: 0px 10px;
+}
+pre {
+    padding: 10px;
+    width: fit-content;
+    margin-bottom: 2px;
+}
+
+label { white-space: nowrap; }
+
+</style>
+</head>
+
+<body>
+
+<div class="rowFlexNoWrap">
+    <h1> Manipulation d'image </h1>
+    <input id="layout_Inp" type="checkbox"> 
+    disposition gauche-droite 
+</div>
+
+<div id="theTwoMainWindows_Div">
+    <div id="controls_Div">
+        <div class="colFlexLeft">
+            <span class="rowFlexNoWrap">
+                Taille
+                <input id="width_Inp" type="number" min="1" value="256" max="1204">
+                <input id="height_Inp" type="number" min="1" value="256" max="1204">
+                <input id="lockImageRatio_Inp" type="checkbox" checked>
+                Verouiller format
+                <button id="resetSizeInputs_Btn">
+                    Réinitialiser
+                </button>
+            </span>
+            <span class="colFlexLeft">
+                Charger une image
+                <input type="file" id="baseImageFile_Inp">
+            </span>
+            <span class="rowFlexNoWrap">
+                Taille maximale
+                <input id="maxAllowedSize_Inp" type="number" value="4000000" style="width: 100px;">
+                pixels
+            </span>
+            <span class="colFlexLeft">
+                Méthode pour réduction
+                <select id="interpolationMode_Inp">
+                    <option value="first"> premier pixel </option>
+                    <option value="center"> pixel au centre </option>
+                    <option value="most"> pixel le plus présent </option>
+                    <option value="average"> moyenne des pixels </option>
+                    <option value="median"> pixel médian (par couche) </option>
+                </select>
+            </span>
+        </div>
+        <div class="colFlexLeft">
+            <span class="rowFlexNoWrap">
+                Appliquer une fonction
+                <input id="codeFontSize_Inp" type="number" value="12">
+            </span>
+            <textarea id="customFunction_Inp">
+return [r,g,b,a];
+            </textarea>
+        </div>
+        <div class="rowFlexWrap">
+            <span class="rowFlexNoWrap">
+                <input id="patternEnable_Inp" type="checkbox">
+                Utiliser un motif
+            </span>
+            <span id="patternWarning_Outp" style="color: tomato;">
+            </span>
+            <span class="colFlexLeft pattern_Elm">
+                Sélectionner un motif
+                <span id="patterns_Div"></span>
+            </span>
+            <span class="colFlexLeft pattern_Elm">
+                Taille du motif
+                <input id="patternSize_Inp" type="number" min="1" value="32" max="32">
+            </span>
+            <span class="colFlexLeft pattern_Elm">
+                Charger un nouveau motif
+                <input type="file" id="patternFile_Inp">
+            </span>
+        </div>
+        <div class="rowFlexWrap">
+            <span class="rowFlexNoWrap">
+                <input id="infos_Inp" type="checkbox"> 
+                infos 
+            </span>
+            <span class="rowFlexNoWrap">
+                <input id="basicExamples_Inp" type="checkbox"> 
+                exemples basiques
+            </span>
+            <span class="rowFlexNoWrap">
+                <input id="examples_Inp" type="checkbox">
+                exemples
+            </span>
+            <span class="rowFlexNoWrap">
+                <input id="utilityFunction_Inp" type="checkbox">
+                utilitaires
+            </span>
+            <span class="rowFlexNoWrap">
+                <input id="colSpcExmpl_Inp" type="checkbox"> 
+                espaces colorimétriques 
+            </span>
+        </div>
+    </div>
+
+    <div id="preview_Div">
+        <input id="canvasSize_Inp" type="range" min="1" value="100" max="100">
+        <img id="fuckMe" src="../img/aras.jpg" style="display: none;">
+        <canvas id="origImg_Cvs"></canvas>
+        <canvas id="finalImg_Cvs"></canvas>
+        <button id="downloadImage_Btn"> Télécharger l'image </button>
+        <div class="controlDiv">
+            <button id="createLut_Btn"> Télécharger le LUT </button>
+            <span class="labelAndInputRow">
+                Taille du LUT
+                <select id="lutSize_Sel">
+                    <option value="17"> bof </option>
+                    <option value="33"> ok </option>
+                    <option value="65" selected> bon </option>
+                    <option value="256"> sans perte </option>
+                </select>
+                <input id="lutSize_Inp" type="number" value="65">
+            </span>
+            <span class="labelAndInputRow">
+                Nom du fichier LUT
+                <input id="fileName" type="text" value="un_LUT_3D">
+                .cube
+            </span>
+        </div>    </div>
+</div>
+
+
+<div>
+
+    <div id="infos_Div" class="colFlexLeft" style="display: none;">
+        <h3> Variables dispos </h3>
+        <p>
+            <code>r</code> rouge (red) - 
+            <code>g</code> vert (green) - 
+            <code>b</code> bleu (blue) - 
+            <code>a</code> alpha / transparence.<br>
+            noir : <code>r=0, g=0, b=0 </code><br>
+            gris : <code>r=0.5, g=0.5, b=0.5 </code><br>
+            blanc : <code>r=1, g=1, b=1 </code><br>
+            transparent : <code>a=0</code>, opaque : <code>a=1</code><br>
+
+        </p>
+        <p>
+            <code>x</code> <code>y</code> mais aussi <code>i</code> : 
+            Coordonnées x et y de l'image en pixels (après redimensionnement si redimensionnement),
+            <code>i</code> étant le pixel n°i dans toue l'image.
+        </p>
+        <p>
+            <code>u</code> <code>v</code> : 
+            coordonnées de l'image UV, facteur de la largeur et de la hauteur.<br>
+            gauche : <code>u=0</code>, droite : <code>u=1</code><br>
+            haut : <code>v=1</code>, bas : <code>u=0</code><br>
+        </p>
+        <p>
+            les valeurs <code>r g b a</code> sont ramenées à l'interval [0-1]
+            (et ne sont pas dans l'interval [0-255]).<br>
+            Les opérations sont effectuées en float32.<br>
+            Il n'y a pas de linéarisation : l'espace de base est 
+            l'espace de canvas de JavaScript : sRGB 8it.
+        </p>
+
+        <h3> Fonctions et expression dispos </h3>
+        <p>
+            Toutes les opérations et fonctions de JavaScript !<br>
+            Exemples:
+            <code>x % 32</code>
+            <code>const lum = (r + g + b) / 3</code>
+            <code>Math.random()</code>
+            <code>const arr = [0, 0.25, 0.5, 0.75, 1];</code>
+        </p>
+
+        <h3>Limitations concernant les LUTs</h3>
+        <p>
+            Sans rentrer dans des détails*,
+            toute fonction qui utilise les paramètres
+            <code>x</code>, <code>y</code>, <code>u</code> ou <code>v</code>
+            ou des fonctions comme <code>Math.random()</code>
+            ne pourront pas être correctement exportées en LUT.<br>
+            *Si besoin demandez à GPT.
+        </p>
+        <p>
+            Aussi, pour tout effet impliquant des "étapes", par exemple
+            <code>r = Math.floor(r * 4) / 4</code>,
+            il est nécessaire de sortir un LUT de taille 256.
+        </p>
+    </div>
+
+    <div id="basicExamples_Div" class="colFlexLeft" style="display: none;">
+
+        <h3> Exemples de fonctions à tester </h3>
+
+        <h4>Duotone (ombres bleues → hautes lumières orangées)</h4>
+        <span> 🟢 100% LUT compatible </span>
+        <pre class="copyToClipboard">
+let lum = 0.299*r + 0.587*g + 0.114*b;
+let ro = lum * 1.0 + (1-lum) * 0.05;
+let go = lum * 0.6 + (1-lum) * 0.10;
+let bo = lum * 0.1 + (1-lum) * 0.80;
+return [ro, go, bo, a];
+        </pre>
+
+        <h4>Contraste S-curve (courbe en S sur chaque canal)</h4>
+        <span> 🟢 100% LUT compatible </span>
+        <pre class="copyToClipboard">
+let curve = x => x < 0.5 
+? 2*x*x 
+: 1 - Math.pow(-2*x+2, 2)/2;
+return [curve(r), curve(g), curve(b), a];
+        </pre>
+
+        <h4>Posterize (réduction de palettes)</h4>
+        <span> 🟠 LUT compatible en 256 </span>
+        <pre class="copyToClipboard">
+let steps = 4;
+let ro = Math.round(r * steps) / steps;
+let go = Math.round(g * steps) / steps;
+let bo = Math.round(b * steps) / steps;
+return [ro, go, bo, a];
+        </pre>
+
+        <h4>Dithering (visible sur des images réduites en taille)</h4>
+        <span> 🔴 incompatible pour LUT... </span>
+        <pre class="copyToClipboard">
+let px = [0,4,2,8,1,5,3,7];
+let py = [0,3,2,1];
+[px,py] = [px,py].map(p => p.map(v => v / p.length - 0.5));
+[px,py] = [px,py].map(p => p.map(v => v / 4));
+
+const f = (c, x_, y_) => c + px[x_ % 6] + py[y_ % 4];
+
+[r,g,b] = [r,g,b].map(c => f(c,x,y));
+[r,g,b] = [r,g,b].map(c => Math.floor(c * 3) / 2);
+
+return [r,g,b,a];
+        </pre>
+
+        <h4>Conversion sRGB à rec709</h4>
+        <span> 🟢 100% LUT compatible </span>
+        <pre class="copyToClipboard">
+const toLinear = c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+const toRec709 = c => c < 0.018 ? c * 4.5 : 1.099 * Math.pow(c, 0.45) - 0.099;
+
+const rl =  1.0000 * toLinear(r) + 0.0000 * toLinear(g) + 0.0000 * toLinear(b);
+const gl =  0.0000 * toLinear(r) + 1.0000 * toLinear(g) + 0.0000 * toLinear(b);
+const bl =  0.0000 * toLinear(r) + 0.0000 * toLinear(g) + 1.0000 * toLinear(b);
+
+return [toRec709(rl), toRec709(gl), toRec709(bl), a];
+        </pre>
+    </div>
+
+    <div id="examples_Div" class="colFlexLeft" style="display: none">
+
+        <h3> Exemples </h3>
+
+        <h4> Surexposition </h4>
+        <p>
+            linéarisation<br>
+            multiplication par 2 = ajouter un stop<br>
+            ajouter les valeurs plus grandes que 1 dans les autres cannaux<br>
+            remettre en sRGB
+        </p>
+        <pre class="copyToClipboard">
+function sRGB(c) { return c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055 ;}
+function lin(c) { return c <= 0.04045 ? c / 12.92 : Math.pow( (c + 0.055) / 1.055, 2.4 ) ;}
+[r, g, b] = [r, g, b].map(lin).map(v => v * 2);
+const [rr, gg, bb] = [r - 1, g - 1, b - 1].map(v => v < 0 ? 0 : v);
+r += ((gg + bb) / 2);
+g += ((rr + bb) / 2);
+b += ((rr + gg) / 2);
+[r, g, b] = [r, g, b].map(v => v < 0 ? 0 : v > 1 ? 1 : v).map(sRGB);
+return [r, g, b, a];
+        </pre>
+
+        <h4> Palette de couleurs </h4>
+        <pre class="copyToClipboard">
+const palette = [
+[0.15,0.15,0.15], 
+[0.2,0.4,0.5],
+[0.6,0.3,0.3],
+[0.3,0.4,0.3],
+[0.35,0.55,0.35],
+[1,0.85,0.3],
+[1,0.85,0.7]
+];
+const dist = ([a,b,c], [d,e,f]) => (a-d)**2 + (b-e)**2 + (c-f)**2;
+[r,g,b] = palette.sort((A,B) => dist([r,g,b], A) - dist([r,g,b], B))[0];
+return [r,g,b,a];
+    </pre>
+
+    <h4> Spectre </h4>
+    <pre class="copyToClipboard">
+const TAU=Math.PI*2;
+r = Math.cos(u * TAU    );
+g = Math.cos(u * TAU - 2);
+b = Math.cos(u * TAU - 4);
+[r,g,b]=[r,g,b].map(val=>val/2+0.5);
+return [r,g,b,a];
+    </pre>
+
+    <h4> Arc en ciel </h4>
+    <pre class="copyToClipboard">
+ir = Math.exp(-(((u-0.14)*7)**2));
+r  = Math.exp(-(((u-0.4)*6)**2));
+g  = Math.exp(-(((u-0.47)*7)**2));
+b  = Math.exp(-(((u-0.57)*6)**2));
+uv = Math.exp(-(((u-0.87)*7)**2));
+r = r + ir*0.1 + uv*0.1;
+b = b + ir*0.1 + uv*0.07;
+return [r,g,b,a];
+    </pre>
+
+    </div>
+
+    <div id="utilityFunction_Div" class="colFlexLeft" style="display: none">
+
+        <h3> Utilitaires </h3>
+
+        <h4> Map Ranges </h4>
+        <pre class="copyToClipboard">
+function map(val, fmin, fmax, tmin, tmax) {return (val - fmin) * (tmax - tmin) / (fmax - fmin) + tmin;}
+        </pre>
+
+        <h4> Clamp </h4>
+        <pre class="copyToClipboard">
+function clamp(val, min, max) {return val < min ? min : val > max ? max : val;}
+        </pre>
+
+        <h4> Dégradé par sinus </h4>
+        <pre class="copyToClipboard">
+const PI = Math.PI; const TAU = Math.PI * 2;
+const nsin = (val,off) => Math.sin(val * TAU - off*PI) / 2 +0.5; 
+
+[r,g,b] = [nsin(u,0), nsin(u,1/3), nsin(u,2/3)];
+
+return [r,g,b,a];
+        </pre>
+
+        <h4> rgb - hsv - hsl </h4>
+
+        <pre class="copyToClipboard">
+function rgbToHsl(r, g, b, a) {
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const delta = max - min;
+    let h = 0;
+    let s = 0;
+    const l = (max + min) / 2;
+    if (delta !== 0) {
+        s = delta / (1 - Math.abs(2 * l - 1));
+        switch (max) {
+            case r: h = ((g - b) / delta) % 6; break;
+            case g: h = (b - r) / delta + 2; break;
+            case b: h = (r - g) / delta + 4; break;
+        }
+        h /= 6;
+        if (h < 0) h += 1;
+    }
+    return [h, s, l, a];
+}
+return rgbToHsl(r, g, b, a);
+        </pre>
+
+        <pre class="copyToClipboard">
+function hslToRgb(h, s, l, a) {
+    let r, g, b;
+    if (s === 0) { r = g = b = l; }
+    else {
+        const c = (1 - Math.abs(2 * l - 1)) * s;
+        const x = c * (1 - Math.abs((h * 6) % 2 - 1));
+        const m = l - c / 2;
+        let r1, g1, b1;
+        const h6 = h * 6;
+        if (0 <= h6 && h6 < 1) [r1, g1, b1] = [c, x, 0];
+        else if (1 <= h6 && h6 < 2) [r1, g1, b1] = [x, c, 0];
+        else if (2 <= h6 && h6 < 3) [r1, g1, b1] = [0, c, x];
+        else if (3 <= h6 && h6 < 4) [r1, g1, b1] = [0, x, c];
+        else if (4 <= h6 && h6 < 5) [r1, g1, b1] = [x, 0, c];
+        else [r1, g1, b1] = [c, 0, x];
+        r = r1 + m;
+        g = g1 + m;
+        b = b1 + m;
+    }
+    return [r, g, b, a];
+}
+return hslToRgb(r, g, b, a);
+        </pre>
+
+        <pre class="copyToClipboard">
+function rgbToHsv(r, g, b, a) {
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const delta = max - min;
+    let h = 0;
+    const v = max;
+    const s = max === 0 ? 0 : delta / max;
+    if (delta !== 0) {
+        switch (max) {
+            case r: h = ((g - b) / delta) % 6; break;
+            case g: h = (b - r) / delta + 2; break;
+            case b: h = (r - g) / delta + 4; break;
+        }
+        h /= 6;
+        if (h < 0) h += 1;
+    }
+    return [h, s, v, a];
+}
+return rgbToHsv(r,g,b,a);
+        </pre>
+
+        <pre class="copyToClipboard">
+function hsvToRgb(h, s, v, a) {
+    const c = v * s; // chroma
+    const x = c * (1 - Math.abs((h * 6) % 2 - 1));
+    const m = v - c;
+
+    let r1, g1, b1;
+    const h6 = h * 6;
+
+    if (0 <= h6 && h6 < 1) [r1, g1, b1] = [c, x, 0];
+    else if (1 <= h6 && h6 < 2) [r1, g1, b1] = [x, c, 0];
+    else if (2 <= h6 && h6 < 3) [r1, g1, b1] = [0, c, x];
+    else if (3 <= h6 && h6 < 4) [r1, g1, b1] = [0, x, c];
+    else if (4 <= h6 && h6 < 5) [r1, g1, b1] = [x, 0, c];
+    else [r1, g1, b1] = [c, 0, x];
+
+    const r = r1 + m;
+    const g = g1 + m;
+    const b = b1 + m;
+
+    return [r, g, b, a];
+}
+return hsvToRgb(r, g, b, a);
+        </pre>
+    </div>
+
+    <div id="colSpcExmpl_Div"  class="colFlexLeft" style="display: inline;">
+
+        <h3> Espaces Colorimétriques </h3>
+
+        <h3> Linearize (gamma) </h3>
+
+        <h4> sRGB </h4>
+        <pre class="copyToClipboard">
+function lin_to_sRGB(c) { return c <= 0.0031308 
+    ? c * 12.92
+    : 1.055 * Math.pow(c, 1 / 2.4) - 0.055 ;}
+        </pre>
+        <pre class="copyToClipboard">
+function sRGB_to_lin(c) { return c <= 0.04045
+    ? c / 12.92 
+    : Math.pow( (c + 0.055) / 1.055, 2.4 ) ;}
+        </pre>
+
+        <h4> rec709 </h4>
+        <pre class="copyToClipboard">
+function lin_to_rec709(c) { return c < 0.018
+    ? c * 4.5
+    : 1.099 * Math.pow(c , 0.45) - 0.099 ;}
+        </pre>
+        <pre class="copyToClipboard">
+function rec709_to_lin(c) { return c < 0.081
+    ? c / 4.5
+    : Math.pow((c + 0.099) / 1.099, 1 / 0.45) ;}
+        </pre>
+
+        <h4> HLG3 </h4>
+        <pre class="copyToClipboard">
+function lin_to_HLG3(c) { return c <= 1 / 12
+    ? Math.sqrt(3 * c)
+    : 0.17883277 * Math.log(12 * c - 0.28466892) + 0.55991073 ;}
+        </pre>
+        <pre class="copyToClipboard">
+function HLG3_to_lin(c) { return c <= 0.5
+    ? (c * c) / 3
+    : (Math.exp((c - 0.55991073) / 0.17883277) + 0.28466892) / 12 ;}
+        </pre>
+
+        <h4> S-Log3 (may be incorrect) </h4>
+        <pre class="copyToClipboard">
+function lin_to_SLog3(c) { return c >= 0.01125
+    ? (420 + Math.log10((c + 0.01) / (0.18 + 0.01)) * 261.5) / 1023
+    : (c * (171.2102946929 - 95) / 0.01125 + 95) / 1023 ;}
+        </pre>
+        <pre class="copyToClipboard">
+function SLog3_to_lin(c) { return c >= 95/1023
+    ? (Math.pow(10, (c * 1023 - 420) / 261.5)) * (0.18 + 0.01) - 0.01
+    : (c * 1023 - 95) * 0.01125 / (171.2102946929 - 95) ;}
+        </pre>
+
+        <h4> ACEScct-gamma </h4>
+        <pre class="copyToClipboard">
+function lin_to_ACEScct(c) { return c <= 0.0078125
+    ? 10.5402377416545 * c + 0.0729055341958355
+    : (Math.log2(c) + 9.72) / 17.52 ;}
+        </pre>
+        <pre class="copyToClipboard">
+function ACEScct_to_lin(c) { return c <= 0.155251141552511
+    ? (c - 0.0729055341958355) / 10.5402377416545
+    : Math.pow(2, c * 17.52 - 9.72) ;}
+        </pre>
+
+        <h4> AdobeRGB </h4>
+        <pre class="copyToClipboard">
+function lin_to_AdobeRGB(c) { return Math.pow(c, 1 / 2.19921875); }
+        </pre>
+        <pre class="copyToClipboard">
+function AdobeRGB_to_lin(c) { return Math.pow(c, 2.19921875); }
+        </pre>
+
+        <h3> Gammut </h3>
+
+        <h4> BT709 </h4>
+        <pre class="copyToClipboard">
+function XYZ_to_BT709(x,y,z) { return [ 
+     3.2406 *x - 1.5372 *y - 0.4986 *z,  
+    -0.9689 *x + 1.8758 *y + 0.0415 *z,   
+     0.0557 *x - 0.2040 *y + 1.0570 *z
+];}
+        </pre>
+        <pre class="copyToClipboard">
+function BT709_to_XYZ(r,g,b) { return [ 
+    0.4124 *r + 0.3576 *g + 0.1805 *b,   
+    0.2126 *r + 0.7152 *g + 0.0722 *b,   
+    0.0193 *r + 0.1192 *g + 0.9505 *b
+];}
+        </pre>
+
+        <h4> BT2020 </h4>
+        <pre class="copyToClipboard">
+function XYZ_to_BT2020(x,y,z) { return [ 
+     1.7167 *x - 0.3557 *y - 0.2534 *z,  
+    -0.6667 *x + 1.6165 *y + 0.0158 *z,   
+     0.0176 *x - 0.0428 *y + 0.9421 *z
+];}
+        </pre>
+        <pre class="copyToClipboard">
+function BT2020_to_XYZ(r,g,b) { return [ 
+    0.6370 *r + 0.1446 *g + 0.1689 *b,   
+    0.2627 *r + 0.6780 *g + 0.0593 *b,   
+    0.0000 *r + 0.0281 *g + 1.0610 *b
+];}
+        </pre>
+
+        <h4> Adobe RGB </h4>
+        <pre class="copyToClipboard">
+function XYZ_to_AdobeRGB(x,y,z) { return [ 
+    2.0413690 *x - 0.5649464 *y - 0.3446944 *z,  
+    -0.9692660 *x + 1.8760108 *y + 0.0415560 *z,   
+    0.0134474 *x - 0.1183897 *y + 1.0154096 *z
+];}
+        </pre>
+        <pre class="copyToClipboard">
+function AdobeRGB_to_XYZ(r,g,b) { return [ 
+    0.5767309 *r + 0.1855540 *g + 0.1881852 *b,   
+    0.2973769 *r + 0.6273491 *g + 0.0752741 *b,   
+    0.0270343 *r + 0.0706872 *g + 0.9911085 *b
+];}
+        </pre>
+
+        <h4> ACES AP1 (ACES cct, ACEScg) </h4>
+        <pre class="copyToClipboard">
+function XYZ_to_ACEScg(x,y,z) { return [ 
+     1.6410233797 *x - 0.3248032942 *y - 0.2364246952 *z,  
+    -0.6636628587 *x + 1.6153315917 *y + 0.0167563477 *z,   
+     0.0117218943 *x - 0.0082844420 *y + 0.9883948585 *z
+];}
+        </pre>
+        <pre class="copyToClipboard">
+function ACEScg_to_XYZ(r,g,b) { return [ 
+    0.6624541811 *r + 0.1340042065 *g + 0.1561876870 *b,   
+    0.2722287168 *r + 0.6740817658 *g + 0.0536895174 *b,   
+   -0.0055746495 *r + 0.0040607335 *g + 1.0103391003 *b
+];}
+        </pre>
+
+        <h4> P3 </h4>
+        <pre class="copyToClipboard">
+function XYZ_to_P3(x,y,z) { return [ 
+     2.4935 *x - 0.9314 *y - 0.4027 *z,  
+    -0.8295 *x + 1.7627 *y + 0.0236 *z,   
+     0.0358 *x - 0.0762 *y + 0.9570 *z
+];}
+        </pre>
+        <pre class="copyToClipboard">
+function P3_to_XYZ(r,g,b) { return [ 
+    0.4866 *r + 0.2657 *g + 0.1982 *b,   
+    0.2290 *r + 0.6917 *g + 0.0793 *b,   
+    0.0000 *r + 0.0451 *g + 1.0437 *b
+];}
+        </pre>
+
+        <h4> S-Gamut3 (may be incorrect) </h4>
+        <pre class="copyToClipboard">
+function XYZ_to_SGamut3(x,y,z) { return [ 
+     1.508107 *x - 0.248077 *y - 0.185313 *z,  
+    -0.518683 *x + 1.357045 *y + 0.135916 *z,   
+     0.011903 *x + 0.004132 *y + 0.984594 *z
+];}
+        </pre>
+        <pre class="copyToClipboard">
+function SGamut3_to_XYZ(r,g,b) { return [ 
+     0.706482 *r + 0.128801 *g + 0.115172 *b,   
+     0.270979 *r + 0.786606 *g - 0.057585 *b,   
+    -0.009677 *r - 0.004857 *g + 1.014498 *b
+];}
+        </pre>
+
+
+        <h4> Custom </h4>
+        <pre class="copyToClipboard">
+function XYZ_to_C(rx,ry, gx,gy, bx,by, wx,wy) {
+    const m = C_to_XYZ(rx,ry, gx,gy, bx,by, wx,wy);
+    const [[a,b,c],[d,e,f],[g,h,i]] = m;
+    const det = a*(e*i - f*h) - b*(d*i - f*g) + c*(d*h - e*g);
+
+    return [
+        [ (e*i - f*h)/det, (c*h - b*i)/det, (b*f - c*e)/det ],
+        [ (f*g - d*i)/det, (a*i - c*g)/det, (c*d - a*f)/det ],
+        [ (d*h - e*g)/det, (b*g - a*h)/det, (a*e - b*d)/det ]
+    ];
+}
+        </pre>
+        <pre class="copyToClipboard">
+function C_to_XYZ(rx,ry, gx,gy, bx,by, wx,wy) {
+    const toXYZ = (x,y) => [x/y, 1, (1-x-y)/y];
+    const [Xr,Yr,Zr] = toXYZ(rx,ry);
+    const [Xg,Yg,Zg] = toXYZ(gx,gy);
+    const [Xb,Yb,Zb] = toXYZ(bx,by);
+    const [Xw,Yw,Zw] = toXYZ(wx,wy);
+
+    const det = Xr*(Yg*Zb - Zg*Yb) - Xg*(Yr*Zb - Zr*Yb) + Xb*(Yr*Zg - Zr*Yg);
+    const Sr = (Xw*(Yg*Zb - Zg*Yb) - Xg*(Yw*Zb - Zw*Yb) + Xb*(Yw*Zg - Zw*Yg)) / det;
+    const Sg = (Xr*(Yw*Zb - Zw*Yb) - Xw*(Yr*Zb - Zr*Yb) + Xb*(Yr*Zw - Zr*Yw)) / det;
+    const Sb = (Xr*(Yg*Zw - Zg*Yw) - Xg*(Yr*Zw - Zr*Yw) + Xw*(Yr*Zg - Zr*Yg)) / det;
+
+    return [
+        [Sr*Xr, Sg*Xg, Sb*Xb],
+        [Sr*Yr, Sg*Yg, Sb*Yb],
+        [Sr*Zr, Sg*Zg, Sb*Zb]
+    ];
+}
+        </pre>
+
+        <h4> Primaries </h4>
+        <h4> BT709 </h4>
+        <pre>
+r = [0.6400, 0.3300];
+g = [0.3000, 0.6000];
+b = [0.1500, 0.0600];
+w = [0.3127, 0.3290]; // D65
+        </pre>
+        <h4> BT2020 </h4>
+        <pre>
+r = [0.7080, 0.2920];
+g = [0.1700, 0.7970];
+b = [0.1310, 0.0460];
+w = [0.3127, 0.3290]; // D65
+        </pre>
+        <h4> AdobeRGB </h4>
+        <pre>
+r = [0.6400, 0.3300];
+g = [0.2100, 0.7100];
+b = [0.1500, 0.0600];
+w = [0.3127, 0.3290]; // D65
+        </pre>
+
+
+        <h3> CIE xy </h3>
+
+        <pre class="copyToClipboard">
+function XYZ_to_xy(x,y,z) { const s = x + y + z; return s === 0
+    ? [0, 0]
+    : [x / s, y / s] ;}
+        </pre>
+        <pre class="copyToClipboard">
+function xyY_to_XYZ(x,y,Y) { return y === 0
+    ? [0, 0, 0]
+    : [ (x / y) * Y, Y, ((1 - x - y) / y) * Y ] ;}
+        </pre>
+
+        <h3> Exemples de transformations complètes </h3>
+
+        <h4> sRGB to BT2020 (sRGB BT709 to sRGB BT2020) </h4>
+        <pre class="copyToClipboard">
+function sRGB_to_lin(c) { return c <= 0.04045
+    ? c / 12.92 
+    : Math.pow( (c + 0.055) / 1.055, 2.4 ) ;}
+
+function BT709_to_XYZ(r,g,b) { return [ 
+    0.4124 *r + 0.3576 *g + 0.1805 *b,   
+    0.2126 *r + 0.7152 *g + 0.0722 *b,   
+    0.0193 *r + 0.1192 *g + 0.9505 *b
+];}
+
+function XYZ_to_BT2020(x,y,z)   { return [ 
+     1.7167 *x - 0.3557 *y - 0.2534 *z,  
+    -0.6667 *x + 1.6165 *y + 0.0158 *z,   
+     0.0176 *x - 0.0428 *y + 0.9421 *z
+];}
+
+function lin_to_sRGB(c) { return c <= 0.0031308 
+    ? c * 12.92
+    : 1.055 * Math.pow(c, 1 / 2.4) - 0.055 ;}
+
+[r, g, b] = [r, g, b].map(sRGB_to_lin);
+[r, g, b] = BT709_to_XYZ(r, g, b);
+[r, g, b] = XYZ_to_BT2020(r, g, b);
+[r, g, b] = [r, g, b].map(lin_to_sRGB);
+
+return [r, g, b, a];
+        </pre>
+
+
+        <h4> S-Log3 to sRGB (S-Log3 Gammut3 to sRGB BT709) </h4>
+
+        <pre class="copyToClipboard">
+function SLog3_to_lin(c) { return c >= 95/1023
+    ? (Math.pow(10, (c * 1023 - 420) / 261.5)) * (0.18 + 0.01) - 0.01
+    : (c * 1023 - 95) * 0.01125 / (171.2102946929 - 95) ;}
+
+function SGamut3_to_XYZ(r,g,b) { return [
+     0.7064 *r + 0.1386 *g + 0.1150 *b,
+     0.2800 *r + 0.8202 *g - 0.1002 *b,
+    -0.0000 *r - 0.0704 *g + 1.0704 *b
+];}
+
+function XYZ_to_BT709(x,y,z) { return [
+     3.2406 *x - 1.5372 *y - 0.4986 *z,
+    -0.9689 *x + 1.8758 *y + 0.0415 *z,
+     0.0557 *x - 0.2040 *y + 1.0570 *z
+];}
+
+function lin_to_sRGB(c) { return c <= 0.0031308
+    ? c * 12.92
+    : 1.055 * Math.pow(c, 1 / 2.4) - 0.055 ;}
+
+[r, g, b] = [r, g, b].map(SLog3_to_lin);
+[r, g, b] = SGamut3_to_XYZ(r, g, b);
+[r, g, b] = XYZ_to_BT709(r, g, b);
+[r, g, b] = [r, g, b].map(lin_to_sRGB);
+
+return [r, g, b, a];
+        </pre>
+    </div>
+
+</div>
+
+
+<script>
+
+async function main() {
+
+    //========//========//========//========//========//========//========//========
+    // GLOBAL VARIABLES
+    //========//========//========//========//========//========//========//========
+
+    let ORIG = new Uint32Array();   let ORIGWIDTH; let ORIGHEIGHT;    // original image buffer
+    let SIZD = new Uint32Array();   let WIDTH;     let HEIGHT;        // resized image buffer
+    let COLO = new Uint32Array();                                     // color corrected image
+
+
+
+    //========//========//========//========//========//========//========//========
+    // IMAGE MANIPULATION, DRAWING, RENDERING
+    //========//========//========//========//========//========//========//========
+    
+    function resizeImage(whenExaequo='first') {
+
+        WIDTH = parseInt(document.getElementById('width_Inp').value, 10);
+        HEIGHT = parseInt(document.getElementById('height_Inp').value, 10);
+        WIDTH = WIDTH <= 0 ? 1 : WIDTH;
+        HEIGHT = HEIGHT <= 0 ? 1 : HEIGHT;
+        SIZD = new Uint32Array(WIDTH * HEIGHT);
+
+        const rx = ORIGWIDTH / WIDTH;
+        const ry = ORIGHEIGHT / HEIGHT;
+        const x_o = x => Math.floor(x * rx);
+        const y_o = y => Math.floor(y * ry);
+
+        const mode = document.getElementById('interpolationMode_Inp').value;
+
+        // for each resized pixel (x y W H)
+        for(let y = 0; y < HEIGHT; y++) {
+            for(let x = 0; x < WIDTH; x++) {
+                const yoEnd = y_o(y + 1);
+                const xoEnd = x_o(x + 1);
+
+                switch(mode) {
+
+                    // single pixel sampling
+                    case 'first':
+                    case 'center':
+                    case 'nearest': {
+                        let io;
+                        switch(mode) {
+                            case 'first':
+                                io = y_o(y) * ORIGWIDTH + x_o(x);
+                                break;
+                            case 'center':
+                            case 'nearest':
+                                const mxo = Math.floor((x_o(x) + x_o(x+1)) / 2);
+                                const myo = Math.floor((y_o(y) + y_o(y+1)) / 2);
+                                io = myo * ORIGWIDTH + mxo;
+                                break;
+                        }
+                        const i = y * WIDTH + x;
+                        SIZD[i] = ORIG[io];
+                        break;
+                    }
+
+                    // all pixels sampling methods
+
+                    default:
+                    case 'average': { // four Numbers
+                        let n = 0;
+                        let sumR = 0, sumG = 0, sumB = 0, sumA = 0;
+                        let yo = y_o(y);
+
+                        do {
+                            let xo = x_o(x);
+                            do {
+                                const pixel = ORIG[yo * ORIGWIDTH + xo];
+                                sumA += (pixel >>> 24) & 0xFF;
+                                sumR += (pixel >>> 16) & 0xFF;
+                                sumG += (pixel >>>  8) & 0xFF;
+                                sumB += (pixel       ) & 0xFF;
+                                n++;
+                                xo++;
+                            } while (xo < xoEnd);
+                            yo++;
+                        } while (yo < yoEnd);
+
+                        SIZD[y * WIDTH + x] = 
+                            ((sumA / n) | 0) << 24 |
+                            ((sumR / n) | 0) << 16 |
+                            ((sumG / n) | 0) <<  8 |
+                            ((sumB / n) | 0);
+                        break;
+                    }
+
+                    case 'median': {
+                        const regionSize = (xoEnd - x_o(x)) * (yoEnd - y_o(y));                    
+                        const pixels = new Array(regionSize);
+                        let i = 0;                    
+                        let yo = y_o(y);
+                        do {
+                            let xo = x_o(x);
+                            do {
+                                pixels[i] = ORIG[yo * ORIGWIDTH + xo];
+                                xo++; i++;
+                            } while(xo < xoEnd);
+                            yo++;
+                        } while(yo < yoEnd);
+                        
+                        const k = Math.floor(regionSize / 2);
+                        
+                        const r = pixels.map(p => (p       ) & 0xFF).sort((a,b) => a-b)[k];
+                        const g = pixels.map(p => (p >>>  8) & 0xFF).sort((a,b) => a-b)[k];
+                        const b = pixels.map(p => (p >>> 16) & 0xFF).sort((a,b) => a-b)[k];
+                        const a = pixels.map(p => (p >>> 24) & 0xFF).sort((a,b) => a-b)[k];
+                        
+                        SIZD[y * WIDTH + x] = (a<<24) | (b<<16) | (g<<8) | r;
+                        break;
+                    }
+
+                    case 'most': { // Map
+                        const pixels = new Map();
+                        let maxCount = 0;
+                        let yo = y_o(y);
+                        let xo = x_o(x);
+                        let pixelValue;
+
+                        do {
+                            do {
+                                pixelValue = ORIG[yo * ORIGWIDTH + xo];
+                                if (!pixels.has(pixelValue))
+                                    pixels.set(pixelValue, 0);
+                                const curCount = pixels.get(pixelValue) + 1;
+                                pixels.set(pixelValue, curCount);
+                                if (curCount > maxCount)
+                                    maxCount = curCount;
+                                xo++;
+                            } while (xo < xoEnd);
+                            yo++;
+                        } while (yo < yoEnd);
+
+                        const exaequo = [];
+                        for (const [pixel, count] of pixels.entries()) {
+                            if (count === maxCount) {
+                                exaequo.push(pixel);
+                            }
+                        }
+
+                        let selectedPixel;
+                        switch (whenExaequo) {
+                            default:
+                            case 'first':
+                                selectedPixel = exaequo[0];
+                                break;
+                            case 'random':
+                                selectedPixel = exaequo[Math.floor(Math.random() * exaequo.length)];
+                                break;
+                        }
+
+                        SIZD[y * WIDTH + x] = selectedPixel;
+                        break;
+                    }
+
+                } // SWITCH
+            } // AX
+        } // AY
+
+        colorCorrect();
+
+    } // FUNC
+
+
+    function colorCorrect() {
+
+        COLO = new Uint32Array(WIDTH * HEIGHT);
+
+        for(let i = 0; i < SIZD.length; i++) {
+
+            const pixel = SIZD[i];
+
+            let r = ((pixel       ) & 0xFF) / 255;
+            let g = ((pixel >>>  8) & 0xFF) / 255;
+            let b = ((pixel >>> 16) & 0xFF) / 255;
+            let a = ((pixel >>> 24) & 0xFF) / 255;
+
+            const x =            i % WIDTH;
+            const y = Math.floor(i / WIDTH);
+
+            const u = x / WIDTH;
+            const v = y / HEIGHT;
+
+            [r,g,b,a] = rgbaFn(r,g,b,a, u,v, x,y,i);
+            [r,g,b,a] = [r,g,b,a].map( c => Math.floor(c * 255) & 0xFF);
+
+            COLO[i] = (a << 24) | (b << 16) | (g << 8) | r;
+        }
+
+        drawFinalImage();
+    }
+
+
+    function drawFinalImage() {
+
+        let S = parseInt(document.getElementById('patternSize_Inp').value, 10);
+        S = S <= 0 ? 1 : S;
+        const Wf = WIDTH * S;
+        const Hf = HEIGHT * S;
+
+        const maxAllowedSize        = parseInt(document.getElementById('maxAllowedSize_Inp').value);
+        const userWantPattern       = document.getElementById('patternEnable_Inp').checked;
+        const sizeAllowed           = (Wf * Hf) <= maxAllowedSize;
+        const activePatternExists   = !!activePattern && activePattern.width > 0;
+        const usePattern            = userWantPattern && sizeAllowed && activePatternExists;
+
+        // warnings for user
+        const warningMessage = [
+            [`${WIDTH} x ${HEIGHT} x ${S}^2 (${WIDTH*HEIGHT*S*S}) > ${maxAllowedSize}`],
+            [`Image et motif trop grand.`]
+        ].join(`\n`);
+        if(userWantPattern && !sizeAllowed)
+            document.getElementById('patternWarning_Outp').innerText = warningMessage;
+        else
+            document.getElementById('patternWarning_Outp').innerText = '';
+
+
+        function bufToCanvas(u32, WIDTH, HEIGHT) {
+            const cvs = document.createElement('canvas');
+            const ctx = cvs.getContext("2d");
+            cvs.width = WIDTH;   
+            cvs.height = HEIGHT;  
+            const imageData = new ImageData(new Uint8ClampedArray(u32.buffer), WIDTH, HEIGHT); 
+            ctx.putImageData(imageData, 0, 0);
+            return cvs;
+        }
+
+        function adaptCanvas(cvs) {
+            const tmp = document.createElement('canvas');
+            tmp.width = Wf;
+            tmp.height = Hf;
+            const tmpctx = tmp.getContext('2d');
+            tmpctx.imageSmoothingEnabled = false;
+
+            tmpctx.drawImage(cvs, 0, 0, WIDTH, HEIGHT, 0, 0, Wf, Hf);
+
+            cvs.width = Wf;
+            cvs.height = Hf;
+            cvs.getContext('2d').drawImage(tmp, 0, 0);
+        }
+
+        const color = bufToCanvas(COLO, WIDTH, HEIGHT);
+        const final = document.getElementById('finalImg_Cvs');
+
+        if(usePattern) {
+            adaptCanvas(color);
+            final.width = Wf;
+            final.height = Hf;
+            const ctx = final.getContext('2d');
+            ctx.drawImage(color, 0, 0);
+            ctx.globalCompositeOperation = 'multiply';
+            ctx.fillStyle = ctx.createPattern(activePattern, 'repeat');
+            ctx.fillRect(0, 0, Wf, Hf);
+            final.style.imageRendering = 'auto';
+        } else {
+            final.width = WIDTH;
+            final.height = HEIGHT;
+            const ctx = final.getContext('2d');
+            ctx.clearRect(0,0,WIDTH,HEIGHT);
+            ctx.drawImage(color,0,0);
+            final.style.imageRendering = 'pixelated';
+        }
+    }
+
+
+    //========//========//========//========//========//========//========//========
+    // PATTERNS
+    //========//========//========//========//========//========//========//========
+
+    const patterns_Div = document.getElementById('patterns_Div');
+    const patterns = [];
+    let activePattern = undefined;
+
+    // Add pattenrn + Pattern selection
+
+    async function addPattern(image) {
+        const origPattern = document.createElement('canvas');
+        origPattern.width = image.width;
+        origPattern.height = image.height;
+        origPattern.getContext('2d').drawImage(image,0,0);
+
+        const size = parseInt(document.getElementById('patternSize_Inp').value, 10);
+        const pattern = document.createElement('canvas');
+        pattern.width = pattern.height = size;
+        pattern.getContext('2d').drawImage(image,0,0,size,size);
+        pattern.className = 'pattern_Cvs';
+        pattern.style.border = '1px solid #222';
+
+        document.getElementById('patterns_Div').appendChild(pattern);
+
+        patterns.push({orig: origPattern, resized: pattern});
+
+
+        function setActivePattern(pattern) {
+            patterns.forEach( p => {
+                p.resized.style.border = '1px solid #222';
+            });
+            pattern.style.border = '1px solid goldenrod';
+            activePattern = pattern;
+            drawFinalImage();        
+        }
+
+        setActivePattern(pattern);
+
+        // Pattern selection
+        pattern.addEventListener('click', () => {
+            setActivePattern(pattern);
+        })
+    }
+
+    document.getElementById('patternFile_Inp').onchange = async e => {
+        const file = e.target.files[0];
+        if(!file) return;
+
+        const image = new Image();
+        image.crossOrigin = 'anonymous';
+        image.onload = () => {
+            addPattern(image);
+            drawFinalImage();
+        };
+        image.onerror = () => {console.warn(file.name,'not loaded');}
+        image.src = URL.createObjectURL(file);
+    }
+
+    document.getElementById('patternSize_Inp').addEventListener('input', () => {
+        const size = parseInt(document.getElementById('patternSize_Inp').value, 10);
+        patterns.forEach(p => {
+            const ctx = p.resized.getContext('2d');
+            p.resized.width = p.resized.height = size;
+            ctx.drawImage(p.orig, 0, 0, size, size);
+        });
+        drawFinalImage();
+    });
+
+    document.getElementById('patternEnable_Inp').addEventListener('input', () => {
+        drawFinalImage();
+    })
+
+
+
+    //========//========//========//========//========//========//========//========
+    // IMAGE UPLOAD & DOWNLOAD
+    //========//========//========//========//========//========//========//========
+
+    function getImageFromUrl(url) {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(undefined);
+            img.src = url;
+        });
+    }
+    function getImageFromFileInput(file) {
+        if (!file) return Promise.resolve(undefined);
+        const url = URL.createObjectURL(file);
+        return getImageFromUrl(url).then((img) => {
+            URL.revokeObjectURL(url);
+            return img;
+        });
+    }
+
+    document.getElementById('baseImageFile_Inp').onchange = async e => {
+        const file = e.target.files[0];
+        const image = await getImageFromFileInput(file);
+        if(!image) return;
+
+        image.crossOrigin = 'anonymous';
+
+        const cvs = document.getElementById('origImg_Cvs');
+        ORIGWIDTH = cvs.width = image.width;
+        ORIGHEIGHT = cvs.height = image.height;
+        const ctx = cvs.getContext('2d');
+        ctx.drawImage(image, 0, 0);
+
+        const imgData = ctx.getImageData(0, 0, ORIGWIDTH, ORIGHEIGHT);
+        ORIG = new Uint32Array(imgData.data.buffer);
+
+        resetSize(); // will resize image
+    }
+
+    document.getElementById('downloadImage_Btn').addEventListener('click', () => {
+        const canvas = document.getElementById('finalImg_Cvs');
+        if (!canvas) return;
+
+        // Crée un lien temporaire
+        const link = document.createElement('a');
+        link.download = 'image.png';               // Nom du fichier téléchargé
+        link.href = canvas.toDataURL('image/png'); // Convertit le canvas en data URL
+        link.click();                              // Simule un clic pour déclencher le téléchargement
+    });
+
+
+
+    //========//========//========//========//========//========//========//========
+    // RGBA FUNCTION
+    //========//========//========//========//========//========//========//========
+
+    function rgbaFn(r,g,b,a,u,v,x,y,i) {return [r,g,b,a];};
+
+    function updateRgbaFn() {
+        const rgbaFnBak = rgbaFn;
+        try {
+            rgbaFn = new Function(
+                'r','g','b','a', 'u','v', 'x','y','i',
+                document.getElementById('customFunction_Inp').value
+            );
+            const t = rgbaFn(0,0,0,0, 0,0, 0,0,0);
+            if (!Array.isArray(t) || 
+                t.length !== 4 ||
+                t.some(v => typeof v !== 'number'))
+                throw 0;
+        } catch {
+            rgbaFn = rgbaFnBak; // restore
+        }
+        colorCorrect();
+    }
+
+    document.getElementById('customFunction_Inp').addEventListener('input', async () => {
+        updateRgbaFn();
+    });
+
+
+
+    //========//========//========//========//========//========//========//========
+    // RESIZING
+    //========//========//========//========//========//========//========//========
+
+    document.getElementById('width_Inp').addEventListener('input', () => {
+        if(document.getElementById('lockImageRatio_Inp').checked) {
+            const cvs = document.getElementById('origImg_Cvs');
+            const ratio = cvs.width / cvs.height;
+            const width = parseInt(document.getElementById('width_Inp').value, 10);
+            document.getElementById('height_Inp').value = Math.round(width / ratio);
+        }
+        resizeImage();
+    });
+
+    document.getElementById('height_Inp').addEventListener('input', () => {
+        if(document.getElementById('lockImageRatio_Inp').checked) {
+            const cvs = document.getElementById('origImg_Cvs');
+            const ratio = cvs.width / cvs.height;
+            const height = parseInt(document.getElementById('height_Inp').value, 10);
+            document.getElementById('width_Inp').value = Math.round(height * ratio);
+        }
+        resizeImage();
+    });
+
+    function resetSize() {
+        const cvs = document.getElementById('origImg_Cvs');
+        document.getElementById('width_Inp').value  = cvs.width;
+        document.getElementById('height_Inp').value = cvs.height;
+        resizeImage();    
+    }
+
+    document.getElementById('resetSizeInputs_Btn').onclick = async () => {
+        resetSize();
+    }
+
+    document.getElementById('interpolationMode_Inp').addEventListener('input', async () => {
+        resizeImage();
+    });
+
+
+
+    //========//========//========//========//========//========//========//========
+    // LUT
+    //========//========//========//========//========//========//========//========
+
+    document.getElementById('createLut_Btn').onclick = async () => {
+        const sizeInp = parseInt(document.getElementById('lutSize_Inp').value, 10);
+        const size = sizeInp<=0? 65 : sizeInp>256? 256 : sizeInp;
+
+        let lutStr = [
+            [`TITLE "Generated LUT"`],
+            [`LUT_3D_SIZE ${size}`],
+            [`DOMAIN_MIN 0 0 0`],
+            [`DOMAIN_MAX 1 1 1`],
+            [``]
+        ].join(`\n`);
+
+        for(let b = 0; b < size; b++) {
+            const bf32 = b / (size - 1);
+            for(let g = 0; g < size; g++) {
+                const gf32 = g / (size - 1);
+                for(let r = 0; r < size; r++) {
+                    const rf32 = r / (size - 1);
+                    const [ro, go, bo] = rgbaFn(rf32, gf32, bf32)
+                    lutStr += `${ro.toFixed(6)} ${go.toFixed(6)} ${bo.toFixed(6)}\n`;
+                }
+            }
+        }
+
+        const blob = new Blob([lutStr], {type:'text/plain'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = (document.getElementById('fileName').value || 'unnamed') + '.cube';
+        a.click();
+    }
+
+    document.getElementById('lutSize_Sel').addEventListener('change', () => {
+        document.getElementById('lutSize_Inp').value = 
+            document.getElementById('lutSize_Sel').value;
+    });
+
+    document.getElementById('lutSize_Inp').addEventListener('input', () => {
+        const size = parseInt(document.getElementById('lutSize_Inp').value, 10);
+        document.getElementById('lutSize_Inp').style.color =
+            (size <= 0 || size > 256) ? 'tomato' : '#ddd'
+    })
+
+
+
+    //========//========//========//========//========//========//========//========
+    // UI
+    //========//========//========//========//========//========//========//========
+
+    document.getElementById('layout_Inp').addEventListener('input', () => {
+        const leftRight = document.getElementById('layout_Inp').checked;
+        if(leftRight) {
+            document.getElementById('theTwoMainWindows_Div').style.flexDirection = 'row';
+            document.getElementById('controls_Div').style.width = '50%';
+            document.getElementById('preview_Div').style.width = '50%';
+        } else {
+            document.getElementById('theTwoMainWindows_Div').style.flexDirection = 'column';
+            document.getElementById('controls_Div').style.width = '100%';
+            document.getElementById('preview_Div').style.width = '100%';
+        }
+    });
+
+
+    for(const [input, target] of [
+        ['#infos_Inp',          '#infos_Div'],
+        ['#basicExamples_Inp',  '#basicExamples_Div'],
+        ['#examples_Inp',       '#examples_Div'],
+        ['#utilityFunction_Inp','#utilityFunction_Div'],
+        ['#colSpcExmpl_Inp',    '#colSpcExmpl_Div'],
+        ['#patternEnable_Inp',  '.pattern_Elm']
+    ]) {
+        document.querySelector(input).addEventListener('input', () => {
+            const display = document.querySelector(input).checked ? 'flex' : 'none';
+            document.querySelectorAll(target).forEach(el => el.style.display = display);
+        })
+    }
+
+    document.getElementById('canvasSize_Inp').addEventListener('input', () => {
+        document.getElementById('finalImg_Cvs').style.width =
+            document.getElementById('canvasSize_Inp').value + '%';
+    })
+
+    document.getElementById('codeFontSize_Inp').addEventListener('input', () => {
+        document.getElementById('customFunction_Inp').style.fontSize =
+            document.getElementById('codeFontSize_Inp').value + 'px';
+    })
+
+    // Copy to clipboard
+    document.querySelectorAll('.copyToClipboard').forEach(function(elm) {
+        elm.addEventListener('click', function() {
+            const tmp = elm.style.color;
+            elm.style.color = 'yellowgreen';
+            navigator.clipboard.writeText(this.textContent.trim());
+            setTimeout(() => {elm.style.color = tmp}, 100);
+        });
+    });
+
+
+    //========//========//========//========//========//========//========//========
+    // SETUP
+    //========//========//========//========//========//========//========//========
+
+
+    for (const path of [
+        'https://www.arthurbourquin.ch/OuaisLesMedias/aras.jpg',
+        '../img/aras.jpg'
+    ]) {
+        try {
+            await new Promise((resolve, reject) => {
+                const img = new Image();
+
+                if (path.startsWith('http')) img.crossOrigin = "anonymous";
+
+                img.onload = () => {
+                    try {
+                        const cvs = document.getElementById('origImg_Cvs');
+                        cvs.width = img.width;
+                        cvs.height = img.height;
+                        const ctx = cvs.getContext('2d');
+                        ctx.drawImage(img, 0, 0);
+
+                        const imgData = ctx.getImageData(0, 0, cvs.width, cvs.height);
+                        ORIG = new Uint32Array(imgData.data.buffer);
+
+                        ORIGWIDTH = cvs.width;
+                        ORIGHEIGHT = cvs.height;
+
+                        resizeImage();
+                        resolve();
+                    } catch (e) {
+                        reject(e); // attrape les erreurs CORS ici
+                    }
+                };
+                img.onerror = () => reject(new Error("Impossible de charger l'image " + path));
+                img.src = path;
+            });
+            break; // stop dès qu'une image est chargée
+        } catch (e) {
+        }
+    }
+
+
+    // Patterns
+
+    const patternFileNames = [
+        'LegoTile.png',
+        'LegoTileFlat.png',
+        'Knitten.png',
+        'Bulge.png',
+    ];
+
+    const localPath = '../../img/';
+    const distantPath = 'https://www.arthurbourquin.ch/OuaisLesMedias/';
+    for (const name of patternFileNames) {
+        const localImg = await getImageFromUrl(localPath + name);
+        if(localImg) {
+            addPattern(localImg);
+            continue;
+        }
+        const distantImg = await getImageFromUrl(distantPath + name);
+        if(localImg) {
+            addPattern(distantImg);
+            continue;
+        }
+    }
+
+    /*
+    updateRgbaFn();
+    document.getElementById('canvasSize_Inp').dispatchEvent(new Event('input'));
+    document.getElementById('patternEnable_Inp').checked = true;
+    document.getElementById('patternEnable_Inp').dispatchEvent(new Event('click'));
+    document.getElementById('width_Inp').value = 24;
+    document.getElementById('width_Inp').dispatchEvent(new Event('input'));
+    */
+
+}
+main();
+
+
+</script>
+</body>
+</html>

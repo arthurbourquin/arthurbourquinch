@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <title>Math</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <link rel="stylesheet" href="Math.css">
+    <style>
+        canvas {
+            border: 1px solid #ddd;
+            image-rendering: pixelated;
+            width: 300px;
+            height: 300px;
+        }
+
+        input {
+            width: fit-content;
+            color: #ddd;
+            background-color: #222;
+            border: 1px solid #ddd;
+            padding: 5px;
+            border-radius: 5px;
+        }
+
+        button {
+            font-family: Roboto Slab;
+            font-weight: 600;
+            color: #222;
+            background-color: #ddd;
+            padding: 5px;
+            border-radius: 5px;
+            border: 0px;
+        }
+
+        label {
+            font-weight: 700;
+        }
+
+        input[type="range"] {
+            height: 6px;
+            background: #222;
+            border-radius: 15px;
+            appearance: none;
+        }
+
+        .rackA {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            border-left: 3px dotted #ddd;
+            padding: 10px 30px;
+            border-right: 3px dotted #ddd;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Sorting</h1>
+    <div class="row">
+        <div class="col memoCard">
+            <div class="col">
+                <label>Vector size</label>
+                <input type="number" id="vectorSizeInput" value="32" min="1" max="10000000">
+            </div>
+            <div class="row">
+                <button onclick="reset()">Reset</button>
+                <button onclick="reverseAscendingVectors()">Reverse</button>
+            </div>
+            <label>Shuffleness</label>
+            <input type="range" id="randomnessInput" min="0" max="1" step="0.01" value="0.5">
+        </div>
+        <div class="col memoCard">
+            <div class="row">
+                <div class="col">
+                    <label>Speed</label>
+                    <input type="number" id="speedInput" value="30" min=1 max="100">
+                </div>
+                <div class="col">
+                    <label>Steps</label>
+                    <input type="number" id="stepsInput" value="1" min="1" max="1000000">
+                </div>
+            </div>
+            <div class="rackA">
+                <button onclick="sort('bubbleSortAndDraw')">Bubble Sort</button>
+                <button onclick="sort('selectionSortAndDraw')">Selection Sort</button>
+                <button onclick="sort('insertionSortAndDraw')">Insertion Sort</button>
+            </div>
+            <button onclick="stopSorting()">Stop</button>
+        </div>
+        <canvas id="canvas"></canvas>
+        <canvas id="canvasBis"></canvas>
+        <span id="test"></span>
+        <span id="alertation" class="memoCard">Tout va bien</span>
+    </div>
+</body>
+
+<script>
+
+    let sortRunning = false;
+    const sortedVector = [1, 2, 3];
+    const mainVector = [{ val: 0, initPos: 0, prevPos: 0, moved: false }];
+    let size = 3;
+    let p = { i: 0, j: 0 }; // pointers
+    const animation = []; // à venir... ce serait cool
+
+
+
+    function initalizeAscendingVectors() {
+        size = parseInt(document.getElementById('vectorSizeInput').value);
+        sortedVector.length = size;
+        for (let i = 0; i < size; ++i)
+            sortedVector[i] = i;
+    }
+
+    function reverseAscendingVectors() {
+        for (let i = 0; i < Math.floor(size / 2); ++i) {
+            [sortedVector[i], sortedVector[size - i - 1]] = [sortedVector[size - i - 1], sortedVector[i]];
+        }
+        updateMainVectors();
+    }
+
+    function initalizeMainVectors(initVal = 0) {
+        size = parseInt(document.getElementById('vectorSizeInput').value);
+        for (let i = 0; i < size; ++i)
+            mainVector[i] = { val: sortedVector[i], initPos: i, prevPos: i, moved: false };
+    }
+
+    function updateMainVectors() {
+        let randomness = parseFloat(document.getElementById('randomnessInput').value);
+        randomness *= randomness;
+        const shuffleRange = Math.floor(randomness * size);
+        const passes = randomness * 10 * size;
+        for (let i = 0; i < passes; ++i) {
+            const a = Math.floor(Math.random() * size);
+            const b = Math.min(Math.max((a + Math.floor(Math.random() * shuffleRange)), 0), size - 1);
+            [mainVector[a].val, mainVector[b].val] = [mainVector[b].val, mainVector[a].val];
+        }
+    }
+
+
+
+    function drawVectorAndPointers(canvasId) {
+        const w = size + 2; // 1 pixel à gauche pour prevFirst et un pixel à droite pour last
+        const ox = 1; // décalage à gauche (utile plus bas)
+        // nombre de pointeurs utiles
+        let pointerCount = 0;
+        for (const key in p)
+            if (Object.hasOwn(p, key))
+                pointerCount++;
+        const h = size + pointerCount;
+
+        const canvas = document.getElementById(canvasId);
+        canvas.width = w;
+        canvas.height = h;
+        if (canvas.clientWidth >= canvas.width)
+            canvas.style.imageRendering = 'pixelated';  // si agrandi -> nearest neighbour
+        else
+            canvas.style.imageRendering = 'auto';       // si réduit  -> antialiasing
+
+        const ctx = canvas.getContext('2d');
+
+        // tout effacer
+        ctx.clearRect(0 + ox, 0, w, h);
+
+        const col = { unmoved: '#444', moved: '#888', sorted: 'yellowgreen', locallySorted: 'steelblue', pointer: 'orange' }
+
+        // dessin du vecteur
+        for (let i = 0; i < size; i++) {
+            const val = mainVector[i].val;
+            const iPos = mainVector[i].initPos;
+            const pPos = mainVector[i].prevPos;
+            ctx.beginPath();
+            ctx.moveTo(i + 0.5 + ox, size);
+            ctx.lineTo(i + 0.5 + ox, size - val);
+            if (val === i)
+                ctx.strokeStyle = col.sorted;
+            else if (mainVector[i].moved == false)
+                ctx.strokeStyle = col.moved;
+            else if (
+                (i > 0 && i < size - 1 && mainVector[i - 1].val < mainVector[i].val && mainVector[i].val < mainVector[i + 1].val) ||
+                (i === 0 && mainVector[i].val < mainVector[i + 1]?.val) ||
+                (i === size - 1 && mainVector[i - 1]?.val < mainVector[i].val)
+            )
+                ctx.strokeStyle = col.locallySorted;
+            else {
+                ctx.strokeStyle = col.unmoved;
+            }
+            ctx.stroke();
+        }
+        // dessin des pointeurs
+        let verticalPos = size;
+        ctx.fillStyle = col.pointer;
+        for (const key in p)
+            if (Object.hasOwn(p, key)) {
+                ctx.fillRect(p[key] + ox, verticalPos, 1, 1)
+                verticalPos++;
+            }
+    }
+
+    async function bubbleSortAndDraw(skip, speed) {
+        p = { j: 0, fakeEnd: 0 };
+        let step = 0;
+        for (let i = 0; i < size; i++) {
+            for (p.j = 0; p.j < size - i - 1; p.j++) {
+                p.fakeEnd = size - i - 1; // visualisation : avant ce qui est trié
+                if (mainVector[p.j].val > mainVector[p.j + 1].val) {
+                    mainVector[p.j].prevPos = p.j;
+                    mainVector[p.j + 1].prevPos = p.j + 1;
+                    [mainVector[p.j], mainVector[p.j + 1]] = [mainVector[p.j + 1], mainVector[p.j]];
+                    mainVector[p.j].moved = true;
+                    mainVector[p.j + 1].moved = true;
+                    step++;
+                    if (step % skip == 0) {
+                        await new Promise(r => setTimeout(r, 1000 / speed));
+                        drawVectorAndPointers('canvas');
+                    }
+                    if (!sortRunning) return;
+                }
+            }
+        }
+        drawVectorAndPointers('canvas');
+    }
+
+    async function selectionSortAndDraw(skip, speed) {
+        p = { i: 0, j: 0, m: 0 };
+        let step = 0;
+        for (; p.i < size; p.i++) {
+            p.m = p.i;
+            for (p.j = p.i; p.j < size; ++p.j) {
+                if (mainVector[p.j].val < mainVector[p.m].val)
+                    p.m = p.j;
+                step++;
+                if (step % skip == 0) {
+                    await new Promise(r => setTimeout(r, 1000 / speed));
+                    drawVectorAndPointers('canvas');
+                }
+                if (!sortRunning) return;
+            }
+            if (mainVector[p.i].val > mainVector[p.m].val) {
+                mainVector[p.i].prevPos = p.i;
+                mainVector[p.m].prevPos = p.m;
+                [mainVector[p.i], mainVector[p.m]] = [mainVector[p.m], mainVector[p.i]];
+                mainVector[p.i].moved = true;
+                mainVector[p.m].moved = true;
+            }
+        }
+        drawVectorAndPointers('canvas');
+    }
+
+    async function insertionSortAndDraw(skip, speed) {
+        p = { i: 0, j: 0 };
+        let step = 0;
+        for (p.i = 0; p.i < size - 1; p.i++) {
+            p.j = p.i + 1;
+            while (p.j > 0 && mainVector[p.j - 1].val > mainVector[p.j].val) {
+                mainVector[p.j].prevPos = p.j;
+                mainVector[p.j - 1].prevPos = p.j - 1;
+                [mainVector[p.j - 1], mainVector[p.j]] = [mainVector[p.j], mainVector[p.j - 1]];
+                mainVector[p.j].moved = true;
+                mainVector[p.j - 1].moved = true;
+                p.j--;
+                step++;
+                if (step % skip == 0) {
+                    await new Promise(r => setTimeout(r, 1000 / speed));
+                    drawVectorAndPointers('canvas');
+                }
+                if (!sortRunning) return;
+            }
+        }
+        drawVectorAndPointers('canvas');
+    }
+
+    async function sort(sortFunction) {
+        const speed = parseInt(document.getElementById('speedInput').value);
+        const skip = parseInt(document.getElementById('stepsInput').value);
+        sortRunning = true;
+        if (sortFunction == 'bubbleSortAndDraw')
+            await bubbleSortAndDraw(skip, speed);
+        else if (sortFunction == 'selectionSortAndDraw')
+            await selectionSortAndDraw(skip, speed);
+        else if (sortFunction == 'insertionSortAndDraw')
+            await insertionSortAndDraw(skip, speed);
+        else {
+            alertation('fonction pas valide');
+        }
+    }
+
+    function stopSorting() {
+        sortRunning = false;
+    }
+
+    function reset() {
+        size = parseInt(document.getElementById('vectorSizeInput').value);
+        initalizeAscendingVectors();
+        initalizeMainVectors();
+        updateMainVectors();
+        drawVectorAndPointers('canvas');
+    }
+
+    document.getElementById('vectorSizeInput').addEventListener('change', () => {
+        reset();
+    });
+
+    document.getElementById('randomnessInput').addEventListener('input', () => {
+        reset();
+    });
+
+    window.onload = () => {
+        reset();
+    };
+
+    function test() {
+        document.getElementById('test').innerText = 'OK SALUT WESH !';
+    }
+
+    function alertation(message) {
+        document.getElementById('alertation').innerText = message;
+    }
+
+</script>

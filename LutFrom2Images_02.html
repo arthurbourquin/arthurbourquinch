@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <title> Image Comparator </title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@100..900&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap"
+            rel="stylesheet">
+        <style>
+           
+            body {
+                font-family: 'Roboto Slab', 'Courier New', monospace;
+                background: #222;
+                color: #ddd;
+            }
+
+            .flexRow {
+                display: flex;
+                flex-direction: row;
+                align-items: flex-start;
+            }
+            .flexCol {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            input {
+                font-family: 'Roboto Mono', 'Courier New', monospace;
+                color: #ddd;
+                background-color: #222;
+                border: 1px solid #444;
+            }
+            input[type="number"] {
+                width: 60px;
+            }
+
+            canvas {
+                width: 100%;
+                max-width: 256px;
+                border: 1px solid #444;
+            }
+
+            .invertY {
+                transform: scaleY(-1);
+            }
+
+            #images_Div {
+                display: flex;
+                flex-direction: row;
+                flex-wrap: nowrap;
+                width: 100%;
+            }
+
+            .mono {
+                font-family: 'Roboto Mono', 'Courier new';
+            }
+            .preserveSpaces {
+                white-space: pre-wrap;
+            }
+
+        </style>
+    </head>
+    <body>
+
+        <h1> Image Comparator </h1>
+
+        Number of pixels to sample per image
+        <input id="samplingSize_Inp" type="number" value="512">
+        <span id="samplingSizeComp_Dsp">512 = 262'144</span>
+
+        <div id="images_Div">
+            <div class="flexCol">
+                <input id="A_Inp" type="file">
+                <canvas id="A_Cvs"></canvas>
+            </div>
+            <div class="flexCol">
+                <input id="B_Inp" type="file">
+                <canvas id="B_Cvs"></canvas>
+            </div>
+        </div>
+
+        <div class="flexRow">
+            <div class="flexCol">
+                <input id="contrast_Inp" type="range" min="0" value="0" max="2" step="0.01">
+                <canvas id="spectrum_Cvs" class="invertY"></canvas>
+            </div>
+            <canvas id="regression_Cvs" class="invertY"></canvas>
+        </div>
+
+
+        <script>
+
+            document.addEventListener('DOMContentLoaded', () => {
+
+                function getSamplingSize() {
+                    const el = document.getElementById('samplingSize_Inp');
+                    const v = parseInt(el?.value, 10);
+
+                    // tailles autorisées typiquement: 17, 33, 65, etc.
+                    if (Number.isNaN(v) || v < 1) return 32;
+                    return v;
+                }
+
+                const DST_W = getSamplingSize();
+                const DST_H = DST_W;
+
+                function render(canvas, pixels, srcW, srcH) {
+                    canvas.width = DST_W;
+                    canvas.height = DST_H;
+
+                    const ctx = canvas.getContext('2d');
+                    const imageData = ctx.createImageData(DST_W, DST_H);
+                    const dst = imageData.data;
+
+                    for (let y = 0; y < DST_H; y++) {
+                        const srcY = Math.floor(y * srcH / DST_H);
+
+                        for (let x = 0; x < DST_W; x++) {
+                            const srcX = Math.floor(x * srcW / DST_W);
+
+                            const srcIdx = (srcY * srcW + srcX) * 4;
+                            const dstIdx = (y * DST_W + x) * 4;
+
+                            dst[dstIdx]     = pixels[srcIdx];
+                            dst[dstIdx + 1] = pixels[srcIdx + 1];
+                            dst[dstIdx + 2] = pixels[srcIdx + 2];
+                            dst[dstIdx + 3] = pixels[srcIdx + 3];
+                        }
+                    }
+
+                    ctx.putImageData(imageData, 0, 0);
+                }
+
+                function loadImage(file, canvas) {
+                    const img = new Image();
+
+                    img.onload = () => {
+                        const off = document.createElement('canvas');
+                        off.width = img.naturalWidth;
+                        off.height = img.naturalHeight;
+
+                        const offCtx = off.getContext('2d');
+                        offCtx.drawImage(img, 0, 0);
+
+                        const data = offCtx.getImageData(0, 0, off.width, off.height).data;
+                        render(canvas, data, off.width, off.height);
+
+                        URL.revokeObjectURL(img.src);
+                    };
+
+                    img.src = URL.createObjectURL(file);
+                }
+
+                function loadRaw(file, canvas, srcW) {
+                    file.arrayBuffer().then(buffer => {
+                        const pixels = new Uint8Array(buffer);
+
+                        const srcH = Math.floor(pixels.length / 4 / srcW);
+
+                        render(canvas, pixels, srcW, srcH);
+                    });
+                }
+
+                function handleFile(inputId, canvasId, srcW = 5496) {
+                    const input = document.getElementById(inputId);
+                    const canvas = document.getElementById(canvasId);
+
+                    input.addEventListener('change', (e) => {
+                        const file = e.target.files[0];
+                        if (!file) return;
+
+                        if (file.type.startsWith('image/')) {
+                            loadImage(file, canvas);
+                        } else {
+                            loadRaw(file, canvas, srcW);
+                        }
+                    });
+                }
+
+                handleFile('A_Inp', 'A_Cvs');
+                handleFile('B_Inp', 'B_Cvs');
+
+            });
+
+            document.getElementById('contrast_Inp').addEventListener('input', update);
+            document.getElementById('samplingSize_Inp').addEventListener('input', () => {
+                const s = parseInt(document.getElementById('samplingSize_Inp').value, 10);
+                document.getElementById('samplingSizeComp_Dsp').innerText =
+                    `× ${s} = ${s*s} pixels`;
+            })
+
+
+            async function getComparaisonTables(canvasA, canvasB) {
+                const ctxA =  canvasA.getContext('2d');
+                const ctxB =  canvasB.getContext('2d');
+                const imageDataA = ctxA.getImageData(0,0,canvasA.width,canvasA.height);
+                const imageDataB = ctxB.getImageData(0,0,canvasB.width,canvasB.height);
+                const redDatas   = new Uint32Array(256 * 256);
+                const greenDatas = new Uint32Array(256 * 256);
+                const blueDatas  = new Uint32Array(256 * 256);
+
+                for(let i = 0; i < canvasA.width * canvasA.height; i++) {
+                    const rA = imageDataA.data[i*4+0];
+                    const gA = imageDataA.data[i*4+1];
+                    const bA = imageDataA.data[i*4+2];
+
+                    const rB = imageDataB.data[i*4+0];
+                    const gB = imageDataB.data[i*4+1];
+                    const bB = imageDataB.data[i*4+2];
+
+                    redDatas[rB * 256 + rA]++;
+                    greenDatas[gB * 256 + gA]++;
+                    blueDatas[bB * 256 + bA]++;
+
+                    i++;
+                }
+                return {red: redDatas, green: greenDatas, blue: blueDatas};
+            }
+
+
+            async function drawComparaisonTables(tables, canvas, contrast) {
+                const ctx = canvas.getContext('2d');
+                canvas.width = canvas.height = 256;
+                const imageData = ctx.createImageData(256, 256);
+                for(let px = 0; px < 256 * 256; px++) {
+                    imageData.data[px*4 + 0] = tables.red[px] * contrast;
+                    imageData.data[px*4 + 1] = tables.green[px] * contrast;
+                    imageData.data[px*4 + 2] = tables.blue[px] * contrast;
+                    imageData.data[px*4 + 3] = 255;
+                }
+                ctx.putImageData(imageData,0,0);
+            }
+
+            function tableToPoints(table) {
+                const points = [];
+                for(let x = 0; x < 256; x++) {
+                    for(let y = 0; y < 256; y++) {
+                        for(let xy = 0; xy < table[y * 256 + x]; xy++)
+                            points.push([x,y]);
+                    }
+                }
+                return points;
+            }
+
+            function getModeTable(table) {
+                const lut256 = [];
+                for(let x = 0; x < 256; x++) {
+                    let sum = 0;
+                    let occ = 0;
+                    for(let y = 0; y < 256; y++) {
+                        const n = table[y * 256 + x];
+                        occ += n;
+                        sum += y * n;
+                    }
+                    lut256[x] = sum / occ;
+                }
+                return lut256;
+            }
+
+            function drawLut256(lut256, ctx, color) {
+                ctx.fillStyle = color;
+                    for(let x = 0; x < 256; x++) {
+                        const y = Math.round(lut256[x]);
+                        ctx.fillRect(x, y, 1, 1);
+                    }
+            }
+
+            async function update() {
+                const A_Cvs =  document.getElementById('A_Cvs');
+                const B_Cvs =  document.getElementById('B_Cvs');
+                const tables = await getComparaisonTables(A_Cvs, B_Cvs);
+
+                const spectrum_Cvs = document.getElementById('spectrum_Cvs');
+                const contrast = Number(document.getElementById('contrast_Inp').value);
+                await drawComparaisonTables(tables, spectrum_Cvs, contrast);
+
+                const redPoints   = tableToPoints(tables.red);
+                const greenPoints = tableToPoints(tables.green);
+                const bluePoints  = tableToPoints(tables.blue);
+
+                const regression_Cvs = document.getElementById('regression_Cvs');
+                regression_Cvs.width = regression_Cvs.height = 255;
+                const ctx = regression_Cvs.getContext('2d');
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(0,0,256,256);
+                ctx.globalCompositeOperation = 'screen';
+                const redLut = getModeTable(tables.red);
+                drawLut256(redLut, ctx, '#ff0000');                
+                const greenLut = getModeTable(tables.green);
+                drawLut256(greenLut, ctx, '#00ff00');
+                const blueLut = getModeTable(tables.blue);
+                drawLut256(blueLut, ctx, '#0000ff');                
+            }
+
+            
+            async function loadImage(url, canvas) {
+                await new Promise((resolve, reject) => {
+                    const image = new Image();
+                    image.crossOrigin = 'anonymous';
+                    image.onload = () => {
+                        const W = canvas.width  = image.width;
+                        const H = canvas.height = image.height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(image, 0, 0);
+                        resolve();
+                    };
+                    image.onerror = () => {
+                        throw new Error(`unable to load image`);
+                    };
+                    image.src = url;
+                });
+            }
+
+            async function replaceCanvas(oldCvs, newCvs) {
+                const id = oldCvs.id;
+                oldCvs.replaceWith(newCvs);
+                oldCvs.id = id;
+            }
+
+            async function setupDefaultImages() {
+                const localDir = '../img/';
+                const distantDir = 'https://arthurbourquin.ch/OuaisLesMedias/';
+                const imgA = 'Photo_HLG32020_A.png';
+                const imgB = 'Photo_HLG32020_B.png';
+                try {
+                    await loadImage(distantDir + imgA, document.getElementById('A_Cvs'));
+                    await loadImage(distantDir + imgB, document.getElementById('B_Cvs'));
+                } catch {
+                    try {
+                        await loadImage(localDir + imgA, document.getElementById('A_Cvs'));
+                        await loadImage(localDir + imgB, document.getElementById('B_Cvs'));
+                    } catch {
+                        throw new Error(`no image loaded`);
+                    }
+                }
+            }
+
+
+            //========//========//========//========//========//========
+            // REGRESSION
+            //========//========//========//========//========//========
+
+            function invert22Matrix([[m11,m12],[m21,m22]]) {
+                const t = 1 / (m11*m22 - m21*m12);
+                return [
+                    [ t * m22, -t * m12],
+                    [-t * m21,  t * m11]
+                ];
+            }
+
+            function matMult(A, B) {
+                const R = [];
+                for(let y = 0; y < A.length; y++) {
+                    R.push([]);
+                    for(let x = 0; x < B[0].length; x++) {
+                        R[y][x] = 0;
+                        for(let i = 0; i < A[0].length; i++) {
+                            R[y][x] += A[y][i] * B[i][x];
+                        }
+                    }
+                }
+                return R;
+            }
+
+            function transposeMatrix(m) {
+                const r = [];
+                for(let row = 0; row < m[0].length; row++) {
+                    r.push([]);
+                    for(let col = 0; col < m.length; col++) {
+                        r[row][col] = m[col][row];
+                    }                    
+                }
+                return r;
+            }
+
+            function linearRegression(table) {
+                const A = table.map( ([x,y]) => [x,1] );
+                const b = table.map( ([x,y]) =>  [y]  );
+                const AT = transposeMatrix(A);
+                const ATA = matMult(AT, A);
+                const ATb = matMult(AT, b);
+                const ATAiATb = matMult(invert22Matrix(ATA), ATb);
+                const [[slope],[ordinateToOrigin]] = ATAiATb;
+                return [slope,ordinateToOrigin];
+            }
+
+            function drawPointCloud(points, displayCanvas) {
+                let max = [0,0];
+                for(let i = 0; i < points.length; i++) {
+                    max[0] = Math.max(points[i][0], max[0]);
+                    max[1] = Math.max(points[i][1], max[1]);
+                }
+                max = max.map(m => m+1);
+                const W = displayCanvas.width = max[0];
+                const H = displayCanvas.height = max[1];
+                displayCanvas.style.imageRendering = 'pixelated';
+                const ctx = displayCanvas.getContext('2d');
+                ctx.fillStyle = 'black';
+                ctx.fillRect(0,0,W,H);
+                ctx.fillStyle = 'wheat';
+                for(const p of points)
+                    ctx.fillRect(p[0], p[1], 1, 1);
+            }
+
+            function drawAffineFunction255(slope, ordinateToOrigin, ctx, color='wheat') {
+                const y1 = ordinateToOrigin;
+                const y2 = slope * 255 + ordinateToOrigin;
+                ctx.strokeStyle = color;
+                ctx.beginPath();
+                ctx.moveTo(0, y1);
+                ctx.lineTo(255, y2);
+                ctx.stroke();
+            }
+
+
+            function buildLUT3D(tables, size = 33) {
+                const lut = new Float32Array(size * size * size * 3);
+
+                function getLUTValue(lut256, x) {
+                    x = Math.max(0, Math.min(255, x));
+                    const i = Math.floor(x);
+                    const f = x - i;
+                    const y1 = lut256[i];
+                    const y2 = lut256[Math.min(255, i + 1)];
+                    return y1 * (1 - f) + y2 * f;
+                }
+
+                const redLut   = getModeTable(tables.red);
+                const greenLut = getModeTable(tables.green);
+                const blueLut  = getModeTable(tables.blue);
+
+                let idx = 0;
+
+                for (let b = 0; b < size; b++) {
+                    const bz = (b / (size - 1)) * 255;
+
+                    for (let g = 0; g < size; g++) {
+                        const gy = (g / (size - 1)) * 255;
+
+                        for (let r = 0; r < size; r++) {
+                            const rx = (r / (size - 1)) * 255;
+
+                            // estimation des sorties via LUT 1D
+                            const rOut = getLUTValue(redLut, rx);
+                            const gOut = getLUTValue(greenLut, gy);
+                            const bOut = getLUTValue(blueLut, bz);
+
+                            lut[idx++] = rOut / 255;
+                            lut[idx++] = gOut / 255;
+                            lut[idx++] = bOut / 255;
+                        }
+                    }
+                }
+
+                return {
+                    size,
+                    data: lut
+                };
+            }
+
+            function generateAndDownloadLut3d({ size, data }) {
+                function toCube() {
+                    let lines = [];
+
+                    lines.push(`# LUT 3D generated`);
+                    lines.push(`LUT_3D_SIZE ${size}`);
+                    lines.push(`DOMAIN_MIN 0.0 0.0 0.0`);
+                    lines.push(`DOMAIN_MAX 1.0 1.0 1.0`);
+                    lines.push(``);
+
+                    // Convention: R fastest, then G, then B
+                    let idx = 0;
+
+                    for (let b = 0; b < size; b++) {
+                        for (let g = 0; g < size; g++) {
+                            for (let r = 0; r < size; r++) {
+
+                                const R = data[idx++];
+                                const G = data[idx++];
+                                const B = data[idx++];
+
+                                lines.push(`${R} ${G} ${B}`);
+                            }
+                        }
+                    }
+
+                    return lines.join('\n');
+                }
+
+                const content = toCube();
+                const blob = new Blob([content], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `lut3d_${size}.cube`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+
+                URL.revokeObjectURL(url);
+            }
+
+            //========//========//========//========//========//========
+            // PROGRAM
+            //========//========//========//========//========//========
+
+            async function main() {
+                await setupDefaultImages();
+                await update();
+            }
+            main();
+
+        </script>
+    </body>
+</html>
+    
+

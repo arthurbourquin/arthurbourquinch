@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <title>Math</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <link rel="stylesheet" href="Math.css">
+</head>
+
+<body>
+
+    <h2>Fonctions</h2>
+
+    <section>
+        <h3>Définition</h3>
+        <div class="row">
+            <div class="memoCard">
+                \[ \begin{aligned}
+                & f: && A && \to && B \\
+                & && x && \mapsto && f(x)
+                \end{aligned} \]
+            </div>
+            <div class="memoCard">
+                \[ \begin{aligned}
+                & fonction: && domaine && \to && codomaine \\
+                & && préimage && \mapsto && image
+                \end{aligned} \]
+            </div>
+            <div class="memoCard">
+                \[ \begin{aligned}
+                & f: && A=Dom(f) && \to && Im(f)=f(A)\subseteq B \\
+                & && x && \mapsto && f(x)
+                \end{aligned} \]
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>Composition de fonctions</h3>
+        <div class="row">
+            <div class="memoCard" style="color: cornflowerblue;">
+                \[
+                \begin{aligned}
+                & f(x) = x^2 \\[1em]
+                \end{aligned} \\
+                \begin{aligned}
+                & f: && \mathbb{R} && \to && \mathbb{R}_+ \\
+                & && x && \mapsto && f(x)
+                \end{aligned}
+                \]
+            </div>
+            <div class="memoCard" style="color: orange;">
+                \[
+                \begin{aligned}
+                & g(x) = ln(x) \\[1em]
+                \end{aligned} \\
+                \begin{aligned}
+                & g: && \mathbb{R}_+ && \to && \mathbb{R} \\
+                & && x && \mapsto && g(x)
+                \end{aligned}
+                \]
+            </div>
+            <div class="memoCard">
+                \[
+                \begin{aligned}
+                & (\blue{f} \circ \orange{g})(x) \quad = \quad \blue{f(}\orange{g(}x\orange{)}\blue{)} \\
+                \end{aligned} \\
+                \begin{aligned} \\
+                & \mathbb{R}_+ \orange{\xrightarrow[]{g}} \mathbb{R} \blue{\xrightarrow[]{f}} \mathbb{R}_+
+                \\[1em]
+                \end{aligned} \\
+                \begin{aligned}
+                & \blue{f} \circ \orange{g}: && \mathbb{R}_+ && \to && \mathbb{R}_+ \\
+                & && x && \mapsto && (\blue{f} \circ \orange{g})(x)
+                \end{aligned}
+                \]
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>Fonctions "inverses"</h3>
+        <div class="row">
+            <table>
+                <tr>
+                    <td style="width: 300px">
+                        fonction
+                        \[ f(x) \]
+                        <img style="width: 120px"
+                            src="https://www.arthurbourquin.ch/OuaisLesMedias/FonctionsInverses/g_g-de-x.png">
+                        <span class="small">
+                            \[ x^2-2x+1 \]
+                            \[ D(f)=\mathbb{R} \quad;\quad Im(f)=\mathbb{R}_+ \]
+                        </span>
+                    </td>
+                    <td style="width: 300px">
+                        opposée
+                        \[ -f(x) \]
+                        <img style="width: 120px"
+                            src="https://www.arthurbourquin.ch/OuaisLesMedias/FonctionsInverses/g_moins-g-de-x.png">
+                        <span class="small">
+                            \[ -(x^2-2x+1) \]
+                            \[ D(-f)=\mathbb{R} \quad;\quad Im(f)=\mathbb{R}_- \]
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="width: 300px">
+                        ?
+                        \[ f(-x) \]
+                        <img style="width: 120px"
+                            src="https://www.arthurbourquin.ch/OuaisLesMedias/FonctionsInverses/g_g-de-moins-x.png">
+                        <span class="small">
+                            \[ (-x)^2-(-2x)+1 \]
+                            \[ D(?)=\mathbb{R} \quad;\quad Im(?)=\mathbb{R}_+ \]
+                        </span>
+                    </td>
+                    <td style="width: 300px">
+                        réciproque ("inverse")
+                        \[f^{-1}(x)\]
+                        <img style="width: 120px"
+                            src="https://www.arthurbourquin.ch/OuaisLesMedias/FonctionsInverses/g_g-moins-un-de-x.png">
+                        <span class="small">
+                            \[
+                            \left\{ \begin{array}{ll}
+                            x \ge 0 \quad 1 + \sqrt{x} \\[1em]
+                            x \le 0 \quad 1 - \sqrt{x}
+                            \end{array} \right.
+                            \]
+                            \[
+                            \left\{ \begin{array}{ll}
+                            D(f^{-1})=\mathbb{R_+} \quad;\quad Im(f^{-1})=[1, \infty[ \\[1em]
+                            D(f^{-1})=\mathbb{R_+} \quad;\quad Im(f^{-1})=]-\infty , 1]
+                            \end{array} \right.
+                            \]
+                        </span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </section>
+
+    <section>
+        <h3>injectif + surjectif = bijectif</h3>
+        <div class="col">
+            <table>
+                <tr>
+                    <th>
+                        \[ f(x) \]
+                    </th>
+                    <th style="width: 200px;">
+                    </th>
+                    <th style="width: 200px;">
+                        Injective
+                    </th>
+                </tr>
+                <tr>
+                    <th>
+                        </td>
+                    <td>
+                        <div class="col">
+                            \[ x^2 \]
+                            <img width="100px" src="http://www.arthurbourquin.ch/OuaisLesMedias/Fonctions/x-carre.png">
+                        </div>
+                    </td>
+                    <td>
+                        <div class="col">
+                            \[ e^x \]
+                            <img width="100px" src="http://www.arthurbourquin.ch/OuaisLesMedias/Fonctions/e-x.png">
+                    </td>
+                </tr>
+                <tr>
+                    <th>
+                        Surjective
+                        </td>
+                    <td>
+                        <div class="col">
+                            \[ x^3-x \]
+                            <img width="100px"
+                                src="http://www.arthurbourquin.ch/OuaisLesMedias/Fonctions/x-cube-moins-x.png">
+                        </div>
+                    </td>
+                    <td>
+                        <div class="col">
+                            \[ x^3 \]
+                            <img width="100px" src="http://www.arthurbourquin.ch/OuaisLesMedias/Fonctions/x-cube.png">
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </section>
+
+    <section>
+        <h3>Types de fonctions</h3>
+        <table>
+            <tr>
+                <td>\[ f(x) = \]</td>
+                <td style="padding: 2px;"></td>
+                <td>\[ 0 \]</td>
+                <td>\[ 3.7 \]</td>
+                <td>\[ 2x \]</td>
+                <td>\[ 3x + 4 \]</td>
+                <td style="padding: 2px;"></td>
+                <td>\[ x \]</td>
+                <td style="padding: 2px;"></td>
+                <td>\[ e^x \]</td>
+                <td>\[ x^3 -x \]</td>
+                <td>\[ x^3 \]</td>
+            </tr>
+            <tr>
+                <th></th>
+                <th style="padding: 2px;"></th>
+                <th>nulle</th>
+                <th>constante</th>
+                <th>linéraire</th>
+                <th>affine</th>
+                <th style="padding: 2px;"></th>
+                <th>monotone</th>
+                <th style="padding: 2px;"></th>
+                <th>injective</th>
+                <th>surjective</th>
+                <th>bijective</th>
+            </tr>
+        </table>
+    </section>
+
+</body>
+
+</html>

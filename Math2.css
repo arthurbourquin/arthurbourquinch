@@ -1,0 +1,93 @@
+html { scroll-behavior: auto; }
+
+body {
+    background: #222;
+    color: #ddd;
+    display: flex;
+    flex-direction: column;
+    gap: 3em;
+    font-family: Roboto Slab, Arial;
+    line-height: 1.5em;
+    font-weight: 300;
+}
+.mono { font-family: Roboto Mono, 'Courier New', Courier, monospace;}
+b, .bold { font-weight: 700; }
+
+p { text-align: left; }
+
+h1,h2,h3,h4,h5,h6,p {margin: 0; padding: 0.3em 0; font-weight: 700; }
+
+h1 { color: var(--tc3-yellow);
+     font-size: 36px; }
+h2 { color: var(--tc3-yellow);
+     font-size: 30px; }
+h3 { font-size: 24px; }
+h4 { font-size: 20px; }
+
+a { color: var(--tc3-yellow) ;}
+a:hover { color: var(--tc3-red) ;}
+a:visited { color: var(--tc3-purple) ;}
+
+ul, ol { list-style-type: disc; margin: 0; padding: 0 1.5em;}
+
+table { border-collapse: collapse; width: auto; }
+td,th { border: 1px solid #444; text-align: center; }
+
+line-break { height: 1em ;}
+line-break2 { height: 2em ;}
+line-break4 { height: 4em ;}
+
+.hollowTable table td,
+.hollowTable table tr { border: 0px; }
+
+.row,
+.col {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: fit-content;
+    height: fit-content;
+    align-items: flex-start;
+    justify-content: flex-start;
+}
+.row { flex-direction: row; }
+.col { flex-direction: column; }
+.flexCentered { align-items: center;}
+
+section {
+    padding-left: 10px;
+    border-left: 1px solid #ddd;
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.code {
+    font-family: Roboto Mono, Courier New;
+    font-weight: 300;
+    text-align: left;
+    border: 1px solid #444;
+    padding: 0px 10px;
+    border-radius: 5px;
+}
+.code   { color: wheat; }
+.code b { color: tomato; font-weight: 800; }
+.code i { color: seagreen; font-weight: 800; font-style: normal;}
+.code u { color: darkslategrey; font-style: normal; text-decoration: none;}
+
+.left, 
+table.left th,
+table.left td {text-align: left; }
+.right
+table.right th,
+table.rigth td {text-align: right; }
+.center
+table.center th,
+table.center td {text-align: center; }
+
+.memoCard {
+    padding: 20px;
+    border: 1px solid #444;
+    border-radius: 10px;
+}

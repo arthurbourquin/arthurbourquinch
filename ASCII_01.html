@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>ASCII</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <link rel="stylesheet" href="Math.css">
+    <style>
+        table {
+            font-family: Roboto Mono, Courrier New;
+        }
+
+        td {
+            padding: 1px;
+            border: 1px solid darkslategrey;
+        }
+
+        .char {
+            color: wheat;
+            font-weight: 500;
+        }
+
+        .number {
+            color: darkslategrey;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div>
+        <input id="input" type="number" value="16">
+        <select id="base">
+            <option value="10">Decimal</option>
+            <option value="16">Hexadecimal</option>
+        </select>
+        <table id="ASCIITable"></table>
+    </div>
+    <script>
+
+        function buildASCIITable() {
+            const table = document.getElementById("ASCIITable");
+            table.innerHTML = "";
+            let colCount = Number(document.getElementById("input").value);
+            if (typeof (colCount) !== "number")
+                colCount = 16
+            colCount = Math.floor(colCount);
+            const base = Number(document.getElementById("base").value);
+            for (let i = 0; i < Math.floor(256 / colCount); i++) {
+                const row = document.createElement("tr");
+                for (let j = 0; j < colCount; j++) {
+                    const cell = document.createElement("td");
+                    const n = i * colCount + j;
+
+                    const char = document.createElement("span");
+                    char.className = "char";
+                    char.innerText = String.fromCharCode(n);
+                    cell.appendChild(char);
+
+                    const number = document.createElement("span");
+                    number.className = "number";
+                    number.innerText = n.toString(base).toUpperCase();
+                    cell.appendChild(number);
+
+                    row.appendChild(cell);
+                }
+                table.appendChild(row);
+            }
+        }
+
+        const rowCountElement = document.getElementById("input");
+        rowCountElement.addEventListener("input", () => buildASCIITable());
+        const baseElement = document.getElementById("base");
+        baseElement.addEventListener("input", () => buildASCIITable());
+
+        buildASCIITable();
+
+    </script>
+
+</body>

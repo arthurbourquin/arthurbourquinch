@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <title>Compteur pour texte</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-family: Arial;
+            background-color: #222;
+            color: #ddd;
+        }
+
+        textarea,
+        input {
+            font-family: Arial;
+            background-color: #222;
+            color: #ddd;
+            border: 1px solid #444;
+        }
+        input[type='number'] {
+            width: 80px;
+            text-align: center;
+        }
+
+        .flexRow {
+            display: flex;
+            flex-direction: row;
+        }
+        .flexCol {
+            display: flex;
+            flex-direction: column;
+        }
+        .flexRowWrap {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        #text_Inp {
+            padding: 15px;
+            border: 1px solid #444;
+            border-radius: 10px;
+        }
+
+        .rowLabel {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            align-items: center;
+        }
+
+        label {
+            font-style: italic;
+        }
+        #statistics_Div {
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border: 1px solid #444;
+        }
+        .stat {
+            display: flex;
+            flex-direction: row;
+            gap: 5px;
+            justify-content: flex-start;
+        }
+        .statValue {
+            font-weight: bold;
+        }
+
+        #timer_Div{
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin: 20px;
+            width: fit-content;
+            border: 1px solid #444;
+            border-radius: 50px;
+            padding: 20px;
+        }
+        .timeButton {
+            width: 50px;
+            height: 30px;
+            border-radius: 7px;
+            background-color: #ddd;
+            margin: 0px 5px;
+        }
+
+        .module {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 10px;
+            border: 1px solid #444;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <textarea id="text_Inp" rows="10" cols="50" placeholder="Votre texte ici...">Ce texte (court) contient, entre autres, treize mots. Il y aussi une url : https://en.wikipedia.org/wiki/Nick_Drake</textarea>
+
+    <div class="flexRow">
+        <div id="statistics_Div"></div>
+        <div>
+
+        </div>
+    </div>
+
+    <div class="flexRowWrap">
+        <span class="rowLabel">
+            <input id="removeDescriptions_Cbx" type="checkbox" checked>
+            Utiliser les commentaires &nbsp;<b>***&nbsp;***</b>
+        </span>
+        <button id="clearDoubleSpaces_Btn"> Supprimer les espaces doubles </button>
+    </div>
+    <div>
+        Débit de
+        <input id="rate_Inp" type="number" value="700">
+        <select id="rateNum_Sel">
+            <option value="chars"> caractères </option>
+            <option value="letter" selected> lettres </option>
+        </select>
+        par
+        <select id="rateBase_Sel">
+            <option value="1"> seconde </option>
+            <option value="60" selected> minute </option>
+            <option value="3600"> heure </option>
+        </select>
+        affichage en
+        <select id="secondDivision_Sel">
+            <option value="24">24 ips</option>
+            <option value="25" selected>25 ips</option>
+            <option value="30">30 ips</option>
+            <option value="48">48 ips</option>
+            <option value="50">50 ips</option>
+            <option value="60">60 ips</option>
+            <option value="1000">milisecondes</option>
+            <option value="100">centièmes</option>
+            <option value="10">dixièmes</option>
+        </select>
+        <span>
+            <button id="resetRateInputs_Btn"> réinitialiser </button>
+        </span>
+
+        <div id="timer_Div">
+            Chronomètre
+            <span id="timer_Dsp"> 00:00 </span>
+            <div class="flexRow">
+                <canvas id="timerStart_Cvs" class="timeButton"></canvas>
+                <canvas id="timerStop_Cvs" class="timeButton"></canvas>
+                <canvas id="timerReset_Cvs" class="timeButton"></canvas>
+            </div>
+            <button id="saveTime_Btn"> enregistrer la durée </button>
+            <textarea id="savedTimes_Txa"></textarea>
+        </div>
+    </div>
+
+
+    <script>
+
+        // DOM ELEMENTS
+        const removeDescriptions_Cbx = document.getElementById('removeDescriptions_Cbx');
+        const displaySpecs_Cbx = document.getElementById('displaySpecs_Cbx');
+        const displayDuration_Cbx = document.getElementById('displayDuration_Cbx');
+        const displayTimer_Cbx = document.getElementById('displayTimer_Cbx');
+
+        const clearDoubleSpaces_Btn = document.getElementById('clearDoubleSpaces_Btn');
+        const text_Inp = document.getElementById('text_Inp');
+        const secondDivision_Sel = document.getElementById('secondDivision_Sel');
+        const rate_Inp = document.getElementById('rate_Inp');
+        const rateNum_Sel = document.getElementById('rateNum_Sel');
+        const rateBase_Sel = document.getElementById('rateBase_Sel');
+        const resetRateInputs_Btn = document.getElementById('resetRateInputs_Btn');
+        const statistics_Div = document.getElementById('statistics_Div');
+
+        const controls_Div = document.getElementById('controls_Div');
+        const controlsDisplay_Btn = document.getElementById('controlsDisplay_Btn');
+
+        const timerStart_Cvs = document.getElementById('timerStart_Cvs');
+        const timerStop_Cvs = document.getElementById('timerStop_Cvs');
+        const timerReset_Cvs = document.getElementById('timerReset_Cvs');
+        const timer_Dsp = document.getElementById('timer_Dsp');
+        const saveTime_Btn = document.getElementById('saveTime_Btn');
+        const savedTimes_Txa = document.getElementById('savedTimes_Txa');
+
+        // Restaurer le dernier texte
+        const savedText = localStorage.getItem("draft");
+        if (savedText !== null) {
+            text_Inp.value = savedText;
+        }
+
+        [
+            removeDescriptions_Cbx,
+            text_Inp,
+            secondDivision_Sel,
+            rate_Inp,
+            rateNum_Sel,
+            rateBase_Sel,
+            resetRateInputs_Btn,
+            statistics_Div
+        ].forEach(inp => {
+            inp.addEventListener('input', update);
+        });
+
+        text_Inp.addEventListener('input', () => {
+            localStorage.setItem("draft", text_Inp.value);
+        });
+
+        // UTILITY
+
+        function secToHms(duration_sec,secSubdiv) {
+            // floats / int values
+            const hours = duration_sec / 3600;
+            const hoursInt = Math.floor(hours);
+            const hoursFrac = hours - hoursInt;
+
+            const minutes = hoursFrac * 60;
+            const minutesInt = Math.floor(minutes);
+            const minutesFrac = minutes - minutesInt;
+
+            const seconds = minutesFrac * 60;
+            const secondsInt = Math.floor(seconds);
+            const secondsFrac = seconds - secondsInt;
+
+            const subSec = secondsFrac * secSubdiv;
+            const subSecInt = Math.round(subSec);
+
+            // strings
+            const hoursStr = String(hoursInt).padStart(2, '0');
+            const minutesStr = String(minutesInt).padStart(2, '0');
+            const secondsStr = String(secondsInt).padStart(2, '0');
+            const ssPad = secSubdiv === 1000 ? 3 : 2;
+            const subSecStr = String(subSecInt).padStart(ssPad, '0');
+            const subSecUnitStr = 
+                [24,25,30,48,50,60].includes(secSubdiv) ? 'img' :
+                secSubdiv ===   10 ? 'dixièmes' :
+                secSubdiv ===  100 ? 'centièmes' :
+                secSubdiv === 1000 ? 'ms' :
+                secSubdiv + 'e';
+            const res = {
+                number: {hour: hoursInt, minutes: minutesInt, seconds: secondsInt, subSeconds: subSecInt},
+                string: {hour: hoursStr, minutes: minutesStr, seconds: secondsStr, subSeconds: subSecStr},
+                unit: {hour: 'h', minutes: 'min', seconds: 'sec', subSeconds: subSecUnitStr}
+            };
+            return res;
+        }
+        function secToHtmlStr(duration_sec,secSubdiv) {
+            const hms = secToHms(duration_sec,secSubdiv);
+            let str = `<span>`;
+            if(hms.number.hour > 0) str += `<b>` + hms.string.hour + `</b> ` + hms.unit.hour + ` `;
+            if(hms.number.minutes > 0) str += `<b>` + hms.string.minutes + `</b> ` + hms.unit.minutes + ` `;
+            str += `<b>` + hms.string.seconds + `</b> ` + hms.unit.seconds + ` `;
+            str += `<b>` + hms.string.subSeconds + `</b> ` + hms.unit.subSeconds;
+            str += `</span>`;
+            return str;
+        }
+
+
+        // PROGRAM
+        function update() {
+            // count
+            const alphabet = `abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ`;
+            const accent = `ÀÁÂÃÄÅàáâãäåÆæĀāĂăĄąÈÉÊËèéêëĒēĔĕĖėĘęĚěÌÍÎÏìíîïĨĩĪīĬĭĮįİıĴĵÒÓÔÕÖØòóôõöøŒœŌōŎŏŐőÙÚÛÜùúûüŨũŪūŬŭŮůŰűŲųÇçĆćĈĉĊċČčÐðÑñÝýÿŸÞþßĎďĐđĜĝĞğĠġĢģĤĥĦħĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŉŊŋŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŴŵŶŷŹźŻżŽž`;
+            const letter = alphabet + accent;
+
+            const spaceChar = ` \t\n`;
+            const specialChar = `!#%&',:;<=>@|~£¥§©®°±×÷€™` + `$()*+./?[]^\`{}`;
+            const silentChar = spaceChar + specialChar;
+
+            const knownChar = letter + silentChar;
+
+            const text = removeDescriptions_Cbx.checked
+                ? text_Inp.value.replace(/\*\*\*.+\*\*\*?/gm, '')
+                : text_Inp.value;
+            const charCount = text.length;
+
+            const T = { SPACE: 0, LETTER: 1, SPECIAL: 2, UNKNOWN: 3 };
+            let prevType = T.UNKNOWN;
+            let letterCount = 0;
+            let spaceCharCount = 0;
+            let specialCharCount = 0;
+            let unknownCharCount = 0;
+            let wordCount = 0;
+            for(let i = 0; i < charCount; i++) {
+                const c = text[i];
+
+                let type;
+                if(spaceChar.includes(c)) {
+                    type = T.SPACE;
+                    spaceCharCount++;
+                } else if(alphabet.includes(c)) {
+                    type = T.LETTER;
+                    letterCount++;
+                } else if(specialChar.includes(c)) {
+                    type = T.SPECIAL;
+                    specialCharCount++;
+                } else if(accent.includes(c)) {
+                    type = T.LETTER;
+                    letterCount++;
+                } else {
+                    type = T.UNKNOWN;
+                    unknownCharCount++;
+                }
+
+                if(type===T.LETTER && prevType!==T.LETTER)
+                    wordCount++;
+
+                prevType = type;
+            }
+
+            const letterObj = {};
+            const silentCharObj ={};
+            const unrecognizedCharsObj = {};
+            for(const c of text_Inp.value) {
+                if(letter.includes(c)) {
+                    if(!letterObj[c])
+                        letterObj[c] = 0;
+                    letterObj[c]++
+                } else if(silentChar.includes(c)) {
+                    if(!silentCharObj[c])
+                        silentCharObj[c] = 0;
+                    silentCharObj[c]++
+                } else {
+                    if(!unrecognizedCharsObj[c])
+                        unrecognizedCharsObj[c] = 0;
+                    unrecognizedCharsObj[c]++
+                }
+            }
+
+            const usedCharCount = rateNum_Sel.value === 'chars' ? charCount : letterCount;
+
+            function clearSpecs() {
+                statistics_Div.innerHTML = '';
+            }
+            function addSpec(value, unit, ctn) {
+                const subCtn = document.createElement('span');
+                subCtn.className = 'stat';
+                const valueElm = document.createElement('span');
+                valueElm.className = 'statValue';
+                valueElm.innerText = value;
+                const unitElm = document.createElement('span');
+                unitElm.innerText = unit;
+                subCtn.appendChild(valueElm);
+                subCtn.appendChild(unitElm);
+                ctn.appendChild(subCtn);
+            }
+
+            let statsString = '';
+            statsString += 
+                `<span>` +
+                `<b>` + charCount + `</b> carctères, ` +
+                `<b>` + letterCount + `</b> lettres, ` + 
+                `<b>` + spaceCharCount + `</b> espaces, ` + 
+                `<b>` + specialCharCount + `</b> symboles ou ponctuations ` +
+                `<b>` + unknownCharCount + `</b> caractères non identifiés, ` +
+                `<b>` + wordCount + `</b> mots` +
+                `</span>`
+            ;
+
+            statistics_Div.innerHTML = statsString;
+
+            // time
+            const rateBase = parseFloat(rateBase_Sel.value);
+            const charPerSec = parseFloat(rate_Inp.value) / rateBase;
+            const duration = usedCharCount / charPerSec;
+            const secSubdiv = parseFloat(secondDivision_Sel.value);
+            const HMSDiv = document.createElement('span');
+            HMSDiv.innerHTML = 'Durée estimée : ' + secToHtmlStr(duration, secSubdiv);
+            statistics_Div.appendChild(HMSDiv);
+        }
+
+        // TIMER
+        function drawPlay(cvs) {
+            const [W,H] = [cvs.width,cvs.height];
+            const ctx = cvs.getContext('2d');
+            ctx.fillStyle = '#222';
+            ctx.beginPath();
+            ctx.moveTo((1/3) * W, (1/5) * H);
+            ctx.lineTo((1/3) * W, (4/5) * H);
+            ctx.lineTo((2/3) * W, (1/2) * H);
+            ctx.fill();
+        }
+        function drawPause(cvs) {
+            const [W,H] = [cvs.width,cvs.height];
+            const ctx = cvs.getContext('2d');
+            ctx.fillStyle = '#222';
+            ctx.fillRect(0.35*W, 0.2*H, 0.12*W, 0.6*H);
+            ctx.fillRect(0.55*W, 0.2*H, 0.12*W, 0.6*H);
+        }
+        function drawReset(cvs) {
+            const [W,H] = [cvs.width,cvs.height];
+            const ctx = cvs.getContext('2d');
+            ctx.fillStyle = '#222';
+            ctx.beginPath();
+            ctx.moveTo((2/3) * W, (1/5) * H);
+            ctx.lineTo((2/3) * W, (4/5) * H);
+            ctx.lineTo((1/3) * W, (1/2) * H);
+            ctx.fill();
+            ctx.fillRect((1/4) * W, (1/5) * H, (1/7) * W, (3/5) * H);
+        }
+
+        drawPlay(timerStart_Cvs);
+        drawPause(timerStop_Cvs);
+        drawReset(timerReset_Cvs);
+
+
+        let timerRun = true;
+        let accTime = 0;
+        timerStart_Cvs.addEventListener('click', () => {
+            const secSubdiv = parseFloat(secondDivision_Sel.value);
+            timerRun = true;
+            const previousAccTime = accTime;
+            const start = performance.now();
+            function loop(now) {
+                const elapsed = now - start;
+                accTime = previousAccTime + elapsed;
+                timer_Dsp.innerHTML = secToHtmlStr(accTime / 1000, secSubdiv)
+                if(timerRun)
+                    requestAnimationFrame(loop);
+            }
+            requestAnimationFrame(loop);
+        });
+        timerStop_Cvs.addEventListener('click', () => {
+            timerRun = false;
+        });
+        timerReset_Cvs.addEventListener('click', () => {
+            accTime = 0;
+            timer_Dsp.innerText = accTime;
+        });
+
+        window.addEventListener("beforeunload", (event) => {
+            if (text_Inp.value.trim() === "") return;
+
+            event.preventDefault();
+            event.returnValue = "";
+        });
+
+        saveTime_Btn.onclick = () => {
+            savedTimes_Txa.value += `\n` + timer_Dsp.innerText;
+            console.log(timer_Dsp.innerText);
+        }
+        
+        // UI
+        resetRateInputs_Btn.onclick = () => {
+            rate_Inp.value           = 700;      // letter / minute
+            rateNum_Sel.value        = 'letter'; // letter
+            rateBase_Sel.value       = '60';     // -> minute
+            secondDivision_Sel.value = '25';     // fps
+            update();
+        }
+        clearDoubleSpaces_Btn.onclick = () => {
+            text_Inp.value = text_Inp.value.trim().replace(/\s+/gm, ' ');
+            localStorage.setItem("draft", text_Inp.value);
+            update();
+        }
+
+        update();
+
+    </script>
+</body>
+
+</html>

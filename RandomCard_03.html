@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Page Title</title>
+<style>
+body {
+    color: #ddd;
+    background: #222;
+}
+canvas {
+    width: 100%;
+}
+textarea, input {
+    color: #ddd;
+    background: #222;
+    border: 1px solid #444;
+    padding: 10px;
+}
+textarea { width: 90%;}
+</style>
+</head>
+<body>
+
+<textarea id="baseCharsInput">abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%*+-.=?0123456789!@#$%*+-.=?0123456789!@#$%*+-.=?</textarea>
+<input id="cellCountInput" type="number" value="17">
+<canvas id="Canvas" width="500" height="300"></canvas>
+
+<script>
+    const chars = document.getElementById("baseCharsInput").value.split('');
+    const colors = [
+        "rgb(188,188,188,255)",
+        "rgb(222,222,222,255)"
+    ];
+    const rdcol = () => colors[secureRandInt(colors.length)];
+
+    const Wcm = 8.5;
+    const Hcm = 5.4;
+    const dotPerCm = 118;
+    const canvas = document.getElementById('Canvas');
+    const [W,H] = [Wcm,Hcm].map(v => Math.floor(v*dotPerCm));
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    let w,h,cellCm,cellSize,dx,dy;
+
+    // Secure random integer
+    function secureRandInt(max) {
+        const array = new Uint32Array(1);
+        crypto.getRandomValues(array);
+        return array[0] % max;
+    }
+
+    // Generate character table
+    function generateCharTable(charCount) {
+        let output = '';
+        for(let i=0;i<charCount;i++){
+            output += chars[secureRandInt(chars.length)];
+        }
+        return output;
+    }
+
+    // Render function
+    function render(x,y) {
+        w = parseInt(document.getElementById("cellCountInput").value,0);
+        cellCm = Wcm/w;
+        cellSize = Math.round(cellCm*dotPerCm);
+        h = Math.floor(Hcm/cellCm);
+        dx = (W-w*cellSize)/2;
+        dy = (H-h*cellSize)/2;
+
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, W, H);
+
+        function line(x1,y1,x2,y2) {
+            ctx.beginPath();
+            ctx.moveTo(x1,y1);
+            ctx.lineTo(x2,y2);
+            ctx.stroke();
+        }
+        const c = v => v * cellSize;
+        const cx = v => c(v) + dx;
+        const cy = v => c(v) + dy;
+
+        function nothing(x,y) {};
+        function dot(x,y) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.fillStyle = "grey";
+            ctx.arc(x,y,cellSize/5,0,Math.PI*2);
+            ctx.fill();
+            ctx.restore();
+        }
+        function smiley(x,y) {
+            ctx.save();
+            const ss = cellSize/2.5;
+            const sss = ss*.6;
+            const eye = ss*.2;
+            const eyex = ss*.35;
+            const eyey = ss*.2;
+            ctx.fillStyle = ctx.strokeStyle = "grey";
+            ctx.beginPath();
+            ctx.arc(x,y,ss,0,Math.PI*2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(x,y,sss,0.5,2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(x-eyex,y-eyey,eye,0,Math.PI*2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x+eyex,y-eyey,eye,0,Math.PI*2);
+            ctx.fill();
+            ctx.restore();
+        }
+        function triade(x,y) {
+            ctx.save();
+            ctx.lineWidth = 3;
+            const R = cellSize/4;
+            const r = R/2;
+            ctx.fillStyle = ctx.strokeStyle = "grey";
+            for(let a = 0; a < 3; a++) {
+                const a_ = (a/3) * Math.PI*2;
+                const x_ = Math.sin(a_)*R + x;
+                const y_ = Math.cos(a_)*R + y;
+                ctx.beginPath();
+                ctx.arc(x_,y_,r,0,Math.PI*2);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        ctx.fillStyle = "#bbb";
+        ctx.fillRect( cx(5) , cy(0) , c(7) , c(2) )
+        ctx.fillRect( cx(9) , cy(5) , c(5) , c(3) )
+        for(let i = 0; i < 10; i+=2)
+            ctx.fillRect( cx(i) , cy(4) , c(1) , c(1) )
+        for(let i = 0; i < 20; i+=3)
+            ctx.fillRect( cx(i) , cy(8) , c(1) , c(1) )
+
+        const s = cellSize/1.7;
+        ctx.beginPath();
+        ctx.arc( cx(11.5) , cy(4.5) , s , 0,Math.PI*2);
+        ctx.arc( cx(13.5) , cy(2.5) , s , 0,Math.PI*2);
+        ctx.fill();
+
+        ctx.lineWidth = 7;
+        line( cx(7) , cy(0) , cx(7) , cy(h));
+        line( cx(0) , cy(4) , cx(7) , cy(4));
+        line( cx(7) , cy(6) , cx(w) , cy(6));
+        ctx.lineWidth = 3;
+        line( cx(3) , cy(3) , cx(7) , cy(3));
+        line( cx(3) , cy(0) , cx(3) , cy(4));
+        line( cx(10) , cy(0) , cx(10) , cy(6));
+        ctx.lineWidth = 1;
+        line( cx(2) , cy(4) , cx(2) , cy(h));
+        line( cx(4) , cy(4) , cx(4) , cy(h));
+        line( cx(16) , cy(0) , cx(16) , cy(h));
+
+        const S = generateCharTable(w*h);
+        const fontSizeStr = (cellSize/1.5).toFixed(0).toString(0);
+        ctx.font = 'bold ' + fontSizeStr + 'px courier new';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        let i = 0;
+        ctx.fillStyle = "black";
+        ctx.lineWidth = 3;
+        for(let x = 0; x < w; x++)
+            for(let y = 0; y < h; y++) {
+                const cx_ = x*cellSize+cellSize/2 + dx;
+                const cy_ = y*cellSize+cellSize/2 + dy;
+                if(secureRandInt(w*h)<5)
+                    continue;
+                else
+                    ctx.fillText(S[i], cx_, cy_);
+                i++;
+        }
+    }
+
+    // Render on mouse move
+    document.addEventListener("mousemove", (e) => render(e.clientX,e.clientY));
+    document.getElementById("cellCountInput").addEventListener("input", () => render(secureRandInt(w),secureRandInt(h)));
+    document.getElementById("baseCharsInput").addEventListener("input", () => render(secureRandInt(w),secureRandInt(h)));
+
+    render(secureRandInt(w),secureRandInt(h));
+</script>
+
+</body>
+</html>

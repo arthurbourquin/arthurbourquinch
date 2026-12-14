@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+    <meta charset="UTF-8">
+    <title> Gammut Play </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: Roboto Slab;
+            color: #ddd;
+            background-color: #222;
+        }
+    </style>
+    </head>
+    <body>
+
+        <div id="gammutPlayContainer"></div>
+
+        <script>
+
+
+
+
+
+            //========//========//========//========//========//========
+            // MATH
+            //========//========//========//========//========//========
+
+            class ColorMath {
+                constructor() {
+                    const self = this;
+
+                    this.storageType = {
+                        f32_from_u8: u8 => u8 / 255,
+                        u8_from_f32: f32 => Math.floor(f32 * 255),
+                        f32_from_u8_vec: u8vec => u8vec.map(self.storageType.f32_from_u8),
+                        u8_from_f32_vec: f32vec => f32vec.map(self.storageType.u8_from_f32)
+                    };
+                    this.gamma = {
+                        'linear': {
+                            from(c) {return c;},
+                            to(c) {return c;}
+                        },
+                        'sRGB': {
+                            // https://en.wikipedia.org/wiki/SRGB
+                            from(c) {return c <= 0.04045
+                                ? c / 12.92
+                                : Math.pow((c + 0.055) / 1.055, 2.4);
+                            },
+                            to(c) {return c <= 0.0031308
+                                ? c *12.92
+                                : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+                            },
+                        },
+                        'REC709': {
+                            // https://en.wikipedia.org/wiki/Rec._709
+                            from(c) {return c < 0.081
+                                ? c / 4.5
+                                : Math.pow((c + 0.099) / 1.099, 1 / 0.45);
+                            },
+                            to(c) {return c < 0.018
+                                ? c * 4.5
+                                : 1.099 * Math.pow(c , 0.45) - 0.099;
+                            },
+                        },
+                        'HLG': {
+                            // https://en.wikipedia.org/wiki/Hybrid_log%E2%80%93gamma
+                            // https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.2100-3-202502-I%21%21PDF-E.pdf
+                            from(c) {return c <= 1 / 2
+                                ? c * c / 3
+                                : (Math.exp((c - 0.55991073) / 0.17883277) + 0.28466892) / 12;
+                            },
+                            to(c) {return c <= 1 / 12
+                                ? Math.sqrt(3 * c)
+                                : 0.17883277 * Math.log(12 * c - 0.28466892) + 0.55991073;
+                            },
+                        },
+                        'S-Log2': {
+                            // https://paperzz.com/doc/9135005/s-log2-technical-paper
+                            // https://pro.sony/s3/cms-static-content/uploadfile/... S-Log2 Technical Paper
+                            // c = code 10-bit / 1023 (comme S-Log3 ci-dessus)
+                            // dérivé de: legal-range (x-64)/876 -> IRE linéaire, x réflectance = IRE * 0.9
+                            // S-Log2 = S-Log1 mis à l'échelle par 219/155 (haut ET bas de la courbe)
+                            from(c) {
+                                const x = c * 1023;
+                                return x >= 90
+                                    ? 1.2716129032258065 * (Math.pow(10, ((x - 64) / 876 - 0.646596) / 0.432699) - 0.037584)
+                                    : 0.2543225806451613 * ((x - 64) / 876 - 0.030001222851889303);
+                            },
+                            to(c) {
+                                // seuil en réflectance correspondant à x=90 (cf. from() ci-dessus)
+                                const rBreak = -0.00008160175;
+                                const x = c >= rBreak
+                                    ? 876 * (0.432699 * Math.log10(c / 1.2716129032258065 + 0.037584) + 0.646596) + 64
+                                    : 876 * (c / 0.2543225806451613 + 0.030001222851889303) + 64;
+                                return x / 1023;
+                            },
+                        },
+                        'S-Log3': {
+                            // https://pro.sony/s3/cms-static-content/uploadfile/06/1237494271406.pdf
+                            from(c) {return c >= 171.2102946929 / 1023.0
+                                ? Math.pow(10, (c * 1023.0 - 420.0) / 261.5) * (0.18 + 0.01) - 0.01
+                                : (c * 1023.0 - 95.0) * 0.01125000 / (171.2102946929 - 95.0);
+                            },
+                            to(c) {return c >= 0.01125
+                                ? (420.0 + Math.log10((c + 0.01) / (0.18 + 0.01)) * 261.5) / 1023.0
+                                : (c * (171.2102946929 - 95) / 0.01125 + 95) / 1023;
+                            },
+                        },
+                        'ACEScc': {
+                            // https://docs.acescentral.com/encodings/acescc/#introduction (example)
+                            from(c) {return c <= (9.72 - 15) / 17.52
+                                ? (Math.pow(2, c * 17.52 - 9.72) - Math.pow(2, -16)) * 2
+                                : c < 1.4679963120447153 // (Math.log2(65504) + 9.72) / 17.52
+                                    ? Math.pow(2, c * 17.52 - 9.72)
+                                    : 65504;
+                            },
+                            to(c) {return c <= 0
+                                ? -0.35844748858447484 // (Math.log2( 2 ** (-16)) + 9.72) / 17.52
+                                : c < (2 ** (-15))
+                                    ? (Math.log2(2 ** (-16) + c * 0.5) + 9.72) / 17.52
+                                    : (Math.log2(c) + 9.72) / 17.52;
+                            },
+                        },
+                        'ACEScct': {
+                            from(c) {return c <= 0.155251141552511
+                                ? (c - 0.0729055341958355) / 10.5402377416545
+                                : c < 1.4679963120447153 // (Math.log2(65504) + 9.72) / 17.52
+                                    ? Math.pow(2, c * 17.52 - 9.72)
+                                    : 65504;
+                            },
+                            to(c) {return c <= 0.0078125
+                                ? 10.5402377416545 * c + 0.0729055341958355
+                                : (Math.log2(c) + 9.72) / 17.52;
+                            },
+                        }
+                    };
+                    this.whitePoint = {
+                        D65: {x: 0.31271, y: 0.32902},
+                        ACES_WHITE_POINT: {x: 0.32168, y: 0.33767}
+                    };
+                    this.gamut = {
+                        'XYZ': {
+                            matrix: {
+                                from: [
+                                    [1, 0, 0],
+                                    [0, 1, 0],
+                                    [0, 0, 1]
+                                ],
+                                to: [
+                                    [1, 0, 0],
+                                    [0, 1, 0],
+                                    [0, 0, 1]
+                                ]
+                            }
+                        },
+                        'BT709': {
+                            primaries: {
+                                r: {x: 0.64   , y: 0.33   },
+                                g: {x: 0.3    , y: 0.6    },
+                                b: {x: 0.15   , y: 0.06   },
+                                get w() {return self.whitePoint.D65;}
+                            }
+                        },
+                        'BT2020': {
+                            primaries: {
+                                r: {x: 0.708  , y: 0.292  },
+                                g: {x: 0.17   , y: 0.797  },
+                                b: {x: 0.131  , y: 0.046  },
+                                get w() {return self.whitePoint.D65;}
+                            }
+                        },
+                        'ACES AP0': {
+                            primaries: {
+                                r: {x: 0.7347 , y: 0.2653 },
+                                g: {x: 0.0    , y: 1.0    },
+                                b: {x: 0.0001 , y:-0.077  },
+                                get w() {return self.whitePoint.ACES_WHITE_POINT;}
+                            }
+                        },
+                        'ACES AP1': {
+                            primaries: {
+                                r: {x: 0.713  , y: 0.293  },
+                                g: {x: 0.165  , y: 0.83   },
+                                b: {x: 0.128  , y: 0.044  },
+                                get w() {return self.whitePoint.ACES_WHITE_POINT;}
+                            }
+                        },
+                        'DCI P3 (theatrical)': {
+                            primaries: {
+                                r: {x: 0.68   , y: 0.32   },
+                                g: {x: 0.2651 , y: 0.69   },
+                                b: {x: 0.15   , y: 0.06   },
+                                w: {x: 0.314  , y: 0.351  }
+                            }
+                        },
+                        'DCI P3 D60 SIM': {
+                            primaries: {
+                                r: {x: 0.68   , y: 0.32   },
+                                g: {x: 0.2651 , y: 0.69   },
+                                b: {x: 0.15   , y: 0.06   },
+                                w: {x: 0.3217 , y: 0.3377 }
+                            }
+                        },
+                        'Display P3 D65': {
+                            primaries: {
+                                r: {x: 0.68   , y: 0.32   },
+                                g: {x: 0.2651 , y: 0.69   },
+                                b: {x: 0.15   , y: 0.06   },
+                                get w() {return self.whitePoint.D65;}
+                            }
+                        },
+                        'P3 D65 HDR': {
+                            primaries: {
+                                r: {x: 0.68   , y: 0.32   },
+                                g: {x: 0.2651 , y: 0.69   },
+                                b: {x: 0.15   , y: 0.06   },
+                                get w() {return self.whitePoint.D65;}
+                            }
+                        },
+                        'Adobe RGB': {
+                            primaries: {
+                                r: {x: 0.64   , y: 0.33   },
+                                g: {x: 0.21   , y: 0.71   },
+                                b: {x: 0.15   , y: 0.06   },
+                                get w() {return self.whitePoint.D65;}
+                            }
+                        },
+                        'Pro Photo': {
+                            primaries: {
+                                r: {x: 0.734699 , y: 0.265301},
+                                g: {x: 0.159597 , y: 0.840403},
+                                b: {x: 0.036598 , y: 0.000105},
+                                w: {x: 0.345704 , y: 0.358540}
+                            }
+                        },
+                        'S-Gamut3 Cine': {
+                            primaries: {
+                                r: {x: 0.766  , y: 0.275  },
+                                g: {x: 0.225  , y: 0.8    },
+                                b: {x: 0.089  , y:-0.087  },
+                                get w() {return self.whitePoint.D65;}
+                            }
+                        },
+                        'S-Gamut': {
+                            primaries: {
+                                r: {x: 0.73   , y: 0.28   },
+                                g: {x: 0.14   , y: 0.855  },
+                                b: {x: 0.1    , y:-0.05   },
+                                get w() {return self.whitePoint.D65;}
+                            }
+                        }
+                    };
+                    this.CIExy = {
+                        xyzDir_from_xy(x, y) {
+                            return ([x, y, 1-x-y]);
+                        },
+                        XYZ_from_xyY(x, y, Y) {
+                            return [ Y*x/y , Y , Y*(1-x-y)/y ];
+                        }
+                    };
+                    this.matrix = {
+                        det([[a, b, c], [d, e, f], [g, h, i]]) {
+                            return a*(e*i - f*h)  -  b*(d*i - f*g)  +  c*(d*h - e*g);
+                        },
+                        transpose(M) {
+                            return [
+                                [M[0][0], M[1][0], M[2][0]],
+                                [M[0][1], M[1][1], M[2][1]],
+                                [M[0][2], M[1][2], M[2][2]]
+                            ];
+                        },
+                        multiply(A, B) {
+                            const R = [[0,0,0],[0,0,0],[0,0,0]];
+                            for(let row = 0; row < 3; row++)
+                                for(let col = 0; col < 3; col++)
+                                    for(let k = 0; k < 3; k++)
+                                        R[row][col] += A[row][k] * B[k][col];
+                            return R;
+                        },
+                        primariesFromMatrix([[a, b, c], [d, e, f], [g, h, i]]) {
+                            const adg = a+d+g;
+                            const beh = b+e+h;
+                            const cfi = c+f+i;
+                            const abcdefghi = adg+beh+cfi;
+                            return {
+                                r: {x: a / adg, y: d / adg},
+                                g: {x: b / beh, y: e / beh},
+                                b: {x: c / cfi, y: f / cfi},
+                                w: {x: (a+b+c) / abcdefghi, y: (d+e+f) / abcdefghi}
+                            }
+                        },
+                        matrixFromPrimaries({r, g, b, w}, log=false) {
+                            const M0T = [
+                                self.CIExy.xyzDir_from_xy(r.x, r.y),
+                                self.CIExy.xyzDir_from_xy(g.x, g.y),
+                                self.CIExy.xyzDir_from_xy(b.x, b.y)
+                            ];
+                            const M0 = self.matrix.transpose(M0T)
+                            const M0i = self.matrix.getInverse(M0);
+
+                            const [W_X, W_Y, W_Z] = self.CIExy.XYZ_from_xyY(w.x, w.y, 1);
+                            const [R_Y, G_Y, B_Y] = self.matrix.applyMatrix(M0i, [W_X, W_Y, W_Z]);
+
+                            const S = [
+                                [R_Y,   0,   0],
+                                [  0, G_Y,   0],
+                                [  0,   0, B_Y]
+                            ];
+
+                            const M = self.matrix.multiply(M0, S);
+
+                            return M;
+                        },
+                        getInverse(M) {
+                            const det = self.matrix.det(M);
+                            const [[a, b, c], [d, e, f], [g, h, i]] = M;
+                            return [
+                                [(e*i - f*h)/det, (c*h - b*i)/det, (b*f - c*e)/det],
+                                [(f*g - d*i)/det, (a*i - c*g)/det, (c*d - a*f)/det],
+                                [(d*h - e*g)/det, (b*g - a*h)/det, (a*e - b*d)/det],
+                            ];
+                        },
+                        applyMatrix(M, p) {
+                            return [
+                                M[0][0]*p[0] + M[0][1]*p[1] + M[0][2]*p[2],
+                                M[1][0]*p[0] + M[1][1]*p[1] + M[1][2]*p[2],
+                                M[2][0]*p[0] + M[2][1]*p[1] + M[2][2]*p[2]
+                            ];
+                        }
+                    };
+                    this.Math = {
+                        linearize(gammaKey, c) {
+                            const f = self.gamma[gammaKey].from;
+                            return f(c);
+                        },
+                        linearizeVec(gammaKey, rgb) {
+                            return rgb.map(c => self.Math.linearize(gammaKey, c));
+                        },
+                        unlinearize(gammaKey, c) {
+                            const f = self.gamma[gammaKey].to;
+                            return f(c);
+                        },
+                        unlinearizeVec(gammaKey, rgb) {
+                            return rgb.map(c => self.Math.unlinearize(gammaKey, c));
+                        },
+                        XYZ_from_RGB(gamutKey, rgb) {
+                            const M = self.gamut[gamutKey].matrix.from;
+                            return self.matrix.applyMatrix(M, rgb);
+                        },
+                        RGB_from_XYZ(gamutKey, xyz) {
+                            const M = self.gamut[gamutKey].matrix.to;
+                            return self.applyMatrix(M, xyz);
+                        }
+                    };
+                    this.print = {
+                        fv(v) {
+                            return v.toFixed(4);
+                        },
+                        matrix(M, message = null) {
+                            let str = message ? message : '';
+                            str += '\n';
+                            for(const row of M)
+                                str += '[' + row.map(this.fv).join(', ') + ']\n';
+                            console.log(str);
+                        },
+                        primaries(p, message='') {
+                            let str = message ? message : '';
+                            str += '\n';
+                            for(const pr of ['r','g','b','w']) {
+                                str += pr + ': '
+                                for(const xy of ['x','y']) {
+                                    str += xy + ': ' + this.fv(p[pr][xy]) + ' ';
+                                }
+                                str += '\n';
+                            }
+                            console.log(str);
+                        },
+                        vector(v, message='') {
+                            let str = message ? message : '';
+                            str += '\n';
+                            str += v.map(this.fv).join(' ');
+                            console.log(str);
+                        }
+                    };
+
+                    // build missing matrices
+                    // - not if no primaries
+                    // - not if existing matrix
+                    for(const g of Object.values(this.gamut)) {
+                        if(!g.matrix)
+                            g.matrix = {from: null, to: null};
+                        if(!g.matrix.from && g.primaries)
+                            g.matrix.from = this.matrix.matrixFromPrimaries(g.primaries);
+                        if(!g.matrix.to && g.matrix.from)
+                            g.matrix.to = this.matrix.getInverse(g.matrix.from);
+                        if(!g.primaries && g.matrix.from)
+                            g.primaries = this.matrix.primariesFromMatrix(g.matrix.from);
+                    }
+                }
+
+                getGammaKeys() {return Object.keys(this.gamma);}
+                getGamutKeys() {return Object.keys(this.gamut);}
+                hasGamma(gammaKey) {return this.getGammaKeys().includes(gammaKey);}
+                hasGamut(gamutKey) {return this.getGamutKeys().includes(gamutKey);}
+            };
+
+
+
+            async function GAMMUTPLAY(
+                htmlContainer,
+                ColorMath,
+                withCss=true) {
+
+                const CC = ColorMath;
+
+
+                //====================================================================
+                // UI
+                //====================================================================
+
+                async function builUi() {
+                    const UI = {
+                        canvases: {
+                            htmlContainer: null,
+                            origImg: null,
+                            srcImg: null,
+                            destImg: null,
+                            gamutEditor: null
+                        },
+                        inputs: {
+                            image: {
+                                file: null,
+                                definitionSelector: null,
+                                layoutSelector: null
+                            },
+                            primaries: {
+                                r: {x: null, y: null},
+                                g: {x: null, y: null},
+                                b: {x: null, y: null},
+                                w: {x: null, y: null},
+                            },
+                            resetPrimaries: null,
+                            primariesSelector: null,
+                            colorSpace: {
+                                gamma: {src: null, dest: null},
+                                gamut: {src: null, dest: null}
+                            }
+                        }
+                    };
+
+
+                    // helper
+                    const DCE = (tag) => document.createElement(tag);
+                    const customGamutKey = '- personnalisé -';
+
+
+                    //========//========//========//========//========//========
+                    // Title
+                    //========//========//========//========//========//========
+
+                    htmlContainer.innerHTML = '<h2> Gamut Play </h2>'
+
+
+                    //========//========//========//========//========//========
+                    // IMAGE FILE INPUT
+                    //========//========//========//========//========//========
+
+                    const fileInput_Div = DCE('div');
+                    htmlContainer.appendChild(fileInput_Div);
+                    if(withCss) {
+                        fileInput_Div.style.display = 'flex';
+                        fileInput_Div.style.flexDirection = 'row';
+                        fileInput_Div.style.gap = '10px';
+                        fileInput_Div.style.border = '1px solid #444';
+                        fileInput_Div.style.padding = '10px';
+                    }
+
+                    UI.inputs.image.file = DCE('input');
+                    fileInput_Div.appendChild(UI.inputs.image.file);
+                    UI.inputs.image.file.type = 'file';
+                    UI.inputs.image.file.accept = 'image';
+
+                    UI.inputs.image.definitionSelector = createSelector(
+                        'définition',
+                        fileInput_Div,
+                        [
+                            ['entière', 1],
+                            ['moitié', 1/2],
+                            ['quart', 1/4],
+                            ['1/8', 1/8],
+                            ['1/16', 1/16],
+                            ['500 x 500', 500]
+                        ]
+                    );
+                    UI.inputs.image.definitionSelector.value = 1;
+
+                    UI.inputs.image.layoutSelector = createSelector(
+                        'disposition',
+                        fileInput_Div,
+                        [
+                            ['empilés', 'pile'],
+                            ['grille', 'grid']
+                        ]
+                    )
+                    fileInput_Div.appendChild(UI.inputs.image.layoutSelector);
+
+
+
+                    //========//========//========//========//========//========
+                    // CANVASES
+                    //========//========//========//========//========//========
+
+                    UI.canvases.htmlContainer = DCE('div');
+                    htmlContainer.appendChild(UI.canvases.htmlContainer);
+                    UI.canvases.htmlContainer.style.position = 'relative';
+                    UI.canvases.htmlContainer.style.width = '500px';
+                    UI.canvases.htmlContainer.style.height = '500px';
+                    if(withCss) {
+                        UI.canvases.htmlContainer.style.border = '1px solid #444';
+                    }
+
+                    UI.canvases.origImg = DCE('canvas');
+                    UI.canvases.htmlContainer.appendChild(UI.canvases.origImg);
+                    UI.canvases.origImg.style.zIndex = '-1';
+                    UI.canvases.origImg.style.border = '1px solid tomato';
+
+                    UI.canvases.srcImg = DCE('canvas');
+                    UI.canvases.htmlContainer.appendChild(UI.canvases.srcImg);
+                    UI.canvases.srcImg.style.zIndex = '-1';
+                    UI.canvases.srcImg.style.border = '1px solid seagreen';
+                    
+                    UI.canvases.destImg = DCE('canvas');
+                    UI.canvases.htmlContainer.appendChild(UI.canvases.destImg);
+                    UI.canvases.destImg.style.zIndex = '0';
+                    UI.canvases.destImg.style.border = '1px solid steelblue';
+
+                    UI.canvases.gamutEditor = DCE('canvas');
+                    UI.canvases.htmlContainer.appendChild(UI.canvases.gamutEditor);
+                    UI.canvases.gamutEditor.style.zIndex = '1';
+                    UI.canvases.gamutEditor.style.border = '1px solid goldenrod';
+
+                    for(const cvs of [
+                        UI.canvases.origImg,
+                        UI.canvases.srcImg,
+                        UI.canvases.destImg,
+                        UI.canvases.gamutEditor
+                    ]) {
+                        cvs.style.position = 'absolute';
+                        cvs.style.top = '0';
+                        cvs.style.left= '0';
+                        cvs.style.width = '100%';
+                        cvs.style.height = '100%';
+                    }
+
+
+                    //========//========//========//========//========//========
+                    // CUSTOM PRIMARIES
+                    //========//========//========//========//========//========
+
+                    const primary_Div = DCE('div');
+                    htmlContainer.appendChild(primary_Div);
+                    primary_Div.style.border = "1px solid #444";
+                    primary_Div.style.padding = "10px";
+                    if(withCss) {
+                        primary_Div.style.display = 'flex';
+                        primary_Div.style.flexDirection = 'row';
+                    }
+
+                    // Table
+                    const primaryTableInputs_Table = DCE('table');
+                    primary_Div.appendChild(primaryTableInputs_Table);
+
+                    primaryTableInputs_Table.innerHTML = `
+                        <tr>
+                            <th colspan="3"${withCss ? ' style="text-align: left"' : ''}>
+                                Primaires
+                            </th>
+                        </tr>
+                    `;
+
+                    for(const p of ['r', 'g', 'b', 'w']) {
+                        const tr = DCE('tr');
+                        primaryTableInputs_Table.appendChild(tr);
+                        const th = DCE('th');
+                        tr.appendChild(th);
+                        th.innerText = p==='r'?'rouge':p==='g'?'vert':p==='b'?'bleu':'point blanc';
+                        if(withCss) {
+                            th.style.textAlign = 'left';
+                            th.style.paddingRight = '10px';
+                        }
+                        for(const xy of ['x', 'y']) {
+                            const td = DCE('td');
+                            tr.appendChild(td);
+                            td.innerHTML = xy + ' : ';
+                            if(withCss) {
+                                td.style.padding = '0px 10px';
+                            }
+                            const P = UI.inputs.primaries;
+                            P[p][xy] = DCE('input');
+                            td.appendChild(P[p][xy])
+                            if(withCss) {
+                                P[p][xy].style.fontFamily = 'Courier New';
+                                P[p][xy].style.fontWeight = 'bold';
+                                P[p][xy].style.width = '100px';
+                            }
+                            P[p][xy].type = 'number';
+                            P[p][xy].step = 0.01;
+                            if(withCss) {
+                                P[p][xy].style.color = '#ddd';
+                                P[p][xy].style.backgroundColor = '#222';
+                                P[p][xy].style.border = '1px solid #444'
+                            }
+                        }
+                    }
+
+                    // reset primaries
+                    const resetPrimaries_Div = DCE('div');
+                    primary_Div.appendChild(resetPrimaries_Div);
+                    if(withCss) {
+                        primary_Div.style.display = 'flex';
+                        primary_Div.style.flexDirection = 'row';
+                        primary_Div.style.alignItems = 'end';
+                    }
+
+                    UI.inputs.resetPrimaries = DCE('button');
+                    resetPrimaries_Div.appendChild(UI.inputs.resetPrimaries);
+                    UI.inputs.resetPrimaries.innerText = 'Réinitialiser les primaires';
+
+                    function createSelector(title, container, keysVals) {
+                        const selector = DCE('span');
+                        container.appendChild(selector);
+                        if(withCss) {
+                            selector.style.display = 'flex';
+                            selector.style.flexDirection = 'column';
+                        }
+
+                        const titleElm = DCE('span');
+                        selector.appendChild(titleElm);
+                        titleElm.innerText = title;
+                        if(withCss)
+                            titleElm.style.fontSize = 'small';
+
+                        container.appendChild(DCE('br'));
+
+                        const sel = DCE('select');
+                        selector.appendChild(sel);
+                        for(const kv of keysVals) {
+                            const option = DCE('option');
+                            sel.appendChild(option);
+                            option.innerText = kv[0];
+                            option.value = kv[1];
+                        }
+                        return sel;
+                    }
+
+                    UI.inputs.primariesSelector =
+                        createSelector(
+                            'espace',
+                            resetPrimaries_Div,
+                            CC.getGamutKeys().map(k => [k,k])
+                        );
+                    UI.inputs.primariesSelector.value = 'BT709';
+
+
+                    //========//========//========//========//========//========
+                    // PIPELINE (GAMMA GAMUT)
+                    //========//========//========//========//========//========
+
+                    const pipeLine_Div = DCE('span');
+                    htmlContainer.appendChild(pipeLine_Div);
+                    if(withCss) {
+                        pipeLine_Div.style.display = 'flex';
+                        pipeLine_Div.style.flexDirection = 'row';
+                        pipeLine_Div.style.gap = '5px';
+                        pipeLine_Div.style.border = '1px solid #444';
+                        pipeLine_Div.style.padding = '10px';
+                    }
+
+                    // source gamma
+                    UI.inputs.colorSpace.gamma.src =
+                        createSelector(
+                            'gamma source',
+                            pipeLine_Div,
+                            CC.getGammaKeys().map(k => [k,k])
+                        );
+                    UI.inputs.colorSpace.gamma.src.value = 'sRGB';
+
+                    // source gamut
+                    UI.inputs.colorSpace.gamut.src =
+                        createSelector(
+                            'gamut source',
+                            pipeLine_Div,
+                            [customGamutKey,...CC.getGamutKeys()].map(k => [k,k])
+                        );
+                    UI.inputs.colorSpace.gamut.src.value = 'BT709';
+
+                    // dest gamut
+                    UI.inputs.colorSpace.gamut.dest =
+                        createSelector(
+                            'gamut destination',
+                            pipeLine_Div,
+                            [customGamutKey,...CC.getGamutKeys()].map(k => [k,k])
+                        );
+                    UI.inputs.colorSpace.gamut.dest.value = customGamutKey;
+
+                    // dest gamma
+                    UI.inputs.colorSpace.gamma.dest =
+                        createSelector(
+                            'gamma destination',
+                            pipeLine_Div,
+                            CC.getGammaKeys().map(k => [k,k])
+                        );
+                    UI.inputs.colorSpace.gamma.dest.value = 'sRGB';
+
+
+
+                    //========//========//========//========//========//========
+                    // Download LUT
+                    //========//========//========//========//========//========
+
+                    const downloadLut_Div = DCE('div');
+                    htmlContainer.appendChild(downloadLut_Div);
+                    if(withCss) {
+                        downloadLut_Div.style.border = '1px solid #444';
+                        downloadLut_Div.style.padding = '10px';
+                        downloadLut_Div.style.display = 'flex';
+                        downloadLut_Div.style.flexDirection = 'row';
+                        downloadLut_Div.style.alignItems = 'center';
+                        downloadLut_Div.style.gap = '20px';
+                    }
+
+                    downloadLut_Div.innerHTML = '<b> LUT </b>';
+
+                    const downloadLutResolution_Sel = createSelector(
+                        'résolution du LUT',
+                        downloadLut_Div,
+                        [
+                            ['17 (bof)',    '17'],
+                            ['65 (bon)',    '65'],
+                            ['255 (lourd)', '255']
+                        ]
+                    );
+                    downloadLutResolution_Sel.value = '65';
+                    
+                    function generateAndDownloadLut3d(size) {
+                        const lineariseKey   = UI.inputs.colorSpace.gamma.src.value;
+                        const unlinearizeKey = UI.inputs.colorSpace.gamma.dest.value;
+
+                        const toXyzKey       = UI.inputs.colorSpace.gamut.src.value;
+                        const toRgbKey       = UI.inputs.colorSpace.gamut.dest.value;
+
+                        const linF   = CC.gamma[lineariseKey].from;
+                        const unlF = CC.gamma[unlinearizeKey].to;
+
+                        const xyzM = CC.gamut[toXyzKey].matrix.from;
+                        const rgbM = CC.gamut[toXyzKey].matrix.to;
+                        const xyzF = (rgb) => CC.matrix.applyMatrix(rgbM, rgb);
+                        const rgbF = (xyz) => CC.matrix.applyMatrix(xyzM, xyz);
+
+                        const lutName = `${lineariseKey} ${toXyzKey} to ${unlinearizeKey} ${toRgbKey}`;
+
+                        let lines = [];
+                        lines.push(`# Gamut Play - arthurbourquin.ch`);
+                        lines.push(`# ${lutName}`);
+                        lines.push(`LUT_3D_SIZE ${size}`);
+                        lines.push(`DOMAIN_MIN 0.0 0.0 0.0`);
+                        lines.push(`DOMAIN_MAX 1.0 1.0 1.0`);
+                        lines.push(``);
+
+                        for(let bi = 0; bi < size; bi++) {
+                            const b = bi / (size - 1);
+                            for(let gi = 0; gi < size; gi++) {
+                                const g = gi / (size - 1);
+                                for(let ri = 0; ri < size; ri++) {
+                                    const r = ri / (size - 1);
+
+                                    const lin = [r,g,b].map(linF);
+                                    const xyz = xyzF(lin);
+                                    const rgb = rgbF(xyz);
+                                    const out = rgb.map(unlF);
+
+                                    const line = out.map(c => c.toFixed(6)).join(' ');
+                                    lines.push(line);
+                                }
+                            }
+                        }
+                        const content = lines.join('\n');
+
+                        const blob = new Blob([content], { type: 'text/plain' });
+                        const url = URL.createObjectURL(blob);
+
+
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `${lutName}_lut3d_${size}.cube`;
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+
+                        URL.revokeObjectURL(url);
+                    }
+
+                    const downloadLut_Btn = DCE('button');
+                    downloadLut_Div.appendChild(downloadLut_Btn);
+                    downloadLut_Btn.innerText = 'Télécharger le LUT';
+                    downloadLut_Btn.onclick = () => {
+                        const size = parseFloat(downloadLutResolution_Sel.value);
+                        generateAndDownloadLut3d(size);
+                    }
+                    
+                    return UI;
+                }
+
+                const UI = await builUi();
+
+
+
+                //====================================================================
+                // Handler : point draggable (diagramme) relié à 2 inputs numériques
+                //====================================================================
+
+                class Handler {
+                    constructor(color, inpX, inpY, ctx) {
+                        this.ctx = ctx;
+                        this.W = ctx.canvas.width;
+                        this.H = ctx.canvas.height;
+                        this.inpX = inpX;
+                        this.inpY = inpY;
+                        this.color = color;
+                        this.radius = Math.floor(this.W / 50);
+                        this.thickness = Math.floor(this.W / 200);
+                    }
+                    getX() {return parseFloat(this.inpX.value);}
+                    getY() {return parseFloat(this.inpY.value);}
+                    getPx() {return Math.floor(this.getX() * (this.W - 1));}
+                    getPy() {return Math.floor((1-this.getY()) * (this.H - 1));}
+
+                    set(x, y) {
+                        this.inpX.value = x;
+                        this.inpY.value = y;
+                    }
+
+                    draw() {
+                        const px = this.getPx()
+                        const py = this.getPy();
+
+                        this.ctx.lineWidth = this.thickness * 2;
+                        this.ctx.strokeStyle = 'black';
+                        this.ctx.beginPath();
+                        this.ctx.arc(px, py, this.radius, 0, Math.PI * 2);
+                        this.ctx.stroke();
+
+                        this.ctx.lineWidth = this.thickness;
+                        this.ctx.strokeStyle = this.color;
+                        this.ctx.beginPath();
+                        this.ctx.arc(px, py, this.radius, 0, Math.PI * 2);
+                        this.ctx.stroke();
+                    }
+
+                    overlap(px, py) {
+                        const hx = this.getPx();
+                        const hy = this.getPy();
+                        const dx = px - hx;
+                        const dy = py - hy;
+                        return dx*dx + dy*dy < this.radius**2;
+                    }
+                }
+
+                //====================================================================
+                // GamutEditor : état de l'éditeur + rendu (diagramme + image)
+                //====================================================================
+
+                class GamutEditor {
+                    constructor(UI, ColorMath) {
+                        this.UI = UI;
+                        this.CC = ColorMath;
+                        this.flag = {
+                            origImage: 1 << 1,
+                            definition: 1 << 2,
+                            gammaSpace: 1 << 3,
+                            gamutSpace: 1 << 4,
+                            customPrimaries: 1 << 5
+                        }
+                    }
+                    async init() {
+                        this.W = 1024;
+                        this.H = 1024;
+
+                        this.editorCvs = this.UI.canvases.gamutEditor;
+                        this.editorCvs.width = 1024;
+                        this.editorCvs.height = 1024;
+                        this.editorCtx = this.editorCvs.getContext('2d');
+
+                        const inp = this.UI.inputs.primaries;
+                        this.pR = new Handler('orangered',   inp.r.x, inp.r.y, this.editorCtx);
+                        this.pG = new Handler('yellowgreen', inp.g.x, inp.g.y, this.editorCtx);
+                        this.pB = new Handler('dodgerblue',  inp.b.x, inp.b.y, this.editorCtx);
+                        this.pW = new Handler('white',       inp.w.x, inp.w.y, this.editorCtx);
+                        this.handlers = [this.pR, this.pG, this.pB, this.pW];
+                        this.dragedHandler = null;
+
+                        const p = this.CC.gamut.BT709.primaries;
+                        this.pR.set(p.r.x, p.r.y);
+                        this.pG.set(p.g.x, p.g.y);
+                        this.pB.set(p.b.x, p.b.y);
+                        this.pW.set(p.w.x, p.w.y);
+                        this.dragedHandler = null;
+
+                        this.XYZ_from_RGB_M = null;
+                        this.RGB_from_XYZ_M = null;
+                        this.updateMatrices();
+
+                        this.drawEditor();
+
+                        this.origImgCvs = this.UI.canvases.origImg;
+
+                        this.srcImageCvs = this.UI.canvases.srcImg;
+                        this.srcImageCtx = this.srcImageCvs.getContext('2d');
+                        this.srcImageImageData = null;
+                        this.srcImageData = null;
+
+                        this.destImageCvs = this.UI.canvases.destImg;
+                        this.destImageCtx = this.destImageCvs.getContext('2d');
+                        this.destImageImageData = null;
+                        this.destImageData = null;
+
+                        await this.drawOrigImageFromUrl('https://www.arthurbourquin.ch/OuaisLesMedias/aras.jpg');
+
+                        this.addEventListeners();
+                    }
+
+                    async addEventListeners() {
+                        // input file
+                        this.UI.inputs.image.file.addEventListener('change', async e => {
+                            const file = e.target.files[0];
+                            if(!file) return;
+                            const url = URL.createObjectURL(file);
+                            await this.drawOrigImageFromUrl(url);
+                            URL.revokeObjectURL(url);
+                        });
+                        // image resolution / definition
+                        this.UI.inputs.image.definitionSelector.addEventListener('change', () => {
+                            this.changeImageDefinition();
+                            this.drawDestImage();
+                        });
+                        // layout
+                        this.UI.inputs.image.layoutSelector.addEventListener('change', e => {
+                            const cvss = [
+                                this.UI.canvases.origImg,
+                                this.UI.canvases.srcImg,
+                                this.UI.canvases.destImg,
+                                this.UI.canvases.gamutEditor
+                            ];
+                            if(e.target.value === 'pile') {
+                                for(const c of cvss) {
+                                    c.style.top    = '0';
+                                    c.style.left   = '0';
+                                    c.style.width  = '100%';
+                                    c.style.height = '100%';
+                                }
+                            } else if(e.target.value === 'grid') {
+                                for(const c of cvss) {
+                                    c.style.width  = '50%';
+                                    c.style.height = '50%';
+                                }
+                                this.UI.canvases.origImg.style.top      = '0';
+                                this.UI.canvases.origImg.style.left     = '0';
+
+                                this.UI.canvases.srcImg.style.top       = '0';
+                                this.UI.canvases.srcImg.style.left      = '50%';
+
+                                this.UI.canvases.destImg.style.top      = '50%';
+                                this.UI.canvases.destImg.style.left     = '0';
+
+                                this.UI.canvases.gamutEditor.style.top  = '50%';
+                                this.UI.canvases.gamutEditor.style.left = '50%';
+                            } else {
+                                console.warn(`unrecognized token ${e.target.value}, should be pile or grid.`);
+                            }
+                        });
+                        // hanldlers
+                        // click on (top one)
+                        this.editorCvs.addEventListener('mousedown', e => {
+                            const pos = this.getPointerPixelPosition(e);
+                            this.dragedHandler = this.handlers.find(handler => 
+                                handler.overlap(pos.px, pos.py)
+                            );
+                        });
+                        // drag
+                        this.editorCvs.addEventListener('mousemove', e => {
+                            if (!this.dragedHandler) return;
+                            const pos = this.getPointerPixelPosition(e);
+                            const W = this.editorCvs.wi
+                            const x = pos.px / (this.W - 1);
+                            const y = 1 - pos.py / (this.H - 1);
+                            this.dragedHandler.set(x, y);
+                            this.updateMatrices();
+                            this.drawEditor();
+
+                            if( CC.hasGamut(UI.inputs.colorSpace.gamut.src.value) ||
+                                CC.hasGamut(UI.inputs.colorSpace.gamut.src.value)   )
+                                this.drawDestImage();
+                        });
+                        // release / out
+                        this.editorCvs.addEventListener('mouseup', () => {
+                            this.dragedHandler = null;
+                        });
+                        this.editorCvs.addEventListener('mouseleave', () => {
+                            this.dragedHandler = null;
+                        });
+                        // input values
+                        for(const h of this.handlers)
+                            for(const inp of [h.inpX, h.inpY])
+                                inp.addEventListener('input', () => {
+                                    this.updateMatrices();
+                                    this.drawEditor();
+
+                                    if( CC.hasGamut(UI.inputs.colorSpace.gamut.src.value) ||
+                                        CC.hasGamut(UI.inputs.colorSpace.gamut.src.value)   )
+                                        this.drawDestImage();
+                                }
+                        );
+
+                        // color space selectors
+                        for(const k of ['src', 'dest']) {
+                            this.UI.inputs.colorSpace.gamma[k].addEventListener('input', () => {
+                                this.drawDestImage();
+                            });
+                            this.UI.inputs.colorSpace.gamut[k].addEventListener('input', () => {
+                                this.drawDestImage();
+                            });
+                        }
+                        // reset primaries
+                        this.UI.inputs.resetPrimaries.onclick = () => {
+                            const gamutKey = UI.inputs.primariesSelector.value;
+                            const p = CC.gamut[gamutKey].primaries;
+                            this.pR.set(p.r.x, p.r.y);
+                            this.pG.set(p.g.x, p.g.y);
+                            this.pB.set(p.b.x, p.b.y);
+                            this.pW.set(p.w.x, p.w.y);
+                            this.updateMatrices();
+                            this.drawEditor();
+
+                            if( CC.hasGamut(UI.inputs.colorSpace.gamut.src.value) ||
+                                CC.hasGamut(UI.inputs.colorSpace.gamut.src.value)   )
+                                this.drawDestImage();
+                        }
+                    }
+
+                    getPointerPixelPosition(e) {
+                        const rect = this.editorCvs.getBoundingClientRect();
+                        const res = {
+                            px: (e.clientX - rect.left) * this.W / rect.width,
+                            py: (e.clientY - rect.top) * this.H / rect.height,
+                        };
+                        return res;
+                    }
+
+                    changeImageDefinition() {
+                        const r = parseFloat(UI.inputs.image.definitionSelector.value);
+                        const W = r <= 1
+                            ? Math.floor(this.origImgCvs.width * r)
+                            : Math.floor(r)
+                        ;
+                        const H = r <= 1
+                            ? Math.floor(this.origImgCvs.height * r)
+                            : Math.floor(r)
+                        ;
+
+                        this.srcImageCvs.width = W;
+                        this.srcImageCvs.height = H;
+                        this.srcImageCtx.drawImage(this.origImgCvs, 0, 0, W, H);
+                        this.srcImageImageData = this.srcImageCtx.getImageData(0, 0, W, H);
+                        this.srcImageData = this.srcImageImageData.data;
+
+                        this.destImageCvs.width = W;
+                        this.destImageCvs.height = H;
+                        this.destImageCtx = this.destImageCvs.getContext('2d');
+                        this.destImageImageData = this.destImageCtx.getImageData(0, 0, W, H);
+                        this.destImageData = this.destImageImageData.data;
+
+                        this.drawDestImage();
+                    }
+
+                    async drawOrigImageFromUrl(url) {
+                        const img = new Image();
+                        img.crossOrigin = 'anonymous';
+                        await new Promise((resolve, reject) => {
+                            img.onload = resolve;
+                            img.onerror = () => reject(`impossible de charger ${url}`);
+                            img.src = url;
+                        });
+
+                        this.origImgCvs.width = img.width;
+                        this.origImgCvs.height = img.height;
+                        const ctx = this.origImgCvs.getContext('2d');
+                        ctx.drawImage(img, 0, 0);
+                        const imageData = ctx.getImageData(0, 0, img.width, img.height);
+                        this.origImgData = imageData.data;
+
+                        this.changeImageDefinition();
+                    }
+
+                    drawEditor() {
+                        this.editorCtx.clearRect(0, 0, this.W, this.H);
+                        const diagonal = (offset, color) => {
+                            this.editorCtx.beginPath();
+                            this.editorCtx.strokeStyle = color;
+                            this.editorCtx.lineWidth = 1;
+                            this.editorCtx.moveTo(offset, 0);
+                            this.editorCtx.lineTo(this.W, this.H - offset);
+                            this.editorCtx.stroke();
+                        };
+                        diagonal(1, 'black');
+                        diagonal(2, 'white');
+                        this.handlers.forEach(p => p.draw());
+                    }
+
+                    updateMatrices() {
+                        const primaries = {
+                            r: {x: this.pR.getX(), y: this.pR.getY()},
+                            g: {x: this.pG.getX(), y: this.pG.getY()},
+                            b: {x: this.pB.getX(), y: this.pB.getY()},
+                            w: {x: this.pW.getX(), y: this.pW.getY()},
+                        };
+                        this.XYZ_from_RGB_M = this.CC.matrix.matrixFromPrimaries(primaries);
+                        this.RGB_from_XYZ_M = this.CC.matrix.getInverse(this.XYZ_from_RGB_M);
+                    }
+
+                    drawDestImage() {
+                        // storage type
+                        const u8Fromf32 = rgb => this.CC.storageType.u8_from_f32_vec(rgb);
+                        const f32FromU8 = rgb => this.CC.storageType.f32_from_u8_vec(rgb);
+
+                        // gamma functions
+                        const srcGammaKey = this.UI.inputs.colorSpace.gamma.src.value;
+                        const linVec = rgb => rgb.map(c => this.CC.gamma[srcGammaKey].from(c));
+
+                        const destGammaKey = this.UI.inputs.colorSpace.gamma.dest.value;
+                        const unlVec = xyz => xyz.map(a => this.CC.gamma[destGammaKey].to(a));
+
+                        // gamut functions
+                        const srcGamutKey = this.UI.inputs.colorSpace.gamut.src.value;
+                        const srcMatrix = this.CC.hasGamut(srcGamutKey)
+                            ? this.CC.gamut[srcGamutKey].matrix.from
+                            : this.XYZ_from_RGB_M;
+                        const XYZ_from_RGB = rgb => this.CC.matrix.applyMatrix(srcMatrix, rgb);
+
+                        const destGamutKey = this.UI.inputs.colorSpace.gamut.dest.value;
+                        const destMatrix = this.CC.hasGamut(destGamutKey)
+                            ? this.CC.gamut[destGamutKey].matrix.to
+                            : this.RGB_from_XYZ_M;
+                        const RGB_from_XYZ = xyz => this.CC.matrix.applyMatrix(destMatrix, xyz);
+
+                        for (let i = 0; i < this.srcImageData.length; i += 4) {
+                            const s_u8_ = [
+                                this.srcImageData[i + 0],
+                                this.srcImageData[i + 1],
+                                this.srcImageData[i + 2]
+                            ];
+                            const s_f32  = f32FromU8(s_u8_);
+
+                            const s_rgb = linVec(s_f32);
+                            const xyz   = XYZ_from_RGB(s_rgb);
+                            const d_rgb = RGB_from_XYZ(xyz);
+                            const d_f32 = unlVec(d_rgb);
+
+                            const d_u8_ = u8Fromf32(d_f32);
+                            this.destImageData[i + 0] = d_u8_[0];
+                            this.destImageData[i + 1] = d_u8_[1];
+                            this.destImageData[i + 2] = d_u8_[2];
+                            this.destImageData[i + 3] = 255;
+                        }
+
+                        this.destImageCtx.putImageData(this.destImageImageData, 0, 0);
+                    }
+
+                    resetPrimariesInputs(primaries) {
+                        this.pR.set(primaries.r.x, primaries.r.y);
+                        this.pG.set(primaries.g.x, primaries.g.y);
+                        this.pB.set(primaries.b.x, primaries.b.y);
+                        this.pW.set(primaries.w.x, primaries.w.y);
+
+                        this.updateMatrices();
+                        this.drawEditor();
+
+                        if( CC.hasGamut(UI.inputs.colorSpace.gamut.src.value) ||
+                            CC.hasGamut(UI.inputs.colorSpace.gamut.dest.value))
+                            this.drawDestImage();
+                    }
+
+                    update(flags) {
+                        const customPrimaires = (flags & this.flag.customPrimaries) !== 0;
+                        const definition = (flags & this.flag.definition) !== 0;
+                        const gamma = (flags & this.flag.gammaSpace) !== 0;
+                        const gamut = (flags & this.flag.gamutSpace) !== 0;
+                        const knownGamut = 
+                            this.CC.hasGamut(UI.inputs.colorSpace.gamut.src.value) &&
+                            this.CC.hasGamut(UI.inputs.colorSpace.gamut.dest.value);
+
+                        if(customPrimaires) {
+                            this.updateMatrices();
+
+                        }
+
+                        if(definition)
+                            this.changeImageDefinition();
+
+                        if(gamma || gamut) // need to be more specific
+                            this.drawDestImage();
+
+                        if(gamut)
+                            this.drawEditor();
+                    }
+                }
+
+                const editor = new GamutEditor(UI, CC);
+                await editor.init();
+
+                // debug
+                UI.inputs.image.layoutSelector.value = 'grid';
+                UI.inputs.image.layoutSelector.dispatchEvent(new Event('change'));
+            }
+
+            GAMMUTPLAY(
+                document.getElementById('gammutPlayContainer'),
+                new ColorMath()
+            );
+
+
+
+            //========//========//========//========//========//========
+            // DEBUG
+            //========//========//========//========//========//========
+
+            const fv = v => v.toFixed(4);
+            function faa(aa) {
+                let str = '\n';
+                for(const a of aa)
+                    str += '[' + a.map(fv).join(', ') + ']\n';
+                return str;
+            }
+            function fm(M) {
+                return faa(M);
+            }
+            function fp(p) {
+                p = Object.values(p).map(xy => Object.values(xy));
+                return faa(p);
+            }
+
+            const rd = () => Math.random();
+            const newMatrix = () => [0,0,0].map(row => [0,0,0].map(v => Math.random()));
+            const newPrimaries = () => {return {r:{x:rd(),y:rd()},g:{x:rd(),y:rd()},b:{x:rd(),y:rd()},w:{x:rd(),y:rd()}};}
+            function compareMatrices(M1, M2) {
+                let error = 0;
+                for(let i=0;i<3;i++)
+                    for(let j=0;j<3;j++)
+                        error += Math.abs(M1[i][j] - M2[i][j]);
+                return error;
+            }
+            function comparePrimaries(p1, p2) {
+                let error = 0;
+                for(const p of ['r','g','b','w'])
+                    for(const c of ['x','y'])
+                        error += Math.abs(p1[p][c] - p2[p][c]);
+                return error;
+            }
+            function compareVector(v1, v2) {
+                let error = 0;
+                for(let i = 0; i < v1.length; i++)
+                    error += Math.abs(v1[i] - v2[i]);
+                return error;
+            }
+            function test(comparaisons=100) {
+                const CC = new ColorMath();
+                let z = null;
+                let error = 0;
+                const rd = () => Math.random();
+                for(let i = 0; i < comparaisons; i++) {
+                    const M = newMatrix();
+                    const p1 = CC.matrix.primariesFromMatrix(M, true);
+                    const p2 = CC.matrix.primariesFromMatrix(M, true);
+                    error += comparePrimaries(p1, p2);
+                }
+                return error / comparaisons;
+            }
+
+
+
+
+        </script>
+    </body>
+</html>

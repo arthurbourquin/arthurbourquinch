@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Math - Séries</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <link rel="stylesheet" href="Math.css">
+
+</head>
+
+<body>
+
+    <section id="series">
+        <h2>Suites et Séries</h2>
+        <h3>Sommes</h3>
+        <table>
+            <tr>
+                <th></th>
+                <th colspan="2">\[ k \ge 1 \quad a_0 \in \mathbb{R} \]</th>
+                <th colspan="2"> \[ S(n) = \]</th>
+            </tr>
+            <tr>
+                <th></th>
+                <th>formule<br>récursive</th>
+                <th>formule<br>directe</th>
+                <th>\[ \sum_{k=i}^{n} (a_k) \]</th>
+                <th>\[ \sum_{k=i}^{\infin} (a_k) \]</th>
+            </tr>
+            <tr>
+                <th>arithmétique</th>
+                <td>
+                    \[ a_k = a_{k - 1} + r \]
+                </td>
+                <td>
+                    \[ a_k = a_0 + r \cdot k \]
+                </td>
+                <td>
+                    \[ \begin{aligned}
+                    nbt \cdot \frac{p + d}{2}
+                    \end{aligned} \]
+                </td>
+                <td></td>
+            </tr>
+            <tr>
+                <th>géométrique</th>
+                <td>
+                    \[ a_k = a_{k - 1} \cdot r \]
+                </td>
+                <td>
+                    \[ a_k = a_0 \cdot r^k \\[1em] \]
+                </td>
+                <td>
+                    \[
+                    \frac{p - d \cdot r}{1 - r} \\[1em]
+                    \]
+                </td>
+                <td>
+                    \[ \frac{a_0}{1 - r} \]
+                </td>
+            </tr>
+        </table>
+
+        <h3>Quelques</h3>
+        <div class="memoCard">
+            \[ \begin{aligned}
+            & \sum_{k=1}^{} = 1,~ 3,~ 6,~ 10,~ 15, ... \\
+            & \prod_{k=1}^{} = 1,~ 2,~ 6,~ 24,~ 120, ...
+            \end{aligned} \]
+        </div>
+
+        <h3>Égalités</h3>
+        <table>
+            <tr>
+                <th>\[ \bigoplus \]</th>
+                <th>\[ \sum \]</th>
+                <th>\[ \prod \]</th>
+            </tr>
+            <tr>
+                <td colspan="3" style="height: 4px; padding: 0px;"></td>
+            </tr>
+            <tr>
+                <td>
+                    \[ \bigoplus_{k=1}^n (c) \]
+                </td>
+                <td>
+                    \[ n c \]
+                </td>
+                <td>
+                    \[ c^n \]
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    \[ \bigoplus_{k=1}^n (k) \]
+                </td>
+                <td>
+                    \[ \frac{n (n + 1)}{2} \]
+                </td>
+                <td>
+                    \[ n! \]
+                </td>
+            </tr>
+            </tr>
+            <tr>
+                <td>
+                    \[ \bigoplus_{k=1}^n (a_k \cdot c) \]
+                </td>
+                <td>
+                    \[ c \cdot \sum_{k=1}^n (a_k) \]
+                </td>
+                <td>
+                    \[ c^n \cdot \prod_{k=1}^n (a_k) \]
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                    \[
+                    \bigoplus_{k=i}^n \bigoplus_{l=j}^m (a_k \cdot b_l) = \bigoplus_{k=i}^n (a_k) \cdot
+                    \bigoplus_{l=j}^m (b_l) \\[1em]
+                    \]
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                    \[ \begin{aligned}
+                    \bigoplus_{k=i}^n (a_k \oplus b_k)
+                    \quad = \quad
+                    \bigoplus_{k=i}^n (a_k) ~ \oplus ~ \bigoplus_{k=i}^n (b_k)
+                    \end{aligned} \]
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                    \[ \begin{aligned}
+                    \orange{\bigoplus_{k=i}^n} \blue{\bigotimes_{l=j}^m} (a_{\orange{i} \blue{j}})
+                    \quad = \quad
+                    \blue{\bigotimes_{l=j}^m} \orange{\bigoplus_{k=i}^n} (a_{\orange{i} \blue{j}})
+                    \end{aligned} \]
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                    \[ \begin{aligned}
+                    & \bigoplus_{i = 1}^n \bigoplus_{\orange{j = i}}^n (a_{ij})
+                    \quad = \quad
+                    \bigoplus_{j = 1}^n \bigoplus_{i = 1}^\orange{j} (a_{ij})
+                    \end{aligned} \]
+                </td>
+            </tr>
+        </table>
+        <h3>Parallèles ou autres notations non conventionnelles</h3>
+        <div class="row">
+            <div class="memoCard">
+                <div class="latex">
+                    \[ \begin{aligned}
+                    & \sum_{i \in I}^n \sum_{j = F(i)}^n (a_{ij})
+                    \end{aligned} \]
+                </div>
+            </div>
+            <div class="memoCard">
+                <div class="latex">
+                    \[ \begin{aligned}
+                    & f : && \mathbb{N} && \rightarrow && \mathbb{R} \\[1em]
+                    & && i && \mapsto && a_i
+                    \end{aligned} \]
+                </div>
+            </div>
+        </div>
+        </div>
+    </section>
+
+</body>
+
+</html>

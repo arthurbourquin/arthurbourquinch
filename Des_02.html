@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <title>Dés</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #222;
+            color: #ddd;
+            font-family: 'Roboto Slab', serif;
+            font-weight: 300;
+            text-align: center;
+        }
+
+        b {
+            font-weight: 900;
+        }
+
+        h1 {
+            font-family: Roboto Slab;
+            font-size: 40px;
+        }
+
+        input {
+            font-size: 20px;
+            font-family: Roboto Slab;
+            font-weight: 600;
+            color: #ddd;
+            background-color: #222;
+            border: 1px solid #ddd;
+            border-radius: 15px;
+            padding: 10px;
+            text-align: center;
+            width: 40px;
+        }
+
+        #divDesDes,
+        #divDesDesDeCouleurs {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        #divDesResultatsDesDes,
+        #divDesResultatsDesDesDeCouleurs,
+        #divDesPossibilitesDesDes,
+        #divDesPossibilitesDesDesDeCouleurs {
+            display: flex;
+            flex-wrap: wrap;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .desDeCouleurs,
+        .des {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+        }
+
+        .des,
+        .possibiliteDesDes {
+            font-size: 20px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #222;
+            background-color: #ddd;
+        }
+
+        .possibiliteDesDes,
+        .possibiliteDesDesDeCouleurs {
+            width: 20px;
+            height: 20px;
+            border-radius: 5px;
+        }
+
+        .possibiliteDesDes {
+            font-size: 12px;
+            color: #222;
+            background-color: #ddd;
+        }
+    </style>
+</head>
+
+<body>
+    <div>
+
+        <div id="divDesDes">
+            <div id="specificationsDesDes">
+                <input id="inputNombreDeDes" type="number" value="2">
+                <span>Dé(s) de</span>
+                <input id="inputNombreDeFaces" type="number" value="6">
+                <span>Faces</span>
+            </div>
+            <div id="divDesPossibilitesDesDes"></div>
+            <button id="buttonDes" onclick="jetDesDes()">jeter les dés</button>
+            <div id="divDesResultatsDesDes"></div>
+        </div>
+
+        <div id="divDesDesDeCouleurs">
+            <div id="specificationsDesDesDeCouleurs">
+                <input id="inputNombreDeDesDeCouleurs" type="number" value="2">
+                <span>Dé(s) de</span>
+                <input id="inputNombreDeFacesDesDesDeCouleurs" type="number" value="6">
+                <span>Faces</span>
+            </div>
+            <div id="divDesPossibilitesDesDesDeCouleurs"></div>
+            <button id="buttonDesDeCouleurs" onclick="jetDeDesDeCouleurs()">jeter les dés de couleurs</button>
+            <div id="divDesResultatsDesDesDeCouleurs"></div>
+        </div>
+
+    </div>
+    <script>
+        const couleurs = ["#d32", "#691", "#06e", "#f38", "#ea0", "#3bd", "#f89", "#853", "#e61", "#a6c"];
+
+        function jetDesDes() {
+
+            let nombreDeDes = parseInt(document.getElementById("inputNombreDeDes").value);
+            let nombreDeFaces = parseInt(document.getElementById("inputNombreDeFaces").value);
+            let divDesDes = document.getElementById("divDesResultatsDesDes");
+            divDesDes.innerHTML = "";
+            let divDesPossibilitesDesDes = document.getElementById("divDesPossibilitesDesDes");
+            divDesPossibilitesDesDes.innerHTML = "";
+
+            for (let i = 0; i < nombreDeFaces; ++i) {
+                let resultat = document.createElement("div");
+                resultat.className = "possibiliteDesDes";
+                resultat.innerText = i + 1;
+                divDesPossibilitesDesDes.appendChild(resultat);
+            }
+
+            for (let i = 1; i <= nombreDeDes; i++) {
+                let r = Math.floor(Math.random() * nombreDeFaces + 1);
+                let divResultat = document.createElement("div");
+                divResultat.innerText = r;
+                divResultat.className = "des";
+                document.getElementById("divDesResultatsDesDes").appendChild(divResultat);
+            }
+
+            const parentDiv = document.getElementById("divDesResultatsDesDes");
+            const childDiv = parentDiv.querySelectorAll("div");
+            const interval = setInterval(() => {
+                childDiv.forEach(child => {
+                    const translateX = (Math.random() - 0.5) * 20;
+                    const translateY = (Math.random() - 0.5) * 20;
+                    const rotate = Math.random() * 360;
+                    child.style.transform = `translate(${translateX}px, ${translateY}px) rotate(${rotate}deg)`;
+
+                });
+            }, 50);
+
+            // Stop the animation after 1 second
+            setTimeout(() => {
+                // Reset the transform for all dice
+                childDiv.forEach(child => {
+                    child.style.transform = "none";
+                });
+                clearInterval(interval);
+            }, 500);
+
+        }
+
+        function jetDeDesDeCouleurs() {
+            anmationDesDeCouleurs();
+            donnerUneValeurAleatoireAuxDesDeCouleurs();
+        }
+
+        function anmationDesDeCouleurs() {
+            const interval = setInterval(() => {
+                document.getElementById("divDesResultatsDesDesDeCouleurs").style.transform =
+                    `translate(${(Math.random() - 0.5) * 20}px, ${(Math.random() - 0.5) * 20}px)`;
+            }, 50);
+
+            // Stop the animation after 1 second
+            setTimeout(() => {
+                clearInterval(interval);
+            }, 500);
+        }
+
+        function donnerUneValeurAleatoireAuxDesDeCouleurs() {
+            let nombreDeDes = parseInt(document.getElementById("inputNombreDeDesDeCouleurs").value);
+            let nombreDeFaces = parseInt(document.getElementById("inputNombreDeFacesDesDesDeCouleurs").value);
+            let divDesDeCouleur = document.getElementById("divDesResultatsDesDesDeCouleurs");
+            divDesDeCouleur.innerHTML = "";
+            let divDesPossibilitesDesDesDeCouleurs = document.getElementById("divDesPossibilitesDesDesDeCouleurs");
+            divDesPossibilitesDesDesDeCouleurs.innerHTML = "";
+
+            for (let i = 0; i < nombreDeFaces; ++i) {
+                let resultat = document.createElement("div");
+                resultat.className = "possibiliteDesDesDeCouleurs";
+                resultat.style.backgroundColor = couleurs[i];
+                divDesPossibilitesDesDesDeCouleurs.appendChild(resultat);
+            }
+
+            for (let i = 0; i < nombreDeDes; ++i) {
+                let r = Math.floor(Math.random() * nombreDeFaces);
+                let resultat = document.createElement("div");
+                resultat.className = "desDeCouleurs";
+                resultat.style.backgroundColor = couleurs[r];
+                divDesDeCouleur.appendChild(resultat);
+            }
+        }
+
+        jetDesDes();
+        jetDeDesDeCouleurs();
+    </script>
+</body>
+
+
+</html>

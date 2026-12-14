@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<meta charset="UTF-8">
+
+<head>
+    <title>Réflexions</title>
+    <style>
+        :root {
+            --var-color1: rgb(242, 213, 162);
+            --var-color2: rgb(51, 65, 65);
+            --var-color3: white;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: Arial;
+            color: var(--var-color1);
+            background-color: var(--var-color2);
+            padding: 0;
+            margin: 0;
+        }
+
+        section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-around;
+            height: 99vh;
+        }
+
+        h1 {
+            font-size: 24px;
+            text-align: center;
+        }
+
+        #quotesDiv {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 100px;
+            max-width: 432px;
+        }
+
+        #oldQuotes {
+            display: none;
+            color: grey;
+        }
+
+        .note {
+        }
+
+        .quote {
+            line-height: 1.3em;
+            letter-spacing: 0.05em;
+            font-size: 18px;
+            text-indent: 10px;
+        }
+
+        .quoteSource,
+        .quoteSourceBis,
+        .quoteCategory {
+            font-size: 12px;
+            font-style: italic;
+            line-height: 1.2em;
+            text-align: right;
+            opacity: 0.3;
+        }
+
+        button {
+            height: 35px;
+            font-size: 14px;
+            font-weight: bold;
+            border: 0px;
+            border-radius: 7px;
+            color: var(--var-color2);
+            background-color: var(--var-color1);
+            padding: 0 30px;
+        }
+
+        #menuButton {
+            width: 30px;
+            height: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0; }
+        #menuButton span {
+            width: 100%;
+            height: 3px;
+            background-color: var(--var-color1); }
+        #menuButton:hover span {
+            background-color: var(--var-color3); }
+
+        #optionsDiv {
+            padding: 20px;
+            display: inline;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <section>
+        <div>
+            <h1>Réflexions</h1>
+            <button onclick="displayer.display(3)">Trois au hasard</button>
+        </div>
+        <div id="quotesDiv"></div>
+        <div></div>
+    </section>
+
+    <script>
+
+        const cat = {
+            brainFuck: "casse-tête, aphorisme, koan, paradoxe",
+            maxime: "maxime, morale, perspective atypique",
+            populaire: "populaire, proverbe détourné",
+            other: "autre",
+        };
+
+        const ArthurQuotes = [
+            {
+                phrase: "Le néant n\'existe pas.",
+                categorie: cat.brainFuck, credit: 5
+            },{
+                phrase: "L'âge nous apprend à documenter les échecs des autres, tout en contextualisant les nôtres.",
+                categorie: cat.maxime, credit: 5,
+            },{
+                phrase: 
+                    "Si l'univers n'existait pas, il n'y aurait rien pour le constater, " + 
+                    "donc il ne pourrait pas ne pas exister.",
+                categorie: cat.brainFuck, credit: 5, sourceBis: "Mon père"
+            },{
+                phrase:
+                    "Dans une hiérarchie, avec le temps, " + 
+                    "tout poste sera occupé par un employé incapable d'en assumer la responsabilité.",
+                categorie: cat.maxime, credit: 6, source: "Laurence J. Peter, Raymond Hull, c.f. \"Principe de Peter\""
+            },{
+                phrase: "Ne pas vouloir n'est pas vouloir ne pas.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: 
+                    "Donner, c'est aussi une manière prendre de la place chez l'autre.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: "Il n'y a pas de chemins vers le bonheur mais il y a du bonheur au bord des chemins.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: "Le bonheur n'a pas la misère comme compagne.",
+                categorie: cat.maxime, credit: 2,
+            },{
+                phrase: "On réussit grâce au maître ou malgré lui.",
+                categorie: cat.maxime, credit: 5,
+            },{
+                phrase: "C'est idiot de se comparer et c'est naïf de croire qu'on peut ne pas le faire.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase:
+                    "Si vous prenez comme exemple des gens capables de ne pas se comparer, " + 
+                    "alors vous faites l'inverse de ce que vous souhaitez accomplir.",
+                categorie: cat.maxime, credit: 5,
+            },{
+                phrase:
+                    "\"Amour\", \"art\" et \"égo\" sont aux définitions ce qu'est le scotch à la construction ; " + 
+                    "au mieux ça tient un moment.",
+                categorie: cat.maxime, credit: 5,
+            },{
+                phrase: "Se croire humble et en être fier.",
+                categorie: cat.brainFuck, credit: 5,
+            },{
+                phrase: "Un compromis c'est parfois un truc con promis.",
+                categorie: cat.populaire, credit: 2,
+            },{
+                phrase: "Qui est capable de se tromper est capable de tromper les autres.",
+                categorie: cat.maxime, credit: 5,
+            },{
+                phrase: "On n'aime pas les zones grises car elles nous obligent à faire des choix arbitraires conscients.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: 
+                    "La brute cogne et pose les questions ensuite, " + 
+                    "le suisse paie et pose les questions ensuite.",
+                categorie: cat.populaire, credit: 3,
+            },{
+                phrase: 
+                    "L'être humain est défini par ses limites. " + 
+                    "Modifier ces limites est une menace directe à son identité.",
+                categorie: cat.maxime, credit: 3,
+            },{
+                phrase: "Où est 1 + 1 = 2 ?",
+                categorie: cat.brainFuck, credit: 5,
+            },{
+                phrase: "M'aimes-tu, même quand tu ne penses pas à moi ?",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: "Parfois ça ne passe ni ne casse, ça plie.",
+                categorie: cat.maxime, credit: 3,
+            },{
+                phrase: "Se penser incapable de faire du mal relève plus du manque d'imagination que de la vertu.",
+                categorie: cat.maxime, credit: 5,
+            },{
+                phrase: "Quelqu'un qui souffre est moins gêné par la souffrance des autres.",
+                categorie: cat.maxime, credit: 5,
+            },{
+                phrase: "L'être humain peut développer une addiction à l'existence.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: "Êtes-vous certain de douter ?",
+                categorie: cat.brainFuck, credit: 6,
+            },{
+                phrase: "L'intelligence n'est pas le propre de l'homme.",
+                categorie: cat.maxime, credit: 5,
+            },{
+                phrase: "Te montrer l'étendue de ton ignorance peut t'amener à l'humilité mais aussi être une simple humiliation.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: "On n'a pas de jambes pour marcher, on a des jambes et on marche.",
+                categorie: cat.brainFuck, credit: 5,
+            },{
+                phrase: 
+                    "Lors d'un échange, il faut toujours donner un peu plus à l'autre, " + 
+                    "non pas pour qu'il en jouisse, mais parce qu'elle sera prise par le Diable.\n" + 
+                    "Si vous parvenez à vous affranchir de la part du Diable, alors vous devenez le Diable.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: "J'ai quitté l'école assez tôt pour éviter d'être dégoûté d'apprendre.",
+                categorie: cat.populaire, credit: 4,
+            },{
+                phrase: "Nous avons généralement les défauts de nos qualités, qu'on appelle simplement caractère",
+                categorie: cat.maxime, credit: 3,
+            },{
+                phrase: "On est tous des manipulateurs et les plus dangereux sont celles et ceux qui n'en sont pas conscient-e-s.",
+                categorie: cat.maxime, credit: 5,
+            },{
+                phrase: "La méditation permet parfois de simplement prendre conscience d'un inconfort insoupçonné causant une mauvaise humeur tenace.",
+                categorie: cat.maxime, credit: 2,
+            },{
+                phrase: 
+                    "On est plus performant avec deux mains, deux jambes, deux yeux, etc.\n" + 
+                    "C'est pour ça qu'on a tout par paire. Sauf le cerveau. Encore qu'alleux...",
+                categorie: cat.brainFuck, credit: 4,
+            },{
+                phrase: "Tant de détresses ont été causées par l'ignorance et l'incompréhension des questions sexuelles.",
+                categorie: cat.other, credit: 2, source: "Leto II, Dune 5. L'Empereur-Dieu de Dune"
+            },{
+                phrase:
+                    "Si la liberté c'est d'aller selon le gré de ses envies, " + 
+                    "alors la liberté c'est être prisonnier du gré de ses envies.",
+                categorie: cat.brainFuck, credit: 5,
+            },{
+                phrase: "Être contraint, c'est être libéré du choix.",
+                categorie: cat.brainFuck, credit: 5,
+            },{
+                phrase: "Être sûr de la victoire nous affaiblit, être sûr de la défaite aussi ; il faut douter pour combattre au mieux.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: "J'ai toujours pensé qu'il n'y a que les imbéciles qui ne changent jamais d'avis.",
+                categorie: cat.brainFuck, credit: 5,
+            },{
+                phrase: "La démocratie c'est la dictature de la majorité.",
+                categorie: cat.maxime, credit: 5,
+                source: "mon parrain",
+            },{
+                phrase: "La démocratie est le pire des systèmes, à l'exception de tous les autres.",
+                categorie: cat.maxime, credit: 5,
+                source: "Winston Churchill"
+            },{
+                phrase: "Avec l'âge, j'ai arrêté de dire des conneries, mais pas de les penser.",
+                categorie: cat.populaire, credit: 4,
+            },{
+                phrase: "Les autres ne doivent pas nécessairement vivre ce que j'ai vécu pour comprendre ce que j'ai compris.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: "Les êtres humains font inconsciemment la promotion de leurs croyances.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: "Savoir comment mourir peut amener à savoir comment vivre.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: "Battez-vous pour vos rêves, mais surtout, assurez-vous que ce sont bien vos rêves à vous.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: 
+                    "Certaines personnes vous proposeront de mettre votre égo de côté, pour votre bien, " + 
+                    "mais, parfois, c'est seulement pour mettre le leur à la place.",
+                categorie: cat.maxime, credit: 5,
+            },{
+                phrase: 
+                    "Construire et détruire ont en commun qu'on peut se représenter la finalité.\n" + 
+                    "La recherche est l'acte créateur opposé, qui ressemble au chaos et qui nous plonge dans l'incertitude.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase:
+                    "La naissance nous fait ignard,\n" +
+                    "L'enfance nous fait savoir,\n" +
+                    "La jeunesse nous fait savoir qu'on sait,\n" +
+                    "La maturité nous faire douter qu'on sait,\n " +
+                    "La sagesse nous fait douter même du doute," +
+                    "Finalement la sénilité nous fait tout oublier.",
+                categorie: cat.maxime, credit: 5,
+            },{
+                phrase: "La fonction du cerveau est de donner du sens et l'en empêcher est très difficile.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: "Tout existe, sauf les paradoxes (et encore...).",
+                categorie: cat.brainFuck, credit: 4,
+            },{
+                phrase: "Personne ne mérite de mourir\nPersonne ne mérite de vivre.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: "Un vendeur bon n'est pas un bon vendeur.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: "Nous sommes des machines programmées – entre autres – à croire que nous n'en sommes pas.",
+                categorie: cat.brainFuck, credit: 5,
+            },{
+                phrase: "On ne peut complimenter sans induire une critique ailleurs.",
+                categorie: cat.maxime, credit: 5,
+            },{
+                phrase: "la discrimination est la base du discernement et la base de la construction du réel.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: "La jouissance d'un objet ne dépend pas nécessairement de sa possession.",
+                categorie: cat.maxime, credit: 5,
+            },{
+                phrase: 
+                    "La poule donne l'oeuf, l'oeuf donne la poule, et pourtant l'inverse n'est pas vrai.\n" + 
+                    "C'est le sens de la vie.",
+                categorie: cat.brainFuck, credit: 5,
+            },{
+                phrase: 
+                    "L'ego nous pousse à vouloir être meilleur que les autres. " + 
+                    "On peut le retourner contre lui-même et devenir meilleur que soi. " + 
+                    "Dans les faits ça ne change pas grand chose.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: "Du moche rare se vend plus cher que du beau abondant.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: "Ce qui est simple a d'abord été compliqué.",
+                categorie: cat.maxime, credit: 5,
+                sourceBis: "Entendu dans une vidéo de Matthieu Misiraca",
+            },{
+                phrase: 
+                    "Ce qui est simple est faux, ce qui est compliqué est inutilisable.\n",
+                categorie: cat.maxime, credit: 5,
+                sourceBis: "Albert Einstein",
+            },{
+                phrase: "Le grand amour c'est quand l'autre veut ce qu'on a justement envie de lui donner. (C'est rare.)",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: "Les riches ne sont pas ceux qui ont l'argent mais ceux qui le dépensent.",
+                categorie: cat.maxime, credit: 5,
+                source: "Bernard Tapie",
+            },{
+                phrase: "Au pays des aveugles, les borgnes sont tantôt rois, tantôt pris pour des fous.",
+                categorie: cat.populaire, credit: 4,
+            },{
+                phrase: 
+                    "La société, par le biais de la morale, tente de nous convaincre qu'il est possible d'être heureux en tant qu'esclave." + 
+                    "Et c'est parfois vrai.",
+                categorie: cat.maxime, credit: 3,
+            },{
+                phrase: "Avoir des croyances est une croyance.",
+                categorie: cat.brainFuck, credit: 5,
+            },{
+                phrase: "Penser que le problème vient de soi peut être un signe d'égocentrisme.",
+                categorie: cat.maxime, credit: 5,
+            },{
+                phrase: "Reconnaître un sentiment de satisfaction à avoir une croyance, c'est le premier pas pour s'en débarrasser.",
+                categorie: cat.maxime, credit: 5,
+            },{
+                phrase: "La spéculation pure, c'est du racket légal.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: "Sous-estimer un ami, c'est comme de ne manger que la moitié d'un bon repas.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: 
+                    "Donnez aux gens ce dont ils ont envie et vous aurez une société de consommation. " + 
+                    "Donnez aux gens ce dont ils ont besoin et vous aurez une société totalitaire.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: "Ça peut faire peur de préférer la version virtuelle d'une chose réelle.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: "On fait des théories quand on est stressé, ça nous rassure. Je suis sûrement très stressé.",
+                categorie: cat.populaire, credit: 4,
+            },{
+                phrase: "Si l'objet de l'illusion est virtuel, l'illusion, elle, est bien réelle.",
+                categorie: cat.maxime, credit: 5,
+            },{
+                phrase: 
+                    "La personne tolérante doit-elle tolérer l'intolérance ? " + 
+                    "La personne libre peut-elle s'en libérer ?",
+                categorie: cat.brainFuck, credit: 4,
+            },{
+                phrase: 
+                    "Si on se culpabilise parfois pour de mauvaises raisons, " +
+                    "on se déculpabilise parfois pour de mauvaises raisons aussi.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase: "Ne pas vouloir n'est vouloir ne pas.",
+                categorie: cat.brainFuck, credit: 4
+            },{
+                phrase: "L'optimiste bien informé passe souvent pour un pessimiste.",
+                categorie: cat.maxime, credit: 5,
+            },{
+                phrase: "Sois spontanné !",
+                categorie: cat.brainFuck, credit: 5,
+                source: "Pierre Dutoit"
+            },{
+                phrase: "Si on a une opinion, c'est qu'elle nous a eu.",
+                categorie: cat.brainFuck, credit: 5,
+            },{
+                phrase: "Ne pensez pas à une banane.",
+                categorie: cat.brainFuck, credit: 5,
+            },{
+                phrase: "Maitriser son désir n'est pas l'ignorer mais l'assumer.",
+                categorie: cat.maxime, credit: 5,
+            },{
+                phrase: "Un manchot ne sachant pas lacer ses chaussures n'est pas nécessairement stupide.",
+                categorie: cat.maxime, credit: 4
+            },{
+                phrase: "Une maladie que tout le monde contracte n'est plus une maladie.",
+                categorie: cat.maxime, credit: 4
+            },{
+                phrase: 
+                    "La jalousie dans le couple est comme l'appât du gain dans le capitalisme, " + 
+                    "ce sont des défauts bien pratiques, et tant pis pour les esprits sains.",
+                categorie: cat.maxime, credit: 5
+            },{
+                phrase: "Est petit celui qui ne se rappelle pas l'avoir été.",
+                categorie: cat.maxime, credit: 4
+            },{
+                phrase: "Il n'y a rien de plus vrai et de plus authentique que l'expérience vécue, mais aussi rien de plus biaisé.",
+                categorie: cat.maxime, credit: 4
+            },{
+                phrase: "L'avarice et l'ambition sont plus mécontentes de ce qu'elles n'ont pas qu'elles ne sont satisfaites de ce qu'elles possèdent.",
+                categorie: cat.maxime, credit: 5, source: "Fénelon",
+            },{
+                phrase: "Nous souhaitons la vérité, et ne trouvons en nous qu'incertitude.",
+                categorie: cat.maxime, credit: 4,
+                source: "Blaise Pascal"
+            },{
+                phrase: "Ce n'est pas malhonnête que de croire qu'on ne l'est pas, alors prudence.",
+                categorie: cat.brainFuck, credit: 3,
+            },{
+                phrase:
+                    "À un artiste de rue, on peut donner par sympathie, par pitié, pour le remercier, par devoir ou par obliogation, etc. " +
+                    "On peut aussi refuser de donner, pour les mêmes raisons. " +
+                    "Avec de l'introspection, ils nous en disent long sur nous-même.",
+                categorie: cat.maxime, credit: 3,                
+            },{
+                phrase: "Comprendre et assumer sa maladie peut devenir une force, mais on n'en reste pas moins malade.",
+                categorie: cat.maxime, credit: 4,
+            },{
+                phrase:
+                    "On s'aime quand on ne se connaît pas assez pour voir qu'on se déteste. " +
+                    "Après s'êter suffisamment détesté, un autre amour naît.",
+                categorie: cat.maxime, credit: 3,
+            },{
+                phrase: "Rien peut ne pas exister.",
+                categorie: cat.brainFuck, credit: 5,
+            },{
+                phrase: "La folie de la société est telle que les fous ont eux-même leurs propres fous.",
+                categorie: cat.populaire, credit: 3,
+            },{
+                phrase: "Dur n'est pas complexe, comme simple n'est pas facile.",
+                categorie: cat.maxime, credit: 4
+            },{
+                phrase: "On s'est laissé enfermer dans l'esprit d'ouverture.",
+                categorie: cat.brainFuck, credit: 5,
+                source: "Christophe Alévèque, \"La Revue de Presse Intégrale de Juin 2024 !\", https://www.youtube.com/watch?v=ZNwGHNIjqkk&t=3708s"
+            },{
+                phrase: "Tout peut s'expliquer et pas pour autant se justifier.",
+                categorie: cat.maxime, credit: 3,
+            },{
+                phrase: "L'idéologiste se croit grand et pure alors qu'il est immature sur ce point précis.",
+                categorie: cat.maxime, credit: 5,
+            },{
+                phrase: "C'est pas parce qu'on sait qu'on fait mal qu'on sait comment faire bien.",
+                categorie: cat.maxime, credit: 3,
+            },{
+                phrase: "Pour débiaiser, on doit ajouter d'autres biais.",
+                categorie: cat.brainFuck, credit: 4
+            },{
+                phrase: "Malheureusement, beaucoup de gens se sentent plus facilement bêtes de ne pas profiter des autres que bons de ne pas le faire.",
+                categorie: cat.maxime, credit: 5
+            },{
+                phrase: "C'est mieux qu'un truc moins bien.",
+                categorie: cat.brainFuck, credit: 4
+            },{
+                phrase: "la vies c'est une course contre la montre et s'arrêter j'ai jamais su si c'était gagner ou perdre",
+                categorie: cat.other, credit: 2
+            }
+        ];
+
+        class QuoteDisplayer {
+            constructor(quotes, containerId) {
+                this.quotes = quotes;
+                this.container = document.getElementById(containerId);
+                this.shuffleQuotes();
+            }
+
+            shuffleQuotes() { // simple Fisher-Yates shuffle
+                this.shuffledQuotes = [...this.quotes];
+                for (let i = this.shuffledQuotes.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [this.shuffledQuotes[i], this.shuffledQuotes[j]] = [this.shuffledQuotes[j], this.shuffledQuotes[i]];
+                }
+            }
+
+            display(number) {
+                if (number > this.shuffledQuotes.length)
+                    this.shuffleQuotes();
+                const toDisplay = this.shuffledQuotes.splice(-number, number);
+                this.container.innerHTML = "";
+                toDisplay.forEach(q => this.renderQuote(q));
+            }
+
+            renderQuote(q) {
+                const note = document.createElement("div");
+                note.className = "note";
+
+                const quote = document.createElement("div");
+                quote.className = "quote";
+                quote.innerHTML = `<p>${q.phrase.split("\n").join("</p><p>")}</p>`;
+                note.appendChild(quote);
+
+                const addDiv = (className, text) => {
+                    if (text) {
+                        const div = document.createElement("div");
+                        div.className = className;
+                        div.textContent = text;
+                        note.appendChild(div);
+                    }
+                }
+
+                addDiv("quoteSource", q.source ? "Source : " + q.source : null);
+                addDiv("quoteSourceBis", q.sourceBis);
+                addDiv("quoteCategory", q.categorie);
+
+                this.container.appendChild(note);
+            }
+        }
+
+        const displayer = new QuoteDisplayer(ArthurQuotes, "quotesDiv");
+        displayer.display(3,false,false);
+
+    </script>
+</body>

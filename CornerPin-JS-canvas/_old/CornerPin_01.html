@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<head>
+    <title>Corner Pin</title>
+    <style>
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            color: #ddd;
+            background-color: #222;
+        }
+
+        #canvaseContainer {
+            width: 300px;
+            height: 300px;
+        }
+
+        canvas { border: 1px solid #444; }
+
+        #cursor,
+        #pins,
+        #srcImg,
+        #destImg {
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        #cursor  {z-index: 3;}
+        #pins    {z-index: 2;}
+        #destImg {z-index: 1;}
+        #srcImg  {z-index: 0;}
+
+        #spot {
+            color: #111;
+            font-size: 50px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="canvaseContainer">
+        <canvas id="cursor"   width="256" height="256"></canvas>
+        <canvas id="pins"     width="256" height="256"></canvas>
+        <canvas id="destImg"  width="256" height="256"></canvas>
+        <canvas id="srcImg"   width="256" height="256"></canvas>
+    </div>
+    <textarea id="sourceImagePath">StreetSign.jpg</textarea>
+    <span id="spot">o</span>
+
+    <script src="matrix.js"></script>
+    <script src="transform2D.js"></script>
+    <script src="gaussjordan.js"></script>
+    <script src="homography.js"></script>
+    <script src="cornerpin.js"></script>
+    <script src="draw.js"></script>
+    <script>
+
+        // canvases
+        const canvases = {
+            cursor  : document.getElementById("cursor"),
+            pins    : document.getElementById("pins"),
+            destImg : document.getElementById("destImg"),
+            srcImg  : document.getElementById("srcImg")
+        }
+        // pins
+        const pinsA = {
+            from : [{x : 0, y : 0}, {x : 256, y : 0}, {x : 256, y : 256}, {x : 0, y : 256}],
+            to   : [{x : 0, y : 0}, {x : 256, y : 0}, {x : 256, y : 256}, {x : 0, y : 256}]
+        }
+        const pinsB = {
+            from : [{x : 0, y : 0}, {x : 256, y : 0}, {x : 256, y : 256}, {x : 0, y : 256}],
+            to   : [{x : 32, y : 122}, {x : 122, y : 30}, {x : 232, y : 180}, {x : 30, y : 300}]
+        }
+        const pinsC = {
+            from : [{x : 48, y : 32}, {x : 198, y : 77}, {x : 208, y : 217}, {x : 56, y : 178}],
+            to   : [{x : 0, y : 0}, {x : 256, y : 0}, {x : 256, y : 256}, {x : 0, y : 256}],
+        }
+        const pins = pinsC;
+
+        const activePin = undefined;
+
+        // source image
+        const sourceImage = new Image();
+        sourceImage.onload = () => {
+            const cvs = canvases.srcImg;
+            const ctx = cvs.getContext('2d');
+            ctx.drawImage(sourceImage,0,0,cvs.width,cvs.height);
+            updateTransformation();
+        }
+        sourceImage.crossOrigin = "anonymous";
+        sourceImage.src = document.getElementById("sourceImagePath").value
+
+        // event listeners
+
+        canvases.cursor.addEventListener("mousemove", e => {
+            const rect = canvases.cursor.getBoundingClientRect()
+            const x = e.clientX - rect.left
+            const y = e.clientY - rect.top
+            drawCursor(canvases.cursor,x,y)
+            const detectedPin = detectHoverdCorner(x,y);
+            if(detectedPin)
+                activePin = detectedPin;
+            else
+                activePin = undefined;
+        });
+
+        // program specific
+
+        function updateTransformation() {
+            drawPins(canvases.pins,pins)
+            cornerPin(canvases.srcImg, canvases.destImg, pins);
+        }
+
+        // interaction
+
+        function detectHoverdCorner(x,y) {
+            const tolerance = 3;
+            for(const set in pins)
+                for(const pin of pins[set]) {
+                    const dx = pin.x - x;
+                    const dy = pin.y - y;
+                    const inX = Math.abs(dx) < tolerance
+                    const inY = Math.abs(dy) < tolerance
+                    if(inX && inY)
+                        return pin;
+                }
+                return undefined;
+        }
+
+    </script>
+</body>

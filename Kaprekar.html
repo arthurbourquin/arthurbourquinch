@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kaprekar's routine</title>
+<style>
+    body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        color:#ddd;
+        background:#222;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+    input {
+        font-family: 'Courier New', Courier, monospace;
+        color:#ddd;
+        background:#222;
+        font-size: 20px;
+        border: 1px solid #444;
+        text-align: center;
+    }
+    b {
+        padding: 0 5px;
+        color: #222;
+        background-color: goldenrod;
+    }
+    a {color: dodgerblue;}
+    a:hover {color: white;}
+
+    .chiant {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 12px;
+        color: #888;
+        margin: 60px 0;
+    }
+
+    #resultOutput {
+        display: flex;
+        flex-direction: column;
+        font-family: 'Courier New', Courier, monospace;
+    }
+</style>
+<body>
+
+    <h1>Algorithme de Kaprekar</h1>
+
+    <p id="askInput"></p>
+
+    <input id="inputNumber" type="text"><br>
+
+    <span id="resultOutput"></span>
+
+    <span class="chiant">
+        En mathématiques, l'algorithme de Kaprekar est un algorithme qui transforme 
+        un nombre entier en un autre, de façon répétitive jusqu'à arriver à un cycle. 
+        Il fut découvert en 1949 par le mathématicien indien Dattatreya Ramachandra 
+        Kaprekar pour les nombres de quatre chiffres, mais il peut être généralisé 
+        à tous les nombres. 
+        <a href="https://fr.wikipedia.org/wiki/Nombre_de_Kaprekar">Kaprekar Wikipedia</a>
+    </span>
+
+    <script>
+        const randInt = (mag) => ((Math.random()*.9+.1)*(10**mag)).toFixed(0);
+        function nStr(n,mag) {
+            let nStr = n.toString();
+            while(nStr.length<mag+1)
+                nStr = "0" + nStr;
+            return nStr;
+        }
+        function up(n,mag) {
+            return Number(nStr(n,mag).split('').sort().join(''));
+        }
+        function down(n,mag) {
+            return Number(nStr(n,mag).split('').sort().reverse().join(''));
+        }
+
+        const askInput = document.getElementById("askInput");
+        const resultOutput = document.getElementById("resultOutput");
+        const askString = "Entrer un nombre";
+        askInput.innerHTML = askString;
+
+        const inputNumber = document.getElementById("inputNumber");
+        inputNumber.value = randInt(4);      
+        inputNumber.addEventListener("input",check_n_run);
+
+        function check_n_run() {
+            const n = inputNumber.value;
+            const mag = Math.floor(Math.log10(n));
+            const isNumbers = /^[0-9]+$/.test(n);
+            let isSameDigit = true;
+            for(const d of n.toString())
+                if(d!==n.toString()[0]) {
+                    isSameDigit = false;
+                    break;
+                }
+            if(isNumbers&&!isSameDigit)
+                run_kaprekar(Number(n),mag);
+            else if(!isSameDigit)
+                display_error_message_to_user();
+            else
+                resultOutput.innerHTML =
+                    "Oui c'est nul ça marche pas avec un nombre fait que de mêmes chiffres...";
+        }
+
+        function run_kaprekar(n,mag) {
+            const base = n;
+            resultOutput.innerHTML = "";
+            const numbers = new Set();
+            function createSpan(number,down,up,diff) {
+                const span = document.createElement('span');
+                span.innerHTML = 
+                    String(number).padStart(mag+1,'0')+ " : " + 
+                    String(down).padStart(mag+1,'0')  + " - " + 
+                    String(up).padStart(mag+1,'0')    + " = " + 
+                    String(diff).padStart(mag+1,'0')
+                ;
+                return span;
+            }
+            for(let i = 0; i < 1000; i++) {
+                const up_ = up(n,mag);
+                const down_ = down(n,mag);
+                const diff = down_ - up_;
+                resultOutput.appendChild(createSpan(n,down_,up_,diff));
+                if(diff===n)
+                    break;
+                n = diff;
+                if(numbers.has(n)) {
+                    const span = document.createElement('span');
+                    span.innerHTML = 
+                        "<br>Ah, on a déjà eu <b>" + diff + "</b> non ?<br>" +
+                        "Ouais, en fait pour un nombre comme " + base + 
+                        " y a des boucles ; ça 'marche' moins bien."
+                    ;
+                    resultOutput.appendChild(span);
+                    break;
+                }
+                numbers.add(n);
+            }
+        }
+
+        check_n_run();
+
+        // "fun"
+
+        function display_error_message_to_user(message) {
+            const start = Date.now();
+            const A = "<b>";
+            const B = "</b>";
+            let i = 0;
+            const running = setInterval(() => {
+                const now = Date.now();
+                const str = askString.slice(0, i) + A + askString.slice(i, i+1) + B + askString.slice(i+1);
+                askInput.innerHTML = str;
+                i = (i+3)%askString.length;
+                if(now > start + 1000) {
+                    askInput.innerHTML = askString;
+                    clearInterval(running)
+                };
+            }, 20);
+        }
+
+    </script>
+</body>

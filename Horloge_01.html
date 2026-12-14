@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title> Heure </title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 20px;
+            color: #222;
+            background-color: #ddd;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        button {
+            border: 1px solid #444;
+            padding: 5px;
+            border-radius: 5px;
+        }
+        input {
+            border: 1px solid #444;
+        }
+
+        #sliders_Div {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+        }
+
+        table {
+            text-align: center;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #444;
+        }
+
+    </style>
+</head>
+<body>
+
+    <button id="darkMode_Btn">Claire / Sombre</button>
+
+    <canvas id="c"></canvas>
+
+    <div>
+        <span id="vh">00</span> : 
+        <span id="vm">00</span> : 
+        <span id="vs">00</span>
+    </div>
+
+    <table>
+        <tr>
+            <td>heures</td>
+            <td>minutes</td>
+            <td>secondes</td>
+        </tr>
+        <tr>
+            <td><input id="hour_Inp" type="range" min="0" value="10" max="24" step="1"></td>
+            <td><input id="min_Inp" type="range" min="0" value="10" max="60" step="1"></td>
+            <td><input id="sec_Inp" type="range" min="0" value="0" max="60" step="1"></td>
+        </tr>
+        <tr>
+            <td>
+                <select id="hour_Sel">
+                    <option value="None">Ne pas afficher</option>
+                    <option value="1-12" selected>1 à 12</option>
+                    <option value="0-11">0 à 11</option>
+                    <option value="0-12">0 à 12</option>
+                    <option value="1-24">1 à 24</option>
+                </select>
+            </td>
+            <td>
+                <select id="min_Sel">
+                    <option value="line">Ne pas afficher</option>
+                    <option value="12dots">12 points</option>
+                    <option value="60dots">60 points</option>
+                    <option value="5" selected>Toutes les 5</option>
+                    <option value="1">les 60</option>
+                </select>
+            </td>
+            <td>
+                <select id="sec_Sel">
+                    <option value="None" selected>Ne pas afficher</option>
+                    <option value="1">Afficher</option>
+                </select>
+            </td>
+        </tr>
+    </table>
+
+
+<script>
+    const canvas = document.getElementById('c');
+    const S = 800;
+    canvas.width = S;
+    canvas.height = S;
+    const ctx = canvas.getContext('2d');
+
+    const PI = Math.PI;
+    const TAU = Math.PI * 2;
+    const TAU4 = Math.PI / 2;
+    const cx = S/2, cy = S/2, r = S/3;
+
+    let mainCol;
+    let bgCol;
+    let hourCol;
+    let minCol;
+    let secCol;
+
+    const hour_Sel = document.getElementById('hour_Sel');
+    const min_Sel = document.getElementById('min_Sel');
+    const sec_Sel = document.getElementById('sec_Sel');
+    const hour_Inp = document.getElementById('hour_Inp');
+    const min_Inp = document.getElementById('min_Inp');
+    const sec_Inp = document.getElementById('sec_Inp');
+    [
+        hour_Sel, min_Sel, sec_Sel,
+        hour_Inp, min_Inp, sec_Inp
+    ].forEach(sel => {
+        sel.onchange = update;
+    })
+
+
+    let darkMode = true;
+    const darkMode_Btn = document.getElementById('darkMode_Btn');
+    darkMode_Btn.onclick = toggleDarkMode;
+    function toggleDarkMode() {
+        if(darkMode) {
+            mainCol = '#ddd';
+            bgCol = '#222';
+            hourCol = '#f5f';
+            minCol = '#29f';
+            secCol = '#fc2';
+            darkMode = false;
+        } else {
+            mainCol = '#222';
+            bgCol = '#ddd';
+            hourCol = '#f5f';
+            minCol = '#b3f';
+            secCol = '#fc2';
+            darkMode = true;
+        }
+        update();
+    }
+    darkMode_Btn.dispatchEvent(new Event('click'));
+
+
+    function pad(n){return String(n).padStart(2,'0');}
+
+    function draw(h,m,s){
+        [
+            document.body,
+            ...document.querySelectorAll('button'),
+            ...document.querySelectorAll('div')
+        ].forEach(elm=>{
+            elm.style.color = mainCol;
+            elm.style.backgroundColor = bgCol;
+        });
+        function dots(radius, n, size) {
+            for(let i = 0; i < n; i++){
+                const a = (i / n) * TAU - TAU4;
+                ctx.beginPath();
+                ctx.arc(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius, size, 0, TAU);
+                ctx.fill();
+            }
+        }
+        function nums(r1, r2, start, end, slices, step, offset) {
+            if(r2===null) r2=r1;
+            let safety = 0;
+            let i = start + offset;
+            while(i <= end){
+                if(safety++ === 100) {console.warn('hey!'); break;}
+                const progress = i / slices;
+                const a = progress * TAU - TAU4;
+                const r = (1 - progress) * r1 + progress * r2;
+                ctx.fillText(i, cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+                i += step;
+            }
+        }
+
+        ctx.clearRect(0, 0, S, S);
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // hours
+        ctx.fillStyle = hourCol;
+        const hourStyle = hour_Sel.value;
+        ctx.font = `${S/20}px sans-serif`;
+        switch(hourStyle) {
+            default:
+            case '1-12':
+                dots(r*0.90, 12, S/150);
+                nums(r*0.75, null, 1, 12, 12, 1, 0);
+                break;
+            case '0-11':
+                dots(r*0.90, 12, S/150);
+                nums(r*0.75, null, 0, 11, 12, 1, 0);
+                break;
+            case '0-12':
+                dots(r*0.92, 12, S/150);
+                nums(r*0.62, r*0.78, 0, 12, 12, 1, 0);
+                break;
+            case '1-24':
+                dots(r*0.93, 12, S/150);
+                ctx.font = `${S/25}px sans-serif`;
+                nums(r*0.80, null, 1, 12, 12, 1, 0);
+                nums(r*0.62, null, 13, 24, 12, 1, 0);
+                break;
+            case 'None': 
+                break;
+        }
+
+        // minutes
+        ctx.fillStyle = minCol;
+        const minStyle = min_Sel.value;
+        switch(minStyle) {
+            case '1':
+                dots(r, 12, S/150);
+                dots(r, 60, S/250);
+                ctx.font = `${S/40}px sans-serif`;
+                nums(r*1.1, null, 0, 59, 60, 1, 0);
+                break;
+            case '5':
+                dots(r, 12, S/150);
+                dots(r, 60, S/250);
+                ctx.font = `${S/25}px sans-serif`;
+                nums(r*1.15, null, 0, 59, 60, 5, 0);
+                break;
+            case '12dots':
+                dots(r, 12, S/150);
+                break;
+            default:
+            case '60dots':
+                dots(r, 12, S/150);
+                dots(r, 60, S/250);
+                break;
+            case 'line':
+                ctx.strokeStyle = minCol;
+                ctx.lineWidth = S/1000;
+                ctx.beginPath();
+                ctx.arc(S/2, S/2, r, 0, Math.PI*2);
+                ctx.stroke();
+                break;
+        }
+
+        function hand(angle, length, width, color){
+            const a = angle - TAU4;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(cx - Math.cos(a)*length*0.15, cy - Math.sin(a)*length*0.15);
+            ctx.lineTo(cx + Math.cos(a)*length, cy + Math.sin(a)*length);
+            ctx.stroke();
+        }
+
+        const ha = ((h%12)/12 + m/(12*60))*TAU;
+        const ma = (m/60 + s/3600)*TAU;
+        const sa = (s/60)*TAU;
+
+        hand(ha, r*0.5, S/40, hourCol);
+        hand(ma, r*0.9, S/150, minCol);
+        if(sec_Sel.value==='1')
+            hand(sa, r*0.8, S/200, secCol);
+    }
+
+    function update(){
+        let h = parseInt(hour_Inp.value);
+        let m = parseInt(min_Inp.value);
+        let s = parseInt(sec_Inp.value);
+        const t = h*3600 + m*60 + s;
+        h = Math.floor(t/3600);
+        m = Math.floor((t - h*3600)/60);
+        s = t - h*3600 - m*60;
+        document.getElementById('vh').textContent=pad(h);
+        document.getElementById('vm').textContent=pad(m);
+        document.getElementById('vs').textContent=pad(s);
+        draw(h,m,s);
+    }
+
+    [hour_Inp,min_Inp,sec_Inp].forEach(
+        inp => inp.addEventListener('input',update)
+    );
+
+    const now = new Date();
+    hour_Inp.value=now.getHours();
+    min_Inp.value=now.getMinutes();
+    sec_Inp.value = now.getSeconds();
+    update();
+
+</script>
+</body>

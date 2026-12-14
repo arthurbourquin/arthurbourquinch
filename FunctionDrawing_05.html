@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+        rel="stylesheet">
+    <title>Function Drawing</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+        integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+        integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+        integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+    <style>
+        body {
+            color: #ddd;
+            background-color: #222;
+            font-family: 'Roboto Slab';
+            font-weight: 300;
+        }
+
+        .flexRow {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+        }
+        .flexRowNoWrap {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+        }
+        .flexCol {
+            display: flex;
+            flex-direction: column;
+        }
+
+        canvas {
+            image-rendering: pixelated;
+            background-color: #1e1e1e;
+        }
+
+        input {
+            width: 100%;
+            border: 1px solid #444;
+            color: #ddd;
+            background-color: #222;
+        }
+        input[type='number'] {
+            text-align: center;
+            width: 70px;
+        }
+        label {
+            white-space: nowrap;
+        }
+
+        textarea {
+            color: goldenrod;
+            background-color: #222;
+            border: 1px solid #444;
+        }
+
+        .labelInput {
+            display: flex;
+            flex-direction: row;
+            padding: 0px 10px;
+        }
+
+        .invertY {
+            transform: scaleY(-1);
+        }
+    </style>
+
+<body>
+    <div class="flexRow">
+        <span class="labelInput">
+            <label>navigation mode</label> &emsp;
+            <select id="mode_Sel">
+                <option value='mouseMMB'>mouse MMB</option>
+                <option value='mouseLMB'>mouse LMB</option>
+                <option value='trackpad'>trackpad</option>
+            </select>
+        </span>
+        <span class="labelInput">
+            <label>zoom force</label> &emsp;
+            <input id="zoomForce_Inp" type="number" value="1" step="1">
+        </span>
+    </div>
+
+    <div class="flexCol">
+        <textarea id="plotFn_Inp">Math.sin(x)</textarea>
+        <span class="labelInput">
+            <label>contrast</label>
+            <input id="contrast_Inp" type="range" min="0" value="1" max="10" step="0.01">
+        </span>
+        <span class="labelInput">
+            <label>graph size</label>
+            <input id="graphSize_Inp" type="range" min="0" value="1" max="1" step="0.001">
+        </span>
+        <canvas id="renderGraph_Cvs" class="invertY" width="256", height="256"></canvas>
+    </div>
+
+    <div class="flexRow">
+        <span class="labelInput">
+            <label>sampling: 10^</label>
+            <input id="sampling_Inp" type="number" value="4" max="5"></span>
+            <label id="sampling_Dsp"></label>
+        <span class="labelInput">
+            <label>definition:</label>
+            <input id="graphDefinition_Inp" type="number" value="256">
+        </span>
+        <span class="labelInput" title='Normal mode example: "Math.sin(x)" | Code mode example: "const freq=5, amp=.4; return amp*Math.sin(freq*x)"'>
+            <input id="advancedMode_Cbx" type="checkbox">
+            <label>code mode</label>
+        </span>
+    </div>
+
+    <script>
+
+        //========//========//========//========//========//========
+        // GLOBAL VARIABLES
+        //========//========//========//========//========//========
+
+        let needRedraw = true;
+
+        // user plot function
+        let userPlotFn = new Function(`x`, `return Math.sin(x);`);
+
+        // NAVIGATION
+        const NAV = {
+            mode: 'mouseMMB',
+            pos: {x: 0, y: 0},
+            viewRange: {x: 5, y: 5},
+
+            lastPos: {x: undefined, y: undefined},
+            grabbing: false,
+            atGrab: {
+                clientX: undefined,
+                clientY: undefined,
+                context: {
+                    width: undefined,
+                    height: undefined},
+                canvas: {
+                    width: undefined,
+                    height: undefined,
+                    offset: {x: undefined, y: undefined}
+                },
+            },
+            atDrop: {
+                clientX: undefined,
+                clientY: undefined,
+            },
+
+            zoomFactor: 1.25,
+            zoomForce: 0,
+
+            get range() {
+                return {
+                    x: { min: this.pos.x - this.viewRange.x / 2, max: this.pos.x + this.viewRange.x / 2 },
+                    y: { min: this.pos.y - this.viewRange.y / 2, max: this.pos.y + this.viewRange.y / 2 },
+                }
+            }
+        };
+
+
+
+        //========//========//========//========//========//========
+        // HELPERS
+        //========//========//========//========//========//========
+
+        function map(v,fm,fM,tm,tM) {return (v-fm)*(tM-tm)/(fM-fm)+tm;}
+
+        function col(hex_or_any_string) {
+            function h(h) { return parseInt(h,16); }
+            function h1(hh) { return h(hh[0])*17; }
+            function h2(hh) { return h(hh[0])*16 + h(hh[1]); }
+            const hex = hex_or_any_string.replace(/[^\da-fA-F]/g, "");
+            let [r,g,b,a] = [240,166,0,255]; // default color to be changer below if needed
+            const l = hex.length;
+            switch(l) {
+                case 1: r = g = b = h1(hex); break;
+                case 2: r = g = b = h2(hex); break;
+                case 4: a=h1(hex[3]);
+                case 3: r=h1(hex[0]), g=h1(hex[1]), b=h1(hex[2]); break;
+                case 8: a=h2(hex[6]+hx[7]);
+                case 6: r=h2(hex), g=h2(hex[2]+hex[3]), b=h2(hex[4]+hex[5]); break;
+                default: break;
+            }
+            return [r,g,b,a];
+        }
+
+
+        //========//========//========//========//========//========
+        // FUNCTION
+        //========//========//========//========//========//========
+
+        function getCoordinatesSystemDrawing(W, H, range) {
+            const cvs = document.createElement('canvas');
+            cvs.width = W;
+            cvs.height = H;
+            const ctx = cvs.getContext('2d');
+            const px = x => map(x,range.x.min,range.x.max,0,W);
+            const py = y => map(y,range.y.min,range.y.max,0,H);
+            const S = W > H ? W : H;
+            const pt = t => (t / 200) * S;
+
+            // Axes
+            if(range.x.min > range.x.max) console.warn(`inverted x range, min`, range.x.min, `> max`, range.x.max);
+            if(range.y.min > range.y.max) console.warn(`inverted y range, min`, range.x.min, `> max`, range.x.max);
+            if(range.x.min < 0 && range.x.max > 0) {
+                ctx.strokeStyle = 'seagreen';
+                ctx.beginPath();
+                ctx.moveTo(px(0),   0);
+                ctx.lineTo(px(0), H-1);
+                ctx.stroke();
+                ctx.fillStyle = 'seagreen';
+                ctx.beginPath();
+                ctx.moveTo( px(0)         , H-1         );
+                ctx.lineTo( px(0) - pt(3) , H-1 - pt(5) )
+                ctx.lineTo( px(0) + pt(3) , H-1 - pt(5) )
+                ctx.closePath();
+                ctx.fill();
+            }
+            if(range.y.min < 0 && range.y.max > 0) {
+                ctx.strokeStyle = 'tomato';
+                ctx.beginPath();
+                ctx.moveTo(  0, py(0));
+                ctx.lineTo(W-1, py(0));
+                ctx.stroke();
+                ctx.fillStyle = 'tomato';
+                ctx.beginPath();
+                ctx.moveTo( W-1         , py(0)         );
+                ctx.lineTo( W-1 - pt(5) , py(0) - pt(3) )
+                ctx.lineTo( W-1 - pt(5) , py(0) + pt(3) )
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // grid
+            ctx.strokeStyle = '#fff';
+            ctx.globalAlpha = 0.05;
+            // X
+            const rangeX = range.x.max - range.x.min;
+            // small grid
+            const smallStepX = 10 ** Math.floor(Math.log10(rangeX) - 1);
+            const smallStepStart = Math.floor(range.x.min / smallStepX) * smallStepX;
+            for(let x = smallStepStart; x < range.x.max; x += smallStepX) {
+                ctx.beginPath();
+                ctx.moveTo(px(x),   0);
+                ctx.lineTo(px(x), H-1);
+                ctx.stroke();
+            }
+            // big grid
+            const bigStepX = smallStepX * 10;
+            const bigStepStart = Math.floor(range.x.min / bigStepX) * bigStepX;
+            ctx.strokeStyle = '#fff';
+            for(let x = bigStepStart; x < range.x.max; x += bigStepX) {
+                ctx.beginPath();
+                ctx.moveTo(px(x),   0);
+                ctx.lineTo(px(x), H-1);
+                ctx.stroke();
+            }
+            // Y
+            const rangeY = range.y.max - range.y.min;
+            // small grid
+            const smallStepY = 10 ** Math.floor(Math.log10(rangeY) - 1);
+            const smallStepStartY = Math.floor(range.y.min / smallStepY) * smallStepY;
+            for(let y = smallStepStart; y < range.y.max; y += smallStepY) {
+                ctx.beginPath();
+                ctx.moveTo(0,   py(y));
+                ctx.lineTo(W-1, py(y));
+                ctx.stroke();
+            }
+            // big grid
+            const bigStepY = smallStepY * 10;
+            const bigStepStartY = Math.floor(range.y.min / bigStepY) * bigStepY;
+            for(let y = bigStepStartY; y < range.y.max; y += bigStepY) {
+                ctx.beginPath();
+                ctx.moveTo(  0, py(y));
+                ctx.lineTo(W-1, py(y));
+                ctx.stroke();
+            }
+            return cvs;
+        }
+
+        function getPlotDrawing(W, H, plotFunction, range, color, samples, contrast) {
+            const cvs = document.createElement('canvas');
+            cvs.width = W;
+            cvs.height = H;
+            const ctx = cvs.getContext('2d');
+            const imageData = ctx.getImageData(0,0,W,H);
+            const data = imageData.data;
+            while(color.length < 4) color.push(255);
+            const raw = new Uint32Array(W*H);
+            const weightDepth = 1 << 4;
+            let overflow = false;
+            let i = 0;
+            const tempSecutity = 1e7;
+            while(i < samples) {
+                i++;
+                if(i > tempSecutity) {
+                    console.log(`premature sampling stop, max:`, tempSecutity);
+                    break;
+                }
+                try {
+                    const x = map(Math.random(),0,1,range.x.min,range.x.max);
+                    const y = plotFunction(x);
+                
+                    const px = map(x,range.x.min,range.x.max,0,W);
+                    const py = map(y,range.y.min,range.y.max,0,H);
+
+                    const px0 = Math.floor(px);
+                    const px1 = px0 + 1;
+                    const dx = px - px0;
+                    const py0 = Math.floor(py);
+                    const py1 = py0 + 1;
+                    const dy = py - py0;
+
+                    raw[py0 * W + px0] += (1-dx) * (1-dy) * weightDepth;
+                    raw[py0 * W + px0] +=    dx  * (1-dy) * weightDepth;
+                    raw[py0 * W + px0] += (1-dx) *    dy  * weightDepth;
+                    raw[py0 * W + px0] +=    dx  *    dy  * weightDepth;
+
+                    if(raw[py0 * W + px0] < 0) { raw[py0 * W + px0] = 0xFFFFFFFF; console.warn(`overflow`); return; }
+                    if(raw[py0 * W + px1] < 0) { raw[py0 * W + px1] = 0xFFFFFFFF; console.warn(`overflow`); return; }
+                    if(raw[py1 * W + px0] < 0) { raw[py1 * W + px0] = 0xFFFFFFFF; console.warn(`overflow`); return; }
+                    if(raw[py1 * W + px1] < 0) { raw[py1 * W + px1] = 0xFFFFFFFF; console.warn(`overflow`); return; }
+                } catch {
+                    continue;
+                }
+            }
+            let max = 0;
+            for(let p = 0; p < raw.length; p++)
+                max = raw[p] > max ? raw[p] : max;
+            for(let p = 0; p < raw.length; p++) {
+                const intensity = raw[p] * contrast / max;
+                data[p * 4 + 0] = color[0];
+                data[p * 4 + 1] = color[1];
+                data[p * 4 + 2] = color[2];
+                data[p * 4 + 3] = Math.floor(255 * intensity);
+            }
+            ctx.putImageData(imageData,0,0);
+            return cvs;
+        }
+
+
+        //========//========//========//========//========//========
+        // DRAW
+        //========//========//========//========//========//========
+
+        function drawGraph({
+            canvas, plotFnString, 
+            color="steelblue", contrast,
+            range={x: {min: -2, max: 2}, y: {min: -2, max: 2}},
+            samples=1e5,
+        })
+        {
+            const [W,H] = [canvas.width, canvas.height];
+            const ctx = canvas.getContext("2d");
+
+            ctx.clearRect(0,0,W,H)
+
+            const coordSys = getCoordinatesSystemDrawing(W, H, range, canvas);
+            ctx.drawImage(coordSys,0,0);
+
+            const colorArr = col(color);
+            const fnCvs = getPlotDrawing(W, H, userPlotFn, NAV.range, colorArr, samples, contrast);
+            ctx.drawImage(fnCvs,0,0);
+        }
+
+
+
+        function DRAW(){
+            const cvs = document.getElementById('renderGraph_Cvs');
+            const S = parseInt(document.getElementById('graphDefinition_Inp').value);
+            cvs.width = cvs.height = S;
+            const drawGraphParams = {
+                canvas: cvs,
+                plotFnString: document.getElementById("plotFn_Inp").value,
+                color: "#ffc300", contrast: parseFloat(document.getElementById('contrast_Inp').value),
+                range: NAV.range,
+                samples: 10 ** parseInt(document.getElementById('sampling_Inp').value, 10)
+            }
+            try {
+                drawGraph(drawGraphParams);
+            } catch (err) {}
+            needRedraw = false;
+        }
+
+
+
+        
+        //========//========//========//========//========//========
+        // EVENT LISTENERS
+        //========//========//========//========//========//========
+
+        document.getElementById('plotFn_Inp').addEventListener("input", e => {
+            const userPlotFnSave = userPlotFn;
+            const plotFnString = document.getElementById('advancedMode_Cbx').checked
+                ? e.target.value 
+                : `return ` + e.target.value + `;`
+            ;
+            try {
+                userPlotFn = new Function(`x`, plotFnString);
+                const y = userPlotFn(1);
+                if(y===null)
+                    throw new Error(`plot function f(1) returns null:`, y);
+                if(y===undefined)
+                    throw new Error(`plot function f(1) returns undefined:`, y);
+                if(typeof y !== 'number')
+                    throw new Error(`plot function f(1) doesn't returns a number:`, y);
+                if(Number.isNaN(y))
+                    throw new Error(`plot function f(1) returns NaN:`, y);
+            } catch {
+                userPlotFn = userPlotFnSave;
+            }
+            needRedraw = true;
+        });
+
+        document.getElementById('sampling_Inp').addEventListener("input", e => {
+            document.getElementById('sampling_Dsp').innerText = '= ' + 10 ** parseInt(e.target.value)
+            needRedraw = true;
+        });
+        document.getElementById('contrast_Inp').addEventListener("input", () => {
+            needRedraw = true;
+        });
+        document.getElementById('contrast_Inp').addEventListener("dblclick", e => {
+            e.target.value = 1;
+            needRedraw = true;
+        });
+        document.getElementById('graphSize_Inp').addEventListener('input', e => {
+            document.getElementById('renderGraph_Cvs').style.width =
+                (100 * parseFloat(e.target.value)) + '%';
+        });
+        document.getElementById('graphDefinition_Inp').addEventListener("input", e => {
+            e.target.width = e.target.height = parseInt(e.target.value,10);
+            needRedraw = true;
+        });
+
+        // NAVIGATION
+
+        function clientXYinCartesianSpace(e) {
+            const [W, H]   = [e.target.width, e.target.height];
+            const [sW, sH] = [
+                parseInt(window.getComputedStyle(e.target).width), 
+                parseInt(window.getComputedStyle(e.target).height), 
+            ];
+            const {top,left} = e.target.getBoundingClientRect();
+            const C = {};
+            C.window    = {x: e.clientX, y: e.clientY};
+            C.canvas    = {x: C.window.x - left, y: C.window.y - top};
+            C.context   = {x: C.canvas.x * W/sW, y: C.canvas.y * H/sH};
+            C.cartesian = {
+                x: C.context.x * NAV.viewRange.x / W + NAV.range.x.min,
+                y: C.context.y * NAV.viewRange.y / H + NAV.range.y.min
+            }
+            return [C.cartesian.x, C.cartesian.y];
+        }
+
+
+        document.getElementById('mode_Sel').addEventListener('input', e => {
+            NAV.mode = e.target.value;
+        });
+
+        // ZOOM
+        document.getElementById('renderGraph_Cvs').addEventListener('wheel', e => {
+            e.preventDefault();
+            const zoom = e.deltaY > 0 ? NAV.zoomFactor : 1 / NAV.zoomFactor;
+            NAV.viewRange.x *= zoom;
+            NAV.viewRange.y *= zoom;
+            needRedraw = true;
+        });
+        document.getElementById('zoomForce_Inp').addEventListener('input', e => {
+            // zoomForce = subjective / user friendly input
+            // zoomFactor = genuine zoom factor used
+            const zoomForce = parseInt(e.target.value, 10);
+            NAV.zoomFactor = 2 ** (zoomForce - 3) + 1;
+            needRedraw = true;
+        });
+
+        // MOVE
+        document.getElementById('renderGraph_Cvs').addEventListener('mousedown', e => {
+            if( (e.button===0 && NAV.mode==='mouseLMB') ||
+                (e.button===0 && NAV.mode==='trackpad') ||
+                (e.button===1 && NAV.mode==='mouseMMB')
+            ) {
+                NAV.grabbing = true;
+                NAV.lastPos.x = NAV.pos.x;
+                NAV.lastPos.y = NAV.pos.y;
+                NAV.atGrab.clientX = e.clientX;
+                NAV.atGrab.clientY = e.clientY;
+                NAV.atGrab.canvas.offset.x = e.target.getBoundingClientRect().left;
+                NAV.atGrab.canvas.offset.y = e.target.getBoundingClientRect().top;
+                NAV.atGrab.canvas.width  = parseInt(window.getComputedStyle(e.target).width);
+                NAV.atGrab.canvas.height = parseInt(window.getComputedStyle(e.target).height);
+                NAV.atGrab.context.width  = e.target.width;
+                NAV.atGrab.context.height = e.target.height;
+                needRedraw = true;
+            }
+        });
+        document.getElementById('renderGraph_Cvs').addEventListener('mouseup', e => {
+            if( (e.button===0 && NAV.mode==='mouseLMB') ||
+                (e.button===0 && NAV.mode==='trackpad') ||
+                (e.button===1 && NAV.mode==='mouseMMB')
+            ) {
+                NAV.grabbing = false;
+                needRedraw = true;
+            }
+        });
+        document.getElementById('renderGraph_Cvs').addEventListener('mousemove', e => {
+            if(NAV.grabbing) {
+                NAV.atDrop.clientX = e.clientX;
+                NAV.atDrop.clientY = e.clientY;
+                const clientDX = NAV.atDrop.clientX - NAV.atGrab.clientX;
+                const clientDY = NAV.atDrop.clientY - NAV.atGrab.clientY;
+                const dx = clientDX * NAV.viewRange.x / NAV.atGrab.canvas.width;
+                const dy = clientDY * NAV.viewRange.y / NAV.atGrab.canvas.height;
+                NAV.pos.x = NAV.lastPos.x - dx;
+                NAV.pos.y = NAV.lastPos.y + dy;
+                needRedraw = true;
+            }
+        });
+
+
+
+
+        //========//========//========//========//========//========
+        // SETUP
+        //========//========//========//========//========//========
+
+
+        let ouais = setInterval(() => {
+            if(needRedraw)
+                DRAW()
+        }, 40);
+
+        // set trackpad mode
+        document.getElementById('mode_Sel').value = 'trackpad';
+        document.getElementById('mode_Sel').dispatchEvent(new Event('input'));
+        document.getElementById('zoomForce_Inp').value = -3;
+        document.getElementById('zoomForce_Inp').dispatchEvent(new Event('input'));
+
+
+
+        
+    </script>
+</body>
+
+</html>

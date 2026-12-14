@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css" integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+        <title> Hermite Spline </title>
+        <script
+            defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+            integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+            crossorigin="anonymous">
+        </script>
+        <script
+            defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+            integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI"
+            crossorigin="anonymous"
+            onload="renderMathInElement(document.body, {
+                output: 'html'
+            });">
+        </script>
+        <style>
+            body {
+                font-family: 'Roboto Slab';
+                font-weight: 300;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                color: #ddd;
+                background-color: #222;
+            }
+            b {font-weight: 800;}
+
+            section {
+                border-left: 1px solid #444;
+                padding-left: 10px;
+            }
+
+            textarea {
+                color: #ddd;
+                background-color: #222;
+                border: 1px solid #444;
+                width: 80vw;
+            }
+
+            input[type='number'] {
+                color: #ddd;
+                background-color: #222;
+                border: 1px solid #444;
+                width: 70px;
+                text-align: center;
+                font-size: 16px;
+            }
+
+            table {
+                border-collapse: collapse;
+                width: fit-content;
+            }
+            td, th {
+                padding: 10px 20px;
+                border: 1px solid #444;
+            }
+            th {
+                background-color: #333;
+            }
+
+            canvas {
+                border: 1px solid #444;
+                width: 200px;
+                image-rendering: pixelated;
+            }
+
+            .flexRow {
+                display: flex;
+                flex-direction: row;
+                gap: 10px;
+            }
+            .flexRowCentered {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                gap: 10px;
+            }
+            .flexCol {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .mathLatex {
+                width: fit-content;
+                border-right: 1px solid #444;
+                padding: 0px 20px;
+            }
+
+            .labelCanvas {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        </style>
+    </head>
+ 
+    <body>
+    <section>
+
+        <div class="flexCol">
+            <div class="flexRow">
+                <span><b> DATA </b></span>
+                <span> distribution: </span>
+                <span>
+                    <input id="pointInputMode_Cbx" type="checkbox">
+                    Equidistant points
+                </span>
+                <button id="generatePoints_Btn">Generate points</button>
+            </div>
+            <div class="flexRowCentered">
+                <b> y: </b>
+                <textarea id="pointsY_Inp">[3,4,1,2,5,3]</textarea>
+            </div>
+            <div class="flexRowCentered">
+                <b> x: </b>
+                <textarea id="pointsX_Inp">[0,1,2,3,4,5]</textarea>
+            </div>
+        </div>
+        <div class="flexRowCentered">
+            <span> Definition : </span>
+            <input id="definition_Sli" type="range" min="1" value="100" max="257">
+            <input id="definition_Inp" type="number">
+        </div>
+        <div id="canvases_Div" class="flexRow"></div>
+
+    </section>
+
+    <script>
+
+            const pointsY_Inp = document.getElementById('pointsY_Inp');
+            const pointsX_Inp = document.getElementById('pointsX_Inp');
+            const definition_Sli = document.getElementById('definition_Sli');
+            const definition_Inp = document.getElementById('definition_Inp');
+            const pointInputMode_Cbx = document.getElementById('pointInputMode_Cbx');
+            const generatePoints_Btn = document.getElementById('generatePoints_Btn');
+
+            //========//========//========//========//========//========//========//========
+            // INTERPOLATION
+            //========//========//========//========//========//========//========//========
+
+            class Points {
+                constructor() {
+                    this.p = new Map();
+                    this.size = 0;
+                    this.quatizationX = 1e-7;
+                    this.modes = Object.freeze({
+                        CATMULL_UNIFORM: 'catmull-rom-uniform',
+                        CATMULL_CENTRIPETAL: 'catmull-rom-centripetal',
+                        CATMULL_CHORDAL: 'catmull-rom-chordal',
+                        FINITE_DIFFERENCE: 'finite-difference',
+                        CARDINAL: 'cardinal-splines'
+                    });
+                    this.mode = this.modes.CATMULL_CENTRIPETAL;
+                    this.knotsUpToDate = false;
+                    this.derivativesUpToDate = false;
+                    this.alpha = 0.5;
+                    this.c = 0.1;
+                }
+                snapX(x) {return Math.round(x / this.quatizationX) * this.quatizationX;}
+
+                set(x, { y, tg, knot } = {}) {
+                    x = this.snapX(x);
+                    let p;
+                    if(this.p.has(x)) {
+                        p = this.p.get(x);
+                    } else {
+                        this.p.set(x, {x});
+                        p = this.p.get(x);
+                    }
+                    if(y !== undefined && y !== p.y)
+                        p.y = y;
+                    if(tg !== undefined && tg !== p.tg)
+                        p.tg = tg;
+                    if(knot !== undefined && knot !== p.knot)
+                        p.knot = knot;
+                    this.size = this.p.size;
+                    return p;
+                }
+                get(x) {
+                    x = this.snapX(x);
+                    return this.p.get(x);
+                }
+                getNeighbours(x) {
+                    const keys = this.getSortedKeys();
+                    const greatherIdx = keys.findIndex(curX => curX > x);
+                    let lower, greather;
+                    if(greatherIdx === 0) { // lower than lowest
+                        lower = greather = this.p.get(keys[greatherIdx]);
+                    } else if(greatherIdx === -1) { // greather than greatest
+                        lower = greather = this.p.get(keys[keys.length-1]);
+                    } else {
+                        lower    = this.p.get(keys[greatherIdx - 1]);
+                        greather = this.p.get(keys[greatherIdx]);
+                    }
+                    return [lower, greather];
+                }
+                has(x) {
+                    x = this.snapX(x);
+                    return this.p.has(x);
+                }
+                getSortedKeys() {
+                    return [...this.p.keys()].sort((x1,x2) => x1 - x2);
+                }
+                getBounds() {
+                    const min = { x: Infinity, y: Infinity, tg: Infinity, knot: Infinity };
+                    const max = { x: -Infinity, y: -Infinity, tg: -Infinity, knot: -Infinity };
+                    for (const { x, y, tg, knot } of this.p.values()) {
+                        const v = { x, y, tg, knot };
+                        for (const k in v) {
+                            const val = v[k];
+                            if(val === undefined) continue;
+                            if(val < min[k]) min[k] = val;
+                            if(val > max[k]) max[k] = val;
+                        }
+                    }
+                    const range = {
+                        x:    max.x    - min.x,
+                        y:    max.y    - min.y,
+                        tg:   max.tg   - min.tg,
+                        knot: max.knot - min.knot
+                    }
+                    return { min, max , range};
+                }
+
+                sampleY(x) {
+                    const x_ = this.snapX(x);
+                    if(this.has(x_)) {
+                        return this.getY(x_);
+                    } else {
+                        if(!this.derivativesUpToDate)
+                            this.computeDerivatives();
+
+                        const [prev, next] = this.getNeighbours(x);
+                        const step = next.x - prev.x;
+                        const t = (x - prev.x) / step;
+                        const tt = t*t;
+                        const ttt = tt*t;
+                        const h00 = 2*ttt - 3*tt + 1;
+                        const h10 = ttt - 2*tt + t;
+                        const h01 = -2*ttt + 3*tt;
+                        const h11 = ttt - tt;
+
+
+                        const y = 
+                            h00 * prev.y + 
+                            h10 * step * prev.tg + 
+                            h01 * next.y + 
+                            h11 * step * next.tg
+                        ;
+
+                        return y;
+                    }
+                }
+
+                computeKnots() {
+                    if(this.mode === this.modes.CATMULL_CENTRIPETAL)
+                        this.alpha = 0.5;
+                    else if(this.mode === this.modes.CATMULL_UNIFORM)
+                        this.alpha = 0;
+                    else if(this.mode === this.modes.CATMULL_CHORDAL)
+                        this.alpha = 1;
+                    else
+                        if(this.alpha<0 || this.alpha>1)
+                            throw new Error('castmull rom parameter alpha is bad');
+                    const keys = this.getSortedKeys();
+                    this.set(keys[0], {knot: 0});
+                    for(let i = 0; i < keys.length - 1; i++) {
+                        const curr = this.p.get(keys[i]);
+                        const next = this.p.get(keys[i+1]);
+                        const dx = next.x - curr.x;
+                        const dy = next.y - curr.y;
+                        const dist = Math.sqrt(dx*dx + dy*dy);
+                        const t = Math.pow(dist, this.alpha) + curr.knot;
+                        this.set(next.x, {knot: t});
+                    }
+                    this.knotsUpToDate = true;
+                }
+
+                computeDerivatives(mode=this.modes.CATMULL_CENTRIPETAL) {
+                    // (non-boudary only)
+                    if(!this.knotsUpToDate)
+                        this.computeKnots();
+                    const keys = this.getSortedKeys();
+                    for(let i = 1; i < keys.length - 1; i++) {
+                        const prev = this.p.get(keys[i-1]);
+                        const curr = this.p.get(keys[i]);
+                        const next = this.p.get(keys[i+1]);
+                        let m;
+                        switch(mode) {
+                            default:
+                                throw new Error(`Unknown mode: ${mode}`);
+                                break;
+                            case this.modes.FINITE_DIFFERENCE:
+                                m =
+                                    (1 / 2) * (
+                                        (next.y - curr.y) / (next.x - curr.x) + 
+                                        (curr.y - prev.y) / (curr.x - prev.x)
+                                    );
+                                break;
+                            case this.modes.CARDINAL:
+                                m =
+                                    (1 - this.c) * 
+                                    (next.y - prev.y) / (next.x - prev.x)
+                                ;
+                                break;
+                            case this.modes.CATMULL_UNIFORM:
+                            case this.modes.CATMULL_CENTRIPETAL:
+                            case this.modes.CATMULL_CHORDAL:
+                                const pdy = curr.y - prev.y;
+                                const ndy = next.y - curr.y;
+                                const pdt = curr.knot - prev.knot;
+                                const ndt = next.knot - curr.knot;
+                                const dt  = next.knot - prev.knot;
+                                m =
+                                    (pdy / pdt) * (ndt / dt) +
+                                    (ndy / ndt) * (pdt / dt)
+                                ;
+                                break;
+                        }
+                        this.set(curr.x, {tg: m});
+                    }
+                    this.derivativesUpToDate = true;
+                }
+            }
+
+            // HELPERS
+            const mapRanges=(v,fm,fM,tm,tM)=>(v-fm)*(tM-tm)/(fM-fm)+tm;
+
+            function contrast(a,b,factor) {
+                const center = (a + b) / 2;
+                a = (a - center) * factor + center;
+                b = (b - center) * factor + center;
+                return [a,b];
+            }
+
+
+
+            //========//========//========//========//========//========//========//========
+            // DRAWING
+            //========//========//========//========//========//========//========//========
+
+            function drawSpline(canvas, points, definition) {
+                if(definition<=1) return;
+                if(points.size<4) return;
+                const W = canvas.width = definition;
+                const H = canvas.height = definition;
+                const ctx = canvas.getContext('2d');
+
+                const bounds = points.getBounds();
+                [bounds.min.y, bounds.max.y] = contrast(bounds.min.y, bounds.max.y, 1.5);
+                const sortedKeys = points.getSortedKeys();
+                const xStart = sortedKeys[1]; // second point
+                const xEnd   = sortedKeys[sortedKeys.length - 2]; // befor last point
+
+                const step = bounds.range.x / (W - 1);
+                for(let pixelX = 0; pixelX < W; pixelX++) {
+                    const x = mapRanges(pixelX, 0, W-1, bounds.min.x, bounds.max.x);
+                    let y;
+                    if(points.has(x)) { // can drop (floats) --> ok / assumed
+                        y = points.get(x).y;
+                        ctx.fillStyle = 'goldenrod';
+                    } else {
+                        if(x < xStart || x > xEnd)
+                            continue;
+                        y = points.sampleY(x);
+                        ctx.fillStyle = '#444';
+                    }
+                    const pixelY = Math.floor(mapRanges(y, bounds.min.y, bounds.max.y, H-1,   0));
+                    ctx.fillRect(pixelX, pixelY, 1, 1);
+                }
+            }
+
+            function getPoints() {
+                const areEquidistants = pointInputMode_Cbx.checked;
+                const points = new Points();
+                try {
+                    const pointsY = JSON.parse(pointsY_Inp.value);
+                    if(pointsY.length < 2) throw new Error('Y array issue');
+                    let x,y;
+                    if(areEquidistants) {
+                        for(let i = 0; i < pointsY.length; i++) {
+                            const y = parseFloat(pointsY[i]);
+                            points.set(i, {y});
+                            points.get(i);
+                        }
+                    } else {
+                        const pointsX = JSON.parse(pointsX_Inp.value);
+                        if(pointsX.length!==pointsY.length) throw new Error('X-Y array issue');
+                        for(let i = 0; i < pointsX.length; i++) {
+                            const x = parseFloat(pointsX[i]);
+                            const y = parseFloat(pointsY[i]);
+                            points.set(x, {y});
+                        }
+                    }
+                } catch(e) {
+                    console.log('Get points failed.', e);
+                    return null;
+                }
+                return points;
+            }
+
+            function drawTheStuffWesh() {
+                const points = getPoints();
+                const definition = parseFloat(definition_Inp.value);
+                const container = document.getElementById('canvases_Div');
+                container.innerHTML = '';
+                for(const mode of Object.values(points.modes)) {
+                    const div = document.createElement('div');
+                    const title = document.createElement('span');
+                    title.innerHTML = `<b>${mode}</b>`;
+                    const cvs = document.createElement('canvas');
+                    points.computeDerivatives(mode);
+                    drawSpline(cvs, points, definition);
+                    div.appendChild(title);
+                    div.innerHTML += '<br>';
+                    div.appendChild(cvs);
+                    container.appendChild(div);
+                }
+            }
+
+            function generateRandomPointSet() {
+                const r=(min,max)=> Math.round(Math.random()*(max-min) + min);
+                const n = Math.floor(Math.random() * 3 + 4);
+                const pointsX = [];
+                const pointsY = [];
+                let px = 0;
+                while(pointsX.length < n) {
+                    const x = px + r(2,4);
+                    pointsX.push(x);
+                    px = x;
+                }
+                while(pointsY.length < n) {
+                    pointsY.push(r(0,10));
+                }
+                pointsX_Inp.value = JSON.stringify(pointsX);
+                pointsY_Inp.value = JSON.stringify(pointsY);
+            }
+
+            //========//========//========//========//========//========//========//========
+            // USER
+            //========//========//========//========//========//========//========//========
+
+            [
+                pointsX_Inp,
+                pointsY_Inp
+            ].forEach(inp => {
+                inp.addEventListener('input', () => {
+                    drawTheStuffWesh();
+                });
+            });
+            definition_Sli.addEventListener('input', () => {
+                let definition = parseFloat(definition_Sli.value);
+                definition = Math.max(4, definition);
+                definition_Inp.value = definition;
+                drawTheStuffWesh();
+            });
+            definition_Inp.addEventListener('input', () => {
+                let definition = parseFloat(definition_Inp.value);
+                definition = Math.max(4, definition);
+                definition_Sli.value = definition;
+                drawTheStuffWesh();
+            });
+
+            pointInputMode_Cbx.addEventListener('input', () => {
+                if(pointInputMode_Cbx.checked)
+                    pointsX_Inp.style.opacity = 0.3;
+                else 
+                    pointsX_Inp.style.opacity = 1;
+                drawTheStuffWesh();
+            });
+
+            generatePoints_Btn.onclick = () => {
+                generateRandomPointSet();
+                drawTheStuffWesh();
+            }
+
+            drawTheStuffWesh();
+
+
+        </script>
+    </body>
+</html>
+ 
+

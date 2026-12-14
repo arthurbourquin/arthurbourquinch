@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title> WebGPU 2D Minimal </title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            font-weight: 300;
+            color: #ddd;
+            background-color: #222;
+        }
+        b { font-weight: 700; }
+        canvas { border: 1px solid #444; display: block; margin-top: 8px; }
+        textarea {
+            color: seagreen;
+            background-color: #111;
+            border: 1px solid #444;
+            width: 100%;
+            height: 100px;
+            font-family: monospace;
+        }
+        #error {
+            color: #e66;
+            white-space: pre-wrap;
+            font-family: monospace;
+            min-height: 1em;
+        }
+        label { display: inline-block; margin-right: 12px; }
+    </style>
+</head>
+<body>
+    <h1> WebGPU 2D Minimal </h1>
+
+    <input id="baseImageFile_Inp" type="file" accept="image/*">
+    <button id="resetCustomFunction_Btn">reset</button>
+    <br><br>
+
+    <label> n : <input id="n_Inp" type="number" value="4" min="1" step="1" style="width:60px"> </label>
+    <br>
+
+    <textarea id="customFunction_Inp">return vec4f(r, g, b, a);</textarea>
+    <div id="error"></div>
+
+    <script>
+
+        async function webGpu2DMinimal() {
+
+            const canvas = document.createElement('canvas');
+            document.body.appendChild(canvas);
+            const ctx = canvas.getContext('webgpu');
+
+            const baseImageFile_Inp   = document.getElementById('baseImageFile_Inp');
+            const customFunction_Inp  = document.getElementById('customFunction_Inp');
+            const resetCustomFunction_Btn = document.getElementById('resetCustomFunction_Btn');
+            const n_Inp    = document.getElementById('n_Inp');
+            const errorDiv = document.getElementById('error');
+
+            const DEFAULT_CODE = 'return vec4f(r, g, b, a);';
+
+            let W = 0, H = 0;
+            let srcTexture = null;
+            let dstTexture = null;
+
+            if (!navigator.gpu) {errorDiv.textContent = 'WebGPU non supporté par ce navigateur.'; return;}
+            const adapter = await navigator.gpu.requestAdapter();
+            if (!adapter) {errorDiv.textContent = 'Impossible d\'obtenir un adaptateur GPU.'; return;}
+            const device = await adapter.requestDevice();
+            device.addEventListener('uncapturederror', e => console.error(e.error));
+
+            ctx.configure({device, format: navigator.gpu.getPreferredCanvasFormat()});
+
+            async function loadImageToTexture(bitmap) {
+                if (srcTexture) srcTexture.destroy();
+                W = bitmap.width; H = bitmap.height;
+                srcTexture = device.createTexture({
+                    size: [W, H],
+                    format: 'rgba8unorm',
+                    usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT
+                });
+                device.queue.copyExternalImageToTexture(
+                    { source: bitmap }, { texture: srcTexture }, [W, H]
+                );
+            }
+
+            baseImageFile_Inp.onchange = async e => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const bitmap = await createImageBitmap(file);
+                await loadImageToTexture(bitmap);
+                await computeShader();
+                await renderShader();
+            };
+
+            customFunction_Inp.addEventListener('input', async () => {
+                await computeShader();
+                await renderShader();
+            });
+
+            resetCustomFunction_Btn.onclick = () => {
+                customFunction_Inp.value = DEFAULT_CODE;
+                customFunction_Inp.dispatchEvent(new Event('input'));
+            };
+
+            const nBuffer = device.createBuffer({
+                size: 4, // un seul f32
+                usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
+            });
+            function writeN() {
+                device.queue.writeBuffer(nBuffer, 0, new Float32Array([parseFloat(n_Inp.value) || 1]));
+            }
+            n_Inp.addEventListener('input', async () => {
+                writeN();
+                await computeShader();
+                await renderShader();
+            });
+            writeN();
+
+            const renderShaderString =
+`@group(0) @binding(0) var tex : texture_2d<f32>;
+
+@vertex
+fn vert(@builtin(vertex_index) vi : u32) -> @builtin(position) vec4f {
+    return array<vec4f, 4>(
+        vec4f(-1, -1, 0, 1),
+        vec4f( 1, -1, 0, 1),
+        vec4f(-1,  1, 0, 1),
+        vec4f( 1,  1, 0, 1)
+    )[vi];
+}
+
+@fragment
+fn frag(@builtin(position) pos : vec4f) -> @location(0) vec4f {
+    let uv = vec2u(u32(pos.x), u32(pos.y));
+    return textureLoad(tex, uv, 0);
+}`;
+
+            const customCodePlaceholder = '__CUSTOM_CODE_PLACEHOLDER__';
+
+            const computeShaderString =
+`@group(0) @binding(0) var src : texture_2d<f32>;
+@group(0) @binding(1) var dst : texture_storage_2d<rgba8unorm, write>;
+
+fn userFunction(
+    r: f32, g: f32, b: f32, a: f32,
+    x: u32, y: u32, W: u32, H: u32
+) -> vec4f {
+    ${customCodePlaceholder}
+}
+
+@compute @workgroup_size(8, 8)
+fn main(@builtin(global_invocation_id) gid : vec3u) {
+    let x = gid.x;
+    let y = gid.y;
+
+    let dims = textureDimensions(src);
+    if (x >= dims.x || y >= dims.y) { return; }
+
+    let c = textureLoad(src, vec2u(x, y), 0);
+    let out = userFunction(
+        c.r, c.g, c.b, c.a,
+        x, y, dims.x, dims.y
+    );
+    textureStore(dst, vec2u(x, y), out);
+}`;
+
+            const renderPipeline = await device.createRenderPipelineAsync({
+                layout: 'auto',
+                vertex:   {
+                    module: device.createShaderModule({ code: renderShaderString }), entryPoint: 'vert'
+                },
+                fragment: {
+                    module: device.createShaderModule({ code: renderShaderString }), entryPoint: 'frag',
+                    targets: [{ format: navigator.gpu.getPreferredCanvasFormat() }]
+                },
+                primitive: { topology: 'triangle-strip' }
+            });
+
+            async function renderShader() {
+                if (!dstTexture) return;
+                canvas.width  = W;
+                canvas.height = H;
+                const bindGroup = device.createBindGroup({
+                    layout: renderPipeline.getBindGroupLayout(0),
+                    entries: [
+                        { binding: 0, resource: dstTexture.createView() }
+                    ]
+                });
+                const encoder = device.createCommandEncoder();
+                const pass = encoder.beginRenderPass({
+                    colorAttachments: [{
+                        view: ctx.getCurrentTexture().createView(),
+                        loadOp: 'clear',
+                        storeOp: 'store',
+                        clearValue: { r: 0, g: 0, b: 0, a: 1 },
+                    }]
+                });
+                pass.setPipeline(renderPipeline);
+                pass.setBindGroup(0, bindGroup);
+                pass.draw(4);
+                pass.end();
+                device.queue.submit([encoder.finish()]);
+            }
+
+            async function computeShader() {
+                if (!srcTexture) return;
+                try {
+                    const userCode = customFunction_Inp.value || DEFAULT_CODE;
+                    const wgslCode = computeShaderString.replace(customCodePlaceholder, userCode);
+
+                    const pipeline = await device.createComputePipelineAsync({
+                        layout: 'auto',
+                        compute: { module: device.createShaderModule({ code: wgslCode }), entryPoint: 'main' }
+                    });
+
+                    if (dstTexture) dstTexture.destroy();
+                    dstTexture = device.createTexture({
+                        size: [W, H],
+                        format: 'rgba8unorm',
+                        usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING
+                    });
+
+                    const bindGroup = device.createBindGroup({
+                        layout: pipeline.getBindGroupLayout(0),
+                        entries: [
+                            { binding: 0, resource: srcTexture.createView() },
+                            { binding: 1, resource: dstTexture.createView() }
+                        ]
+                    });
+
+                    const encoder = device.createCommandEncoder();
+                    const pass = encoder.beginComputePass();
+                    pass.setPipeline(pipeline);
+                    pass.setBindGroup(0, bindGroup);
+                    pass.dispatchWorkgroups(Math.ceil(W / 8), Math.ceil(H / 8));
+                    pass.end();
+                    device.queue.submit([encoder.finish()]);
+
+                    errorDiv.textContent = '';
+                } catch (e) {
+                    console.error(e);
+                    errorDiv.textContent = String(e.message || e);
+                }
+            }
+
+            let response = await fetch('https://www.arthurbourquin.ch/OuaisLesMedias/aras.jpg').catch(() => null);
+            if (!response || !response.ok) response = await fetch('../../img/aras.jpg').catch(() => null);
+            if (!response || !response.ok) { errorDiv.textContent = 'Image de départ introuvable.'; return; }
+            const blob = await response.blob();
+            const bitmap = await createImageBitmap(blob);
+            await loadImageToTexture(bitmap);
+            bitmap.close();
+            await computeShader();
+            await renderShader();
+        }
+
+        webGpu2DMinimal();
+    </script>
+</body>
+</html>

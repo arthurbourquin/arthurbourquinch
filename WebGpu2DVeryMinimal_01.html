@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title> WebGPU 2D Minimal </title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            font-weight: 300;
+            color: #ddd;
+            background-color: #222;
+        }
+        b { font-weight: 700; }
+        canvas { border: 1px solid #444; display: block; margin-top: 8px; }
+        textarea {
+            color: seagreen;
+            background-color: #111;
+            border: 1px solid #444;
+            width: 100%;
+            height: 100px;
+            font-family: monospace;
+        }
+        #error {
+            color: #e66;
+            white-space: pre-wrap;
+            font-family: monospace;
+            min-height: 1em;
+        }
+        label { display: inline-block; margin-right: 12px; }
+    </style>
+</head>
+<body>
+    <h1> WebGPU 2D Very Minimal </h1>
+
+    <script>
+
+        async function webGpu2DMinimal() {
+
+            const adapter = await navigator.gpu.requestAdapter();
+            const device  = await adapter.requestDevice();
+
+            const bitmap = await (async () => {
+                const truc = await fetch('../img/aras.jpg');
+                const blob = await truc.blob();
+                return await createImageBitmap(blob);
+            })();
+
+            const canvas = (() => {
+                const c = document.createElement('canvas');
+                document.body.appendChild(c);
+                c.width = bitmap.width;
+                c.height = bitmap.height;
+                return c;
+            })();
+            const ctx = canvas.getContext('webgpu');
+            ctx.configure({device, format: navigator.gpu.getPreferredCanvasFormat()});
+
+            const renderPipeline = await device.createRenderPipelineAsync({
+                layout: 'auto',
+                vertex: {
+                    module: device.createShaderModule({
+                        code:
+                            `@vertex
+                            fn vert(@builtin(vertex_index) vi : u32) -> @builtin(position) vec4f {
+                                return array<vec4f, 4>(
+                                    vec4f(-1.2, -0.9, 0, 1),
+                                    vec4f( 0.8, -0.7, 0, 1),
+                                    vec4f(-0.5,  0.9, 0, 1),
+                                    vec4f( 1  ,  1  , 0, 1)
+                                )[vi];
+                            }`
+                        }),
+                    entryPoint: 'vert'
+                },
+                fragment: {
+                    module: device.createShaderModule({ code: `
+                        @group(0) @binding(0) var tex : texture_2d<f32>;
+
+                        @fragment
+                        fn frag(@builtin(position) pos : vec4f) -> @location(0) vec4f {
+                            let uv = vec2u(u32(pos.x), u32(pos.y));
+                            return textureLoad(tex, uv, 0);
+                        }`}),
+                    entryPoint: 'frag',
+                    targets: [{ format: navigator.gpu.getPreferredCanvasFormat() }]
+                },
+                primitive: { topology: 'triangle-strip' }
+            });
+
+            const srcTexture = device.createTexture({
+                size: [bitmap.width, bitmap.height],
+                format: 'rgba8unorm',
+                usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST
+            });
+
+            const bindGroup0 = device.createBindGroup({
+                layout: renderPipeline.getBindGroupLayout(0),
+                entries: [
+                    { binding: 0, resource: srcTexture.createView() }
+                ]
+            });
+
+            device.queue.copyExternalImageToTexture(
+                { source: bitmap }, { texture: srcTexture }, [bitmap.width, bitmap.height]
+            );
+            bitmap.close();
+
+            const encoder = device.createCommandEncoder();
+            const pass = encoder.beginRenderPass({
+                colorAttachments: [{
+                    view: ctx.getCurrentTexture().createView(),
+                    loadOp: 'clear',
+                    storeOp: 'store',
+                    clearValue: { r: 0, g: 0, b: 0, a: 1 },
+                }]
+            });
+            pass.setPipeline(renderPipeline);
+            pass.setBindGroup(0, bindGroup0);
+            pass.draw(4);
+            pass.end();
+            device.queue.submit([encoder.finish()]);
+        }
+
+        webGpu2DMinimal();
+    </script>
+</body>
+</html>

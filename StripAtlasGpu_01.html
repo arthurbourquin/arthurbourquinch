@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title> WebGPU 2D Minimal </title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            font-weight: 300;
+            color: #ddd;
+            background-color: #222;
+        }
+        b { font-weight: 700; }
+        #canvas_Div {
+            width: 400px;
+            height: 400px;
+        }
+        canvas {
+            image-rendering: pixelated;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        input {
+            color: #ddd;
+            background-color: #222;
+            border: 1px solid #444;
+        }
+        textarea {
+            color: seagreen;
+            background-color: #111;
+            border: 1px solid #444;
+            width: 100%;
+            height: 100px;
+            font-family: monospace;
+        }
+        label { display: inline-block; margin-right: 12px; }
+        #busy_Dsp {
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            border-radius: 10px;
+            background-color: yellowgreen;
+        }
+    </style>
+</head>
+<body>
+    <h1> Strip Atlas Tool </h1>
+
+    Layout:
+    <select id="stripAtlasLayout_Sel">
+        <option value="lineHorizontal"> Horizontal </option>
+        <option value="lineVertical"> Vertical </option>
+        <option value="squareRightDown"> Square (Right then Down) </option>
+        <option value="squareDownRight"> Square (Down then Right) </option>
+    </select>
+    &emsp;
+
+    <input id="file_Inp" type="file" accept="text">
+
+    <label> bit depth: <input id="depth_Inp" type="number" value="17" min="1" step="1" style="width:60px"> </label>
+
+    <span id="busy_Dsp"></span>
+
+    <div id="canvas_Div">
+        <canvas id="canvas"></canvas>
+    </div>
+
+    <button id="downloadStripAtlas_Btn"> Download Strip Atlas </button>
+
+    <div id="maxDepth_Dsp"></div>
+    <div id="info_Div"></div>
+
+    <script>
+
+        async function LUT_STRIP_ATLAS() {
+
+            const canvas = document.getElementById('canvas');
+            const stripAtlasLayout_Sel = document.getElementById('stripAtlasLayout_Sel');
+            const depth_Inp = document.getElementById('depth_Inp');
+            const info_Div = document.getElementById('info_Div');
+            const busy_Dsp = document.getElementById('busy_Dsp');
+            const downloadStripAtlas_Btn = document.getElementById('downloadStripAtlas_Btn');
+
+            const LAYOUT_LINE_HORIZONTAL   = 0;
+            const LAYOUT_LINE_VERTICAL     = 1;
+            const LAYOUT_SQUARE_RIGHT_DOWN = 2;
+            const LAYOUT_SQUARE_DOWN_RIGHT = 3;
+
+            let width = 0;
+            let height = 0;
+            let depth = 0;
+            let layout = 0;
+
+            let busy = false;
+
+            function getLayout(layoutString) {
+                switch(layoutString) {
+                    default:
+                    case 'lineHorizontal':  return LAYOUT_LINE_HORIZONTAL;
+                    case 'lineVertical':    return LAYOUT_LINE_VERTICAL
+                    case 'squareRightDown': return LAYOUT_SQUARE_RIGHT_DOWN;
+                    case 'squareDownRight': return LAYOUT_SQUARE_DOWN_RIGHT;
+                }
+            }
+
+            async function setBusy() {
+                busy = true;
+                busy_Dsp.style.backgroundColor = 'orangered';
+            }
+            async function unsetBusy() {
+                busy = false;
+                busy_Dsp.style.backgroundColor = 'yellowgreen';
+            }
+
+            if (!navigator.gpu) return;
+            const adapter = await navigator.gpu.requestAdapter();
+            if (!adapter) return;
+            const device = await adapter.requestDevice();
+            device.addEventListener('uncapturederror', e => console.error(e.error));
+
+
+            function updateParams() {
+                // set layout
+                layout = getLayout(stripAtlasLayout_Sel.value);
+
+                // set depth
+                const maxDim = device.limits.maxTextureDimension2D;
+                const maxDepthLine = Math.floor(Math.sqrt(maxDim)); // dims =  d² × d
+                let maxDepthSquare = 1; // dims =  d⌈√d⌉ × d⌈√d⌉
+                while(maxDepthSquare * Math.ceil(Math.sqrt(maxDepthSquare)) < maxDim)
+                    maxDepthSquare++;
+                maxDepthSquare--;
+                let maxDepth;
+                switch(layout) {
+                    case LAYOUT_LINE_HORIZONTAL:
+                    case LAYOUT_LINE_VERTICAL:
+                        maxDepth = maxDepthLine;
+                        break;
+                    case LAYOUT_SQUARE_DOWN_RIGHT:
+                    case LAYOUT_SQUARE_RIGHT_DOWN:
+                        maxDepth = maxDepthSquare;
+                }
+                depth = parseInt(depth_Inp.value);                
+                if(isNaN(depth)) depth = 17;
+                depth = Math.min(Math.max(depth, 1), maxDepth);
+
+                // ⌈√d⌉ for square layout (dimensions and tile count)
+                const ceilSqrt = Math.ceil(Math.sqrt(depth));
+                const data = new Uint32Array([depth, layout, ceilSqrt, 0]);
+                device.queue.writeBuffer(paramsBuffer, 0, data);
+
+                // set width and height
+                switch(layout) {
+                    case LAYOUT_LINE_HORIZONTAL:
+                        width = depth * depth;
+                        height = depth;
+                        break;
+                    case LAYOUT_LINE_VERTICAL:
+                        width = depth;
+                        height = depth * depth;
+                        break;
+                    case LAYOUT_SQUARE_RIGHT_DOWN:
+                    case LAYOUT_SQUARE_DOWN_RIGHT:
+                        width = height = 
+                            ceilSqrt * depth;
+                        break;
+                }
+
+                function fVal(val) {return `<b>&nbsp;${val}&nbsp;</b>`;}
+                info_Div.innerHTML =
+                    fVal(width)+' x '+fVal(height)+' pixels &emsp;' +
+                    fVal(depth)+' bit depth (bits per channel) <br>' +
+                    '<div style="color: gray">' +
+                    'Max GPU supported image dimension: '+fVal(maxDim)+' x '+fVal(maxDim)+' pixels <br>' +
+                    'Max line layout depth: '+fVal(maxDepthLine)+' <br>' +
+                    'Max square layout depth: '+fVal(maxDepthSquare) +
+                    '</div>'
+                ;
+                return {width: width, height: height, depth: depth, layout: layout, ceilSqrt: ceilSqrt};
+            }
+
+            const preferedCanvasFormat = navigator.gpu.getPreferredCanvasFormat();
+            const ctx = canvas.getContext('webgpu');
+            ctx.configure({device, format: preferedCanvasFormat});
+
+            const renderShaderString =
+`@group(0) @binding(0) var tex : texture_2d<f32>;
+
+@vertex
+fn vert(@builtin(vertex_index) vi : u32) -> @builtin(position) vec4f {
+    return array<vec4f, 4>(
+        vec4f(-1, -1, 0, 1),
+        vec4f( 1, -1, 0, 1),
+        vec4f(-1,  1, 0, 1),
+        vec4f( 1,  1, 0, 1)
+    )[vi];
+}
+
+@fragment
+fn frag(@builtin(position) pos : vec4f) -> @location(0) vec4f {
+    let uv = vec2u(u32(pos.x), u32(pos.y));
+    return textureLoad(tex, uv, 0);
+}`;
+
+            const computeShaderString =
+`struct Params {
+    depth : u32,
+    atlasLayout : u32,
+    ceilSqrt : u32,
+    pad1 : u32
+};
+
+@group(0) @binding(0) var tex : texture_storage_2d<rgba8unorm, write>;
+@group(0) @binding(1) var<uniform> params : Params;
+
+@compute @workgroup_size(8, 8)
+fn main(@builtin(global_invocation_id) gid : vec3u) {
+    let x = gid.x;
+    let y = gid.y;
+
+    let dims = textureDimensions(tex);
+    if (x >= dims.x || y >= dims.y) { return; }
+
+    let n = params.depth;
+    var ri = 0u;
+    var gi = 0u;
+    var bi = 0u;
+
+    if(params.atlasLayout == 0u) {
+        ri = x % n;
+        gi = y;
+        bi = x / n;
+    } else if(params.atlasLayout == 1u) {
+        ri = x;
+        gi = y % n;
+        bi = y / n;
+    } else if(params.atlasLayout == 2u) {
+        ri = x % n;
+        gi = y % n;
+        let tx = x / n;
+        let ty = y / n;
+        bi = ty * params.ceilSqrt + tx;
+    } else if(params.atlasLayout == 3u) {
+        ri = x % n;
+        gi = y % n;
+        let tx = x / n;
+        let ty = y / n;
+        bi = tx * params.ceilSqrt + ty;
+    } else {
+        ri = 0;
+        gi = 0;
+        bi = 0;
+    }
+
+    if(bi >= n) {
+        textureStore(tex, vec2u(x, y), vec4f(0.0));
+        return;
+    }
+
+    let m = f32(n - 1);
+    let r = f32(ri) / m;
+    let g = f32(gi) / m;
+    let b = f32(bi) / m;
+    textureStore(tex, vec2u(x, y), vec4f(r, g, b, 1.0));
+}`;
+
+            const paramsBuffer = device.createBuffer({
+                size: 16,
+                usage:
+                    GPUBufferUsage.UNIFORM |
+                    GPUBufferUsage.COPY_DST
+            })
+
+            const computeModule = device.createShaderModule({code: computeShaderString});
+            const computePipeline = await device.createComputePipelineAsync({
+                layout: 'auto',
+                compute: {
+                    module: computeModule,
+                    entryPoint: 'main'
+                }
+            });
+
+            const renderModule = device.createShaderModule({code: renderShaderString});
+            const renderPipeline = await device.createRenderPipelineAsync({
+                layout: 'auto',
+                vertex: {
+                    module: renderModule,
+                    entryPoint: 'vert'
+                },
+                fragment: {
+                    module: renderModule,
+                    entryPoint: 'frag',
+                    targets: [{format: preferedCanvasFormat}]
+                },
+                primitive: {topology: 'triangle-strip'}
+            });
+
+            let texture = null;
+            let computeBindGroup = null;
+            let renderBindGroup = null;
+
+            function createTexture(width, height) {
+                if(texture) {
+                    texture.destroy();
+                    texture = null;
+                }
+                texture = device.createTexture({
+                    size: [width, height],
+                    format: 'rgba8unorm',
+                    usage:
+                        GPUTextureUsage.STORAGE_BINDING |
+                        GPUTextureUsage.TEXTURE_BINDING
+                });
+                computeBindGroup = device.createBindGroup({
+                    layout: computePipeline.getBindGroupLayout(0),
+                    entries: [
+                        {binding: 0, resource: texture.createView()},
+                        {binding: 1, resource: {buffer: paramsBuffer}}
+                    ]
+                });
+                renderBindGroup = device.createBindGroup({
+                    layout: renderPipeline.getBindGroupLayout(0),
+                    entries: [
+                        {binding: 0, resource: texture.createView()}
+                    ]
+                });
+            }
+
+            async function computeShader() {
+                const encoder = device.createCommandEncoder();
+                const pass = encoder.beginComputePass();
+                pass.setPipeline(computePipeline);
+                pass.setBindGroup(0, computeBindGroup);
+                pass.dispatchWorkgroups(Math.ceil(width / 8), Math.ceil(height / 8));
+                pass.end();
+                device.queue.submit([encoder.finish()]);
+            }
+
+            async function renderShader() {
+                canvas.width  = width;
+                canvas.height = height;
+                const encoder = device.createCommandEncoder();
+                const pass = encoder.beginRenderPass({
+                    colorAttachments: [{
+                        view: ctx.getCurrentTexture().createView(),
+                        loadOp: 'clear',
+                        storeOp: 'store',
+                        clearValue: { r: 0, g: 0, b: 0, a: 1 },
+                    }]
+                });
+                pass.setPipeline(renderPipeline);
+                pass.setBindGroup(0, renderBindGroup);
+                pass.draw(4);
+                pass.end();
+                device.queue.submit([encoder.finish()]);
+            }
+
+            async function update() {
+                if(busy) return;
+                setBusy();
+                const p = await updateParams();
+                await createTexture(p.width, p.height);
+                await computeShader();
+                await renderShader();
+                await device.queue.onSubmittedWorkDone();
+                unsetBusy();
+                const p2 = await updateParams();
+                if(JSON.stringify(p) !== JSON.stringify(p2))
+                    await update();
+            }
+
+            [stripAtlasLayout_Sel, depth_Inp].forEach(inp => {
+                inp.addEventListener('input', async () => {
+                    await update();
+                });
+            })
+
+            downloadStripAtlas_Btn.onclick = async () => {
+                const blob = await new Promise(resolve => canvas.toBlob(resolve));
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `StripAtlas_${depth}.png`;
+                link.click();
+                URL.revokeObjectURL(url);
+            }
+
+            await update();
+
+        }
+
+        LUT_STRIP_ATLAS();
+    </script>
+</body>
+</html>

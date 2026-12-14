@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<head>
+    <title>Debug</title>
+    <style>
+        body { background-color: #222; }
+    </style>
+</head>
+
+<body>
+    <script src="matrix.js"></script>
+    <script src="transform2D.js"></script>
+    <script src="gaussjordan.js"></script>
+    <script src="homography.js"></script>
+    <script src="cornerpin.js"></script>
+    <script src="draw.js"></script>
+
+    <script>
+
+        const ABCD = {
+            from: [
+                {x: 0 , y: 0},
+                {x: 1 , y: 0},
+                {x: 1 , y: 1},
+                {x: 0 , y: 1}
+            ],
+            to: [
+                {x: 0 , y: 0},
+                {x: 1 , y: 0},
+                {x: 1 , y: 1},
+                {x: 0 , y: 1}
+            ]
+        }
+        const BCDA = {
+            from: [
+                {x: 1 , y: 0},
+                {x: 1 , y: 1},
+                {x: 0 , y: 1},
+                {x: 0 , y: 0},
+            ],
+            to: [
+                {x: 1 , y: 0},
+                {x: 1 , y: 1},
+                {x: 0 , y: 1},
+                {x: 0 , y: 0}
+            ]
+        }
+        const rotation = {
+            from: [
+                {x: 0 , y: 0},
+                {x: 1 , y: 0},
+                {x: 1 , y: 1},
+                {x: 0 , y: 1}
+            ],
+            to: [
+                {x: 1 , y: 0},
+                {x: 0 , y: 0},
+                {x: 0 , y: 1},
+                {x: 1 , y: 1}
+            ]
+        }
+        const flipX = {
+            from: [
+                {x: 0 , y: 0},
+                {x: 1 , y: 0},
+                {x: 1 , y: 1},
+                {x: 0 , y: 1}
+            ],
+            to: [
+                { x: 0.5 , y:  0  },
+                { x:   1 , y: 0.5 },
+                { x: 0.5 , y:   1 },
+                { x:   0 , y: 0.5 }
+            ]
+        }
+        const rotation45Shrink = {
+            from: [
+                {x: 0 , y: 0},
+                {x: 1 , y: 0},
+                {x: 1 , y: 1},
+                {x: 0 , y: 1}
+            ],
+            to: [
+                {x: 1 , y: 0},
+                {x: 1 , y: 1},
+                {x: 0 , y: 1},
+                {x: 0 , y: 0}
+            ]
+        }
+        const toSligntlyDeform = {
+            from: [
+                {x: 0 , y: 0},
+                {x: 1 , y: 0},
+                {x: 1 , y: 1},
+                {x: 0 , y: 1}
+            ],
+            to: [
+                {x: 0.1 , y: 0.05},
+                {x: 0.9 , y: 0.85},
+                {x: 1.1 , y: 0.9},
+                {x: -0.1 , y: 1.1}
+            ]
+        }
+        const fromSligntlyDeform = {
+            from: toSligntlyDeform.to,
+            to: toSligntlyDeform.from
+        }
+        function runTest(set) {
+            console.log(computeHomography(set.from,set.to));
+        }
+
+        runTest(ABCD);
+        runTest(BCDA);
+        runTest(rotation);
+        runTest(flipX);
+        runTest(rotation45Shrink);
+        runTest(toSligntlyDeform);
+        runTest(fromSligntlyDeform);
+
+    </script>
+</body>

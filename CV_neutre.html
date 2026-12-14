@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+        <title> CV — Arthur Bourquin </title>
+        <style>
+            :root {
+                --color-text: #222;
+                --color-muted: #888;
+                --color-accent: seagreen;
+                --color-border: #ddd;
+                --color-bg: #ffffff;
+
+                --font-main: "Open Sans";
+                --font-name-size: 32px;
+                --font-subtitle-size: 18px;
+                --font-section-size: 14px;
+                --font-body-size: 14px;
+
+                --page-max-width: 800px;
+                --page-padding: 48px;
+            }
+
+            * { box-sizing: border-box; }
+
+            body {
+                font-family: var(--font-main);
+                color: var(--color-text);
+                background: var(--color-bg);
+                max-width: var(--page-max-width);
+                margin: 0 auto;
+                padding: var(--page-padding);
+                line-height: 1.5;
+            }
+
+            h1 {
+                font-size: var(--font-name-size);
+                letter-spacing: 1px;
+                margin: 0 0 4px 0;
+            }
+
+            .subtitle {
+                color: var(--color-accent);
+                font-size: var(--font-subtitle-size);
+                margin: 0 0 14px 0;
+            }
+
+            .contact {
+                color: var(--color-muted);
+                font-size: 13px;
+                margin: 0 0 28px 0;
+            }
+
+            h2 {
+                font-size: var(--font-section-size);
+                color: var(--color-accent);
+                text-transform: uppercase;
+                letter-spacing: 1.5px;
+                border-bottom: 1px solid var(--color-border);
+                padding-bottom: 6px;
+                margin: 32px 0 12px 0;
+            }
+
+            .entry {
+                font-size: var(--font-body-size);
+                margin: 12px 0 2px 0;
+            }
+
+            .entry .dates {
+                font-weight: bold;
+                display: inline-block;
+                min-width: 150px;
+            }
+
+            .entry .function {
+                margin-right: 10px;
+            }
+
+            .entry .place {
+                color: var(--color-muted);
+                font-style: italic;
+            }
+
+            .note {
+                font-size: 13px;
+                color: var(--color-muted);
+                margin: 2px 0 8px 150px;
+            }
+
+            .skills p {
+                font-size: var(--font-body-size);
+                margin: 4px 0;
+            }
+
+            .skills .skill {
+                font-weight: bold;
+                color: var(--color-text);
+                margin-right: 10px;
+            }
+
+            .header {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 24px;
+            }
+
+            .header-text {
+                flex: 1;
+            }
+
+            .photo {
+                width: 150px;
+                height: 150px;
+                object-fit: cover;
+                border: 1px solid #ddd;
+            }
+
+            @media print {
+                body { padding: 0; max-width: 100%; }
+            }
+        </style>
+    </head>
+    <body>
+
+        <div class="header">
+
+        <div class="header-text">
+
+            <h1> ARTHUR BOURQUIN </h1>
+
+            <p class="subtitle">Curriculum Vitae</p>
+
+            <p class="contact">
+                <span id="email"> </span> &nbsp;·&nbsp;
+                <span id="phone"> </span> &nbsp;·&nbsp;
+                <span id="website"> www.tohm.ch </span> &nbsp;·&nbsp;
+                <span id="city"> </span>
+            </p>
+            </div>
+
+            <img class="photo" src="https://arthurbourquin.ch/OuaisLesMedias/Arthur.jpg" alt="Photo d'Arthur Bourquin">
+        </div>
+
+        <h2> Expérience professionnelle </h2>
+
+        <p class="entry">
+            <span class="dates"> 2015 – aujourd'hui </span>
+            <span class="function"> Indépendant </span>
+            <span class="place"> Tohm Studio, Lausanne </span>
+        </p>
+        <p class="note">
+            Communication vidéo (Unil, Car Postal, TL, RTS, ...)
+        </p>
+
+        <p class="entry">
+            <span class="dates"> 2019 – 2024 </span>
+            <span class="function"> Enseignant Motion Design &amp; VFX </span>
+            <span class="place"> LMDM, Nyon </span>
+        </p>
+
+        <p class="entry">
+            <span class="dates"> 2013 – 2015 </span> 
+            <span class="function"> Motion Designer 2D/3D </span>
+            <span class="place"> Ramon + Pedro, Lausanne </span>
+        </p>
+
+        <p class="entry">
+            <span class="dates"> 2011 </span>
+            <span class="function"> Livreur </span>
+            <span class="place"> La Poste, Genève </span>
+        </p>
+
+        <h2>Formation</h2>
+
+        <p class="entry">
+            <span class="dates"> 2025 </span>
+            <span class="function"> Informatique logicielle (1ère année) </span>
+            <span class="place"> HEIG-VD, Yverdon </span>
+        </p>
+
+        <p class="entry">
+            <span class="dates"> 2012 </span>
+            <span class="function"> Master européen, Bande dessinée et arts séquentiels </span>
+            <span class="place"> EPAC, Saxon</span>
+        </p>
+
+        <p class="entry">
+            <span class="dates"> 2007 – 2010 </span> 
+            <span class="function"> Bachelor européen, Bande dessinée et arts séquentiels </span>
+            <span class="place"> EPAC, Saxon</span>
+        </p>
+
+        <p class="entry">
+            <span class="dates"> 2011 </span>
+            <span class="function"> Formation After Effects </span>
+            <span class="place"> CadSchool, Genève </span>
+        </p>
+
+        <p class="entry">
+            <span class="dates"> 2004 – 2006 </span>
+            <span class="function"> Maturité technique, Architecture </span>
+            <span class="place"> EET, Genève </span>
+        </p>
+
+        <h2> Activité actuelle </h2>
+
+        <p class="entry">
+            <span class="dates"> 2025 – aujourd'hui </span>
+            <span class="function"> Pratique autodidacte de la programmation </span>
+            <span class="place"> orientée mathématiques et géométrie </span>
+        </p>
+
+        <h2> Autre </h2>
+
+        <p class="entry">
+            <span class="dates"> 2016 </span>
+            <span class="function"> Séjour de six mois à Taïwan </span>
+        </p>
+
+        <h2> Compétences </h2>
+
+        <div class="skills">
+            <p>
+                <span class="skill"> Savoir-être : </span>
+                autonomie, rigueur, créativité, capacité d'adaptation, résolution de problèmes.
+            </p>
+            <p>
+                <span class="skill"> Informatique : </span>
+                JavaScript, HTML/CSS, C.
+            </p>
+            <p>
+                <span class="skill"> Logiciels : </span>
+                After Effects, suite Adobe, Blender.
+            </p>
+        </div>
+
+    </body>
+
+    <script>
+        const a = Math.sqrt(1.7459081475918704e+21).toString();
+        document.getElementById('phone').innerText =
+            '+'+a[0]+a[1]+' '+a[2]+a[3]+' '+a[4]+a[5]+a[6]+' '+a[7]+a[8]+' '+a[9]+a[10];
+
+        document.getElementById('email').innerText =
+            `aqreqm:mg_c#W[`
+            .split('')
+            .map(
+                (k,i) => String.fromCharCode(
+                    k.charCodeAt(0) + i
+                )
+            )
+            .join('')
+
+        const website = document.getElementById('website');
+        website.addEventListener('click', () => {
+            window.open('https://www.tohm.ch', '_blank');
+        });
+        website.addEventListener('mouseenter', () => {
+            website.style.cursor = 'pointer';
+        });
+
+        document.getElementById('city').innerText =
+            `Lbwvestl`
+            .split('')
+            .map(
+                (k,i) => String.fromCharCode(
+                    k.charCodeAt(0) - i
+                )
+            )
+            .join('')
+
+        </script>
+</html>

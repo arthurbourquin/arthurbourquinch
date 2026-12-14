@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<head>
+    <title>Corner Pin</title>
+    <style>
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            color: #ddd;
+            background-color: #222;
+        }
+
+        #canvaseContainer {
+            width: 300px;
+            height: 300px;
+        }
+
+        canvas { border: 1px solid #444; }
+
+        #pins,
+        #srcImg,
+        #destImg {
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        #pins    {z-index: 2;}
+        #destImg {z-index: 1;}
+        #srcImg  {z-index: 0;}
+
+        #controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sliderContainer {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .buttonFromTo {
+            border: 0; 
+            border-radius: 5px;
+            padding: 5px 10px;
+        }
+        #resetFromButton {border-radius: 0px;}
+        #resetToButton {border-radius: 100px;}
+    </style>
+</head>
+
+<body>
+
+    <div id="canvaseContainer">
+        <canvas id="pins"     width="256" height="256"></canvas>
+        <canvas id="destImg"  width="256" height="256"></canvas>
+        <canvas id="srcImg"   width="256" height="256"></canvas>
+    </div>
+    <div id="controls">
+        <div>
+            <button onclick="setCornetsPositions('from')" id="resetFromButton" class="buttonFromTo">Reset From</button>
+            <button onclick="setCornetsPositions('to')" id="resetToButton" class="buttonFromTo">Reset To</button>
+            <button onclick="setCornetsPositions('from=to')" class="buttonFromTo">From = To</button>
+            <button onclick="setCornetsPositions('to=from')" class="buttonFromTo">To = From</button>
+            <button onclick="setCornetsPositions('swap')" class="buttonFromTo">Swap</button>
+        </div>
+        <div class="sliderContainer">
+            Final Image Opacity
+            <input id="destImgOpacitySlider" type="range" min="0" value="0.5" max="1" step="0.01">
+        </div>
+        <div class="sliderContainer">
+            Source Image Opacity
+            <input id="srcImgOpacitySlider" type="range" min="0" value="1" max="1" step="0.01">
+        </div>
+        <select onchange="LoadImageOnSourceCanvas(this.value);">
+            <option>posters.jpg</option>
+            <option>PowerPin.jpg</option>
+            <option>StreetSign.jpg</option>
+            <option>PerspectiveA.jpg</option>
+            <option>PerspectiveB.jpg</option>
+        </select>
+    </div>
+
+    <script src="matrix.js"></script>
+    <script src="transform2D.js"></script>
+    <script src="gaussjordan.js"></script>
+    <script src="homography.js"></script>
+    <script src="cornerpin.js"></script>
+    <script src="draw.js"></script>
+    <script>
+
+        // Opacity sliders
+
+        const sliders = {
+            srcImg: document.getElementById("srcImgOpacitySlider"),
+            destImg: document.getElementById("destImgOpacitySlider"),
+        };
+        sliders.srcImg.addEventListener("input", () => {
+            setOpacity("srcImg",sliders.srcImg.value)
+        })
+        sliders.destImg.addEventListener("input", () => {
+            setOpacity("destImg",sliders.destImg.value)
+        })
+        function customCurve(x,a) {const xa = Math.pow(x,a);return xa/(xa+Math.pow(1-x,a));}
+        function setOpacity(elementId,opacity) {document.getElementById(elementId).style.opacity = customCurve(opacity,2);}
+        setOpacity("srcImg",sliders.srcImg.value);
+        setOpacity("destImg",sliders.destImg.value);
+
+        // canvases
+        const canvases = {
+            pins    : document.getElementById("pins"),
+            destImg : document.getElementById("destImg"),
+            srcImg  : document.getElementById("srcImg")
+        }
+        // pins
+        const pins = {
+            from: [{x: 48, y: 32}, {x: 198, y: 77}, {x: 208, y: 217}, {x: 56, y: 178}],
+            to:   [{x:  0, y:  0}, {x: 256, y:  0}, {x: 256, y: 256}, {x:  0, y: 256}],
+        }
+        const input = { mouseX: 0 , mouseY: 0 , isMouseDown: false};
+        const sprite = { activePin: undefined , isDragging: false , dragOffset: {x: 0, y: 0} };
+
+        // source image
+        function LoadImageOnSourceCanvas(imagePath) {
+            const sourceImage = new Image();
+            sourceImage.onload = () => {
+                const cvs = canvases.srcImg;
+                const ctx = cvs.getContext('2d');
+                ctx.drawImage(sourceImage,0,0,cvs.width,cvs.height);
+            }
+            sourceImage.crossOrigin = "anonymous";
+            sourceImage.src = imagePath;
+        }
+        LoadImageOnSourceCanvas("StreetSign.jpg");
+
+        function setCornetsPositions(mode) {
+            const imageCorners = [{x:0,y:0},{x:255,y:0},{x:255,y:255},{x:0,y:255}];
+            switch(mode) {
+                case "from": pins.from = imageCorners; break;
+                case "to": pins.to = imageCorners; break;
+                case "from=to": pins.from = pins.to; break;
+                case "to=from": pins.to = pins.from; break;
+                case "swap":
+                    const tmp = pins.from;
+                    pins.from = pins.to;
+                    pins.to = tmp;
+                    break;
+                default: break;
+            }
+        }
+
+        // program
+
+        function draw() {
+            drawPins(canvases.pins,pins)
+            cornerPin(canvases.srcImg, canvases.destImg, pins);
+        }
+
+        function setup(pinCanvas) {
+            function detectHoverdPin(x,y) {
+                const tolerance = 10;
+                for(const set in pins)
+                    for(const pin of pins[set]) {
+                        const dx = pin.x - x;
+                        const dy = pin.y - y;
+                        const inX = Math.abs(dx) < tolerance
+                        const inY = Math.abs(dy) < tolerance
+                        if(inX && inY)
+                            return pin;
+                    }
+                    return undefined;
+            }
+            pinCanvas.addEventListener("mousemove", e => {
+                const rect = pinCanvas.getBoundingClientRect();
+                input.mouseX = e.clientX - rect.left;
+                input.mouseY = e.clientY - rect.top;
+            });
+            pinCanvas.addEventListener("mousedown", () => {
+                input.isMouseDown = true;
+                sprite.activePin = detectHoverdPin(input.mouseX, input.mouseY);
+                if(sprite.activePin) {
+                    sprite.isDragging = true;
+                    sprite.dragOffset.x = sprite.activePin.x - input.mouseX;
+                    sprite.dragOffset.y = sprite.activePin.y - input.mouseY;
+                }
+            });
+            window.addEventListener("mouseup", () => {
+                input.isMouseDown = false;
+                sprite.isDragging = false;
+                sprite.activePin = undefined;
+            });
+        }
+
+        function updatePin() {
+            if(sprite.isDragging && sprite.activePin) {
+                sprite.activePin.x = input.mouseX + sprite.dragOffset.x;
+                sprite.activePin.y = input.mouseY + sprite.dragOffset.y;
+            }
+        }
+
+        function run() {
+            updatePin();
+            draw();
+            requestAnimationFrame(run);
+        }
+
+        setup(canvases.pins);
+        run();
+
+    </script>
+</body>

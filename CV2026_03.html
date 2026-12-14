@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+<title>Arthur Bourquin – CV</title>
+
+<style>
+    :root {
+        --color1: #ffc300;
+        --color2: #ea498b;
+        --lowwhite: #ddd;
+        --darkgray: #222;
+        --grey: #888;
+
+        --T1: 23mm;
+        --V1: 10mm;
+    }
+    @page {size: A4; margin: 0;}
+    * {box-sizing: border-box;}
+    body {
+        margin: 2mm;
+        background: grey;
+    }
+    .page {
+        width: 210mm;
+        height: 297mm;
+        margin: auto;
+        background: white;
+        position: relative;
+        overflow: hidden;
+    }
+    
+
+
+    #photoArthur {
+        position: absolute;
+        top: var(--V1);
+        left: var(--T1);
+        width: 35mm;
+        height: auto;
+    }
+    #header {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        color: var(--grey);
+        position: absolute;
+        top: 10mm;
+        left: 65mm;
+    }
+    #name {
+        font-family: "Oswald";
+        font-size: 24pt;
+        text-transform: uppercase;
+        line-height: 1;
+    }
+    #contact {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 1mm 5mm;
+        margin-top: 4mm;
+        font-family: "Roboto";
+        font-size: 10pt;
+    }
+    #contact a {
+        color: var(--grey);
+        text-decoration: underline;
+    }
+    #role {
+        font-family: "Roboto";
+        font-weight: 300;
+        font-size: 13pt;
+        margin-top: 4mm;
+    }
+    #print_Div {
+        z-index: 2;
+        font-family: "Roboto";
+        font-size: 10pt;
+        text-align: right;
+        color: var(--grey);
+        position: absolute;
+        padding: 1mm;
+        right: 10mm;
+        top: var(--V1);
+        cursor: pointer;
+    }
+
+
+    #main {
+        position: absolute;
+        top: 66mm;
+        left: var(--T1);
+        display: flex;
+        flex-direction: column;
+        gap: 15mm;
+        font-family: "Roboto";
+        font-size: 11pt;
+        line-height: 1;
+    }
+    .category {
+        display: flex;
+        flex-direction: row;
+    }
+    .categoryTitleBox {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 500;
+        text-transform: uppercase;
+        white-space: nowrap;
+        writing-mode: sideways-lr;
+    }
+    .categoryTitle {
+        flex: 0 0 auto;
+        padding-top: 1.5mm;
+        border-top: 1px solid var(--darkgray);
+    }
+    .categoryTitleFill {
+        width: 0;
+        flex: 1;
+        border-left: 1px solid var(--darkgray);
+    }
+    .categoryTitleFill2 {
+        width: 1mm;
+        height: 1mm;
+        background-color: var(--darkgray);
+        border-radius: 50%;
+        flex: 0 0 auto;
+    }
+    .periods {
+        display: flex;
+        flex-direction: column;
+        gap: 6mm;
+    }
+    .period {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+    }
+    .dateOrganization {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        gap: 2mm;
+        align-items: baseline;
+        margin: 0 0 2mm 0;
+    }
+    .date {
+        font-weight: 100;
+        margin-left: 7mm;
+        font-size: 13pt;
+    }
+    .organization {
+        font-weight: 800;
+        border-bottom: 2px solid var(--color2);
+    }
+    .city {
+        font-style: italic;
+    }
+    .jobDescription {
+        font-weight: 400;
+        margin-left: 16mm;
+    }
+    .jobDescription a {
+        color: var(--darkgray);
+    }
+    ul {margin: 0; padding: 0;}
+    li {margin: 0 0 1mm 0; padding: 0;}
+
+    #skills {
+        display: flex;
+        flex-direction: column;
+    }
+    .skill {
+        display: flex;
+        flex-direction: row;
+        gap: 2mm;
+        margin: 0 0 2mm 6mm;
+    }
+    .skillTitle {
+        font-weight: 600;
+    }
+    .skillList {
+        font-weight: 300;
+    }
+
+
+    canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+    }
+
+    .content {
+        position: relative;
+        z-index: 1;
+        padding: 15mm;
+    }
+
+
+    @media print {
+        body {
+            background: white;
+            margin: 0;
+        }
+        .noPrint {
+            display: none;
+        }
+    }
+</style>
+</head>
+
+<body>
+    <div class="page">
+        <canvas id="canvas" class="noPrint"></canvas>
+
+        <div class="content">
+            <img src="http://www.arthurbourquin.ch/OuaisLesMedias/ArthurB.jpg" id="photoArthur">
+
+            <div id="header">
+                <span id="name">Arthur Bourquin</span>
+                <span id="contact">
+                    <span>arthur@tohm.ch</span>
+                    <span>+41 78 406 57 14</span>
+                    <span><a href="https://www.tohm.ch">www.tohm.ch</a></span>
+                    <span>Av des Boveresses 51, 1010 Lausanne</span>
+                    <span>Suisse</span>
+                    <span>7 mai 1986</span>
+                </span>
+                <span id="role">
+                    Enseignant en motion design &amp; VFX
+                </span>
+            </div>
+
+            <div id="print_Div" class="noPrint"></div>
+
+            <div id="main">
+
+                <div class="category">
+                    <div class="categoryTitleBox">
+                        <span class="categoryTitle">Expériences</span>
+                        <span class="categoryTitleFill"></span>
+                        <span class="categoryTitleFill2"></span>
+                    </div>
+                    <div class="periods">
+                        <div class="period">
+                            <div class="dateOrganization">
+                                <span class="date">2015 – aujourd'hui</span>
+                                <span class="organization">Indépendant</span>
+                            </div>
+                            <div class="jobDescription">
+                                <ul>
+                                    <li>
+                                        Différents projets sur mandats, détails sur mon
+                                        <a href="https://www.arthurbourquin.ch/TohmLiens.html">portfolio</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="period">
+                            <div class="dateOrganization">
+                                <span class="date">2019 – 2024</span>
+                                <span class="organization">Les Maîtres Du Monde</span>
+                                <span class="city">Nyon</span>
+                            </div>
+                            <div class="jobDescription">
+                                <ul>
+                                    <li>Motion design, animation et effets numériques 2<sup>e</sup>/3<sup>e</sup> année Bachelor</li>
+                                    <li>After Effects, Nuke, Blender 2<sup>e</sup>/3<sup>e</sup> année Bachelor</li>
+                                    <li>Aide ponctuelles 1<sup>e</sup> année Master</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="period">
+                            <div class="dateOrganization">
+                                <span class="date">2013 – 2015</span>
+                                <span class="organization">Ramon + Pedro</span>
+                                <span class="city">Lauanne</span>
+                            </div>
+                            <div class="jobDescription">
+                                <ul>
+                                    <li>Motion design</li>
+                                    <li>VFX et compositing</li>
+                                    <li>Storyboard</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category">
+                    <div class="categoryTitleBox">
+                        <span class="categoryTitle">Formations</span>
+                        <span class="categoryTitleFill"></span>
+                        <span class="categoryTitleFill2"></span>
+                    </div>
+                    <div class="periods">
+                        <div class="period">
+                            <div class="dateOrganization">
+                                <div class="date">2024 – 2025</div>
+                                <div class="organization">HEIG-VD</div>
+                                <span class="city">Yverdon-les-Bains</span>
+                            </div>
+                            <div class="jobDescription">
+                                <ul>
+                                    <li>
+                                        Informatique logicielle
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="period">
+                            <div class="dateOrganization">
+                                <div class="date">2011</div>
+                                <div class="organization">CadSchool</div>
+                                <span class="city">Genève</span>
+                            </div>
+                            <div class="jobDescription">
+                                <ul>
+                                    <li>
+                                        Divers modules (After Effects, InDesign, Illustrator, ePortfolio)
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="period">
+                            <div class="dateOrganization">
+                                <div class="date">2006 – 2012</div>
+                                <div class="organization">EPAC</div>
+                                <span class="city">Saxon</span>
+                            </div>
+                            <div class="jobDescription">
+                                <ul>
+                                    <li>European Master en arts séquentiels et diffusion internationale</li>
+                                    <li>European Bachelor en bande dessinée et mouveaux médias</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="period">
+                            <div class="dateOrganization">
+                                <div class="date">2006</div>
+                                <div class="organization">Buche</div>
+                                <span class="city">Genève</span>
+                            </div>
+                            <div class="jobDescription">
+                                <ul>
+                                    <li>
+                                        Stage de 3 mois chez un auteur BD (Glénat)
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="period">
+                            <div class="dateOrganization">
+                                <div class="date">2003 – 2006</div>
+                                <div class="organization">EET</div>
+                                <span class="city">Genève</span>
+                            </div>
+                            <div class="jobDescription">
+                                <ul>
+                                    <li>
+                                        Maturité technique en arthitecture et génie civil
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category">
+                    <div class="categoryTitleBox">
+                        <span class="categoryTitle">Autre</span>
+                        <span class="categoryTitleFill"></span>
+                        <span class="categoryTitleFill2"></span>
+                    </div>
+                    <div id="skills">
+                        <div class="skill">
+                            <span class="skillTitle">Qualités :</span>
+                            <span class="skillList">Créativité, rigueur, autonomie</span>
+                        </div>
+                        <div class="skill">
+                            <span class="skillTitle">Informatique :</span>
+                            <span class="skillList">Python, JavaScript, C, C++, WGSL</span>
+                        </div>
+                        <div class="skill">
+                            <span class="skillTitle">Logiciels :</span>
+                            <span class="skillList">
+                                Blender, After Effects, suite Adobe, Krita, InkScape, Gimp, ffmpeg
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+
+
+
+function drawBackground() {
+
+    const px = cm => 300 * cm / 2.54;
+    const pt = size => size * 300 / 72;
+
+    const [W, H, h] = [2480, 3508, 2 / 11];
+    const [W1, H1] = [W, Math.floor(H * h)];
+    const [W2, H2] = [W, Math.floor(H * (1 - h))];
+    const VA = px(29.7 * 2 / 11);
+
+    const cvs = document.getElementById("canvas");
+    [cvs.width, cvs.height] = [W, H];
+    const ctx = cvs.getContext("2d");
+    const cvs1 = document.createElement("canvas");
+    [cvs1.width, cvs1.height] = [W1, H1];
+    const cvs2 = document.createElement("canvas");
+    [cvs2.width, cvs2.height] = [W2, H2];
+
+    function drawCvs(cvs, col1, col2, offset=[0, 0]) {
+        const [w, h] = [cvs.width, cvs.height];
+        const ctx = cvs.getContext("2d");
+        ctx.fillStyle = col1;
+        ctx.fillRect(0, 0, cvs.width, cvs.height);
+
+        ctx.fillStyle = col2;
+        const [dx, dy] = offset;
+
+        let gap = 200;
+        for(let y = dy % gap; y < h; y += gap)
+            for(let x = dx % gap; x < w; x += gap) {
+                ctx.beginPath();
+                ctx.arc(x, y, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        gap = 40;
+        for(let y = dy % gap; y < h; y += gap)
+            for(let x = dx % gap; x < w; x += gap) {
+                ctx.beginPath();
+                ctx.arc(x, y, 1, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        ctx.strokeStyle = col2;
+        ctx.lineWidth = 1;
+        gap = 430;
+        let [sx, sy] = [dx + 32, dy + 47];
+        for(let x = sx % gap; x < w; x += gap) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for(let y = sy % gap; y < h; y += gap) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+        sx += 10; sy += 10;
+        for(let y = sy % gap; y < h; y += gap)
+            for( x = sx % gap; x < w; x += gap) {
+                ctx.fillRect(x, y, 16, 7);
+                ctx.fillRect(x, y, 7, 16);
+            }
+        function ellipse(x, y, w, h, a) {
+            ctx.beginPath(); ctx.ellipse(px(x)+dx, px(y)+dy, px(w), px(h), Math.PI * a / 180, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.lineWidth = 2;
+        ellipse(2, 1, 10, 3, -23);
+        ellipse(25, 5, 8, 15, 45);
+        ellipse(0, 34, 30, 15, 50);
+        ellipse(15, 15, 10, 10, 0);
+    }
+
+    drawCvs(cvs1, "#333333", "#444444");
+    drawCvs(cvs2, "#ffc300", "#ffa000", [px(7), px(0)]);
+
+    ctx.drawImage(cvs1, 0, 0);
+    ctx.drawImage(cvs2, 0, H1);
+}
+drawBackground()
+
+
+
+
+// Change avatar
+const avatar = document.getElementById("photoArthur");
+let avatarIndex = 0;
+const avatarnames = ["Arthur", "ArthurB", "ArthurC"];
+avatar.addEventListener("click", () => {
+    avatarIndex = (avatarIndex + 1) % avatarnames.length;
+    avatar.src =
+        "https://www.arthurbourquin.ch/OuaisLesMedias/" +
+        avatarnames[avatarIndex] + ".jpg";
+});
+
+// change theme (color/print)
+let isColorTheme = true;
+const print_Div = document.getElementById("print_Div");
+print_Div.addEventListener("click", () => {
+    isColorTheme = !isColorTheme;
+    if(isColorTheme) {
+        document.getElementById("canvas").style.display = "flex";
+        print_Div.innerHTML = "version<br>imprimable";
+    } else {
+        document.getElementById("canvas").style.display = "none";
+        print_Div.innerHTML = "version<br>couleur";
+    }
+});
+print_Div.innerHTML = "version<br>imprimable";
+
+
+
+
+
+        </script>
+    </div>
+</body>
+</html>

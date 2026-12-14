@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            color: #ddd;
+            background-color: #222;
+        }
+        textarea {
+            color: #ddd;
+            background-color: #222;
+            border: 1px solid #444;
+        }
+        #input {height: 300px;}
+        #output {height: 300px;}
+    </style>
+</head>
+
+<body>
+    <textarea id="input"></textarea>
+    <textarea id="output"></textarea>
+    <script>
+        const regexElm = document.getElementById("regex");
+        const inputElm = document.getElementById("input");
+        const outputElm = document.getElementById("output");
+
+        function convert() {
+            let str = inputElm.value;
+            str = str.replace( /(?<=START)([\s\S]*?)(?=END)/gm , (match , token ) => {
+                token = token.replace( /needle/gm , '------');
+                return token;
+            });
+
+            outputElm.value = str;
+        }
+        inputElm.addEventListener("input", convert);
+        convert();
+
+
+        let str = "needle START needle END needle START needle END needle needle START needle END needle needle";
+        console.log(str);
+        str = str.replace( /(?<=START)([\s\S]*?)(?=END)/gm , (match , token ) => {
+            token = token.replace( /needle/gm , '------');
+            return token;
+        });
+        console.log(str);
+
+    </script>
+</body>
+</html>

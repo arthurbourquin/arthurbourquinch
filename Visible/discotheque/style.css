@@ -1,0 +1,75 @@
+:root {
+    --bg: #fff;
+    --text: #17181a;
+    --muted: #74777d;
+    --line: #e8e9eb;
+    color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+    :root { --bg: #131416; --text: #eeeff1; --muted: #92959c; --line: #292b2f; }
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    max-width: 52rem;
+    margin: auto;
+    padding: 4rem 1.5rem;
+    font: 400 1rem/1.5 'Instrument Sans', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+h1 { font-size: 1rem; font-weight: 500; }
+
+.picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 2.5rem;
+    padding: 3rem 0 4rem;
+}
+
+.cover { display: block; flex: none; width: 2.5rem; height: 2.5rem; background: var(--line); }
+.cover img { display: block; width: 100%; height: 100%; object-fit: cover; animation: fade .5s; }
+.cover.big { width: 150px; height: auto; aspect-ratio: 1; }
+@keyframes fade { from { opacity: 0; } }
+
+.pick-title { font-size: 16px; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
+.by { color: var(--muted); }
+
+button {
+    margin-top: 1.5rem;
+    padding: .55rem 1.25rem;
+    border: 1px solid var(--text);
+    border-radius: 2rem;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+}
+button:hover { background: var(--text); color: var(--bg); }
+button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+.artist {
+    display: grid;
+    grid-template-columns: 12rem 1fr;
+    gap: 1rem;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--line);
+}
+h2 { font-size: inherit; font-weight: 500; }
+ul { list-style: none; }
+li { display: flex; align-items: center; gap: 1rem; padding: .35rem 0; color: var(--muted); }
+li.picked { color: var(--text); font-weight: 500; }
+
+@media (max-width: 36rem) {
+    .artist { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cover img { animation: none; }
+}
+
+/* Placeholder : un disque discret */
+.cover { background: radial-gradient(circle, var(--bg) 0 4%, var(--muted) 5% 6%, var(--line) 7% 36%, var(--muted) 37% 37.5%, var(--line) 38%); }

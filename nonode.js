@@ -1,38 +1,16 @@
 const fs = require('fs');
-const content = fs.readFileSync("C:\\Users\\arthu\\Downloads\\Arthur_Theque - Musique.tsv", 'utf8');
+const content = fs.readFileSync("./visible/discotheque/disco.json", 'utf8');
+const ouais = JSON.parse(content);
 
-const tsv =
-    content
-    .split("\n")
-    .map(
-        row =>
-            row.
-            split("\t")
-            .filter(album =>
-                album
-                .trim()
-            )
-            .filter(
-                row =>
-                    row.length !== 0
-            )
-        );
-
-const THEQUE = {};
-
-for(const l of tsv) {
-    const a = l[0];
-    if(!a || a.length <= 1) continue;
-    THEQUE[a] = [];
-    for(const album of l) {
-        if(album !== "")
-            THEQUE[a].push(album);
-    }
-}
+if(true)
+for(const [ar, al] of Object.entries(ouais))
+    if(ar === al[0])
+        al.shift();
 
 
+if(true)
 fs.writeFileSync(
-    './visible/discotheque/discotheque.json',
-    JSON.stringify(THEQUE, null, 4),
+    './visible/discotheque/disco.json',
+    JSON.stringify(ouais, null, 4),
     "utf8"
 );

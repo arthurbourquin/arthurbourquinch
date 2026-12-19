@@ -31,7 +31,7 @@ async function main() {
         ctx.rotate(time / 10);
         ctx.translate(-W/2, -H/2);
 
-        ctx.globalAlpha = 0.04;
+        ctx.globalAlpha = 0.02;
         ctx.drawImage(img, ox, oy, w, h);
 
         ctx.globalCompositeOperation = 'screen';

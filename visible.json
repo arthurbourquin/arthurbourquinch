@@ -1,18 +1,98 @@
 {
-    "about-website_01.html": null,
-    "about_02.html": null,
-    "arthuriennes_02.html": null,
-    "brush_02.html": null,
+    "contact": {
+        "about-website_01.html": {},
+        "about_02.html": {},
+        "Contact_03.html": {},
+        "professionnel": {
+            "CV2026_03.html": {}
+        }
+    },
+    "discotheque": {
+        "disco.json": {},
+        "index.html": {},
+        "script.js": {},
+        "style.css": {}
+    },
+    "interactif": {
+        "brush_02.html": {},
+        "cerveau-plus": {
+            "Cartons_101.html": {},
+            "CercleTrigo_02.html": {},
+            "EntrainementBinaire_02.html": {},
+            "idrem_01.html": {},
+            "Kaprekar.html": {},
+            "LaTeX_11.html": {},
+            "livret.html": {},
+            "RegressionLineaire_01.html": {},
+            "RepresentationBinaire_02.html": {},
+            "Sorting_04.html": {},
+            "TrigoQuizz_04.html": {}
+        },
+        "GlobeProjectionConversion_11.html": {},
+        "Globe_13.html": {},
+        "Horloge_01.html": {},
+        "ImageManipulation_03.html": {},
+        "Labyrinth_04.html": {}
+    },
     "jeux-educatifs": {
-        "engrenages_05.html": null,
-        "multications_01.html": null,
-        "symetrie_01.html": null
+        "engrenages_05.html": {},
+        "multications_01.html": {},
+        "symetrie_01.html": {}
+    },
+    "pratique": {
+        "avance": {
+            "Calculettes_03.html": {},
+            "Conversion_02.html": {},
+            "FunctionDrawing_05.html": {},
+            "StepOp.html": {},
+            "WordCount_03.html": {}
+        },
+        "Des_02.html": {},
+        "Imprimer_01.html": {},
+        "PdfTo_02.html": {},
+        "ToPDF_01.html": {}
+    },
+    "technique": {
+        "AfterEffects_02.html": {},
+        "ApprendreParCoeur_03.html": {},
+        "arthuriennes_02.html": {},
+        "Blender_03.html": {},
+        "GammutPlay_07.html": {},
+        "math": {
+            "Math.css": {},
+            "Math2.css": {},
+            "Math3.css": {},
+            "MathCombinatoire_14.html": {},
+            "MathDeriveesIntegrales_03.html": {},
+            "MathEnsembles_01.html": {},
+            "MathExos_01.html": {},
+            "MathFonctions_01.html": {},
+            "MathGeometrieProjections_01.html": {},
+            "MathGeometrieTransformations_01.html": {},
+            "MathGeometrie_08.html": {},
+            "MathIndex_01.html": {},
+            "MathLimites_01.html": {},
+            "MathMatrices_02.html": {},
+            "MathMatrixTransformationPlay_01.html": {},
+            "MathMatrixTransformationRigging_02.html": {},
+            "MathOperateursOperandes_01.html": {},
+            "MathProg_05.html": {},
+            "MathSeries_01.html": {},
+            "MathSymbols_10.html": {},
+            "MathTrigo_01.html": {},
+            "Math_02.css": {},
+            "MatrixRigging_05.html": {}
+        },
+        "midi-to-after-effects": {
+            "index.html": {},
+            "MidiToAfterEffects.jsx": {},
+            "MidiToAfterEffects.md": {},
+            "MidiToAfterEffects_1.jsx": {}
+        }
     },
     "textes": {
-        "dieu_01.html": null,
-        "douglas-kelly_01.html": null,
-        "indetermination_10.html": null,
-        "le-mauvais-seducteur_01.html.html": null,
-        "reflexions_11.html": null
+        "dieu_01.html": {},
+        "douglas-kelly_01.html": {},
+        "reflexions_11.html": {}
     }
 }

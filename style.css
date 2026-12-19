@@ -1,0 +1,52 @@
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@100..900&family=Roboto+Slab:wght@100..900&family=Roboto+Mono:wght@100..900&display=swap");
+
+:root {
+    --yellow:      #ffc300;
+    --brown:       #7a4b38;
+    --red:         #e83b30;
+    --orange:      #f16d20;
+    --light-green: #67ae40;
+    --dark-green:  #1b7e4e;
+    --cyan:        #30bcd1;
+    --blue:        #424dec;
+    --purple:      #a161cb;
+    --pink:        #ea498b;
+    --dark:        #222;
+    --light:       #ddd;
+}
+
+body {
+    font-family: 'Roboto', serif;
+    font-size: 14px;
+}
+
+.dirDiv,
+.fileDiv {
+    display: flex; flex-direction: column;
+    padding-left: 30px;
+    color: #ddd;
+    width: fit-content;
+}
+
+.fileDiv {
+    flex-direction: row; flex-wrap: wrap;
+}
+
+.title,
+.link {
+    display: block;
+    font-weight: 600;
+    padding: 5px 15px;
+    margin: 1px;
+    color: #ddd;
+    width: fit-content;
+    background-color: #222;
+    cursor: pointer;
+}
+.title {
+    color: var(--yellow);
+    margin: 10px 0;
+}
+.link {
+    color: var(--cyan)
+}

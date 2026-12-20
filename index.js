@@ -98,7 +98,9 @@ function build(k, o, path, parentHtml) {
             build(k_, o_, `${path}/${k_}`, o.html);
     } else {
         o.html.title = $('a', label, parentHtml.file, 'link');
-        o.html.title.href = tag === TYPE.FILEDIR ? `${path}/index.html` : path;
+        const url = tag === TYPE.FILEDIR ? `${path}/index.html` : path;
+        o.html.title.href = url;
+        o.html.title.title = url;
     }
     rotateCss(o.html.title);
 }

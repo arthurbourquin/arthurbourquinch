@@ -44,7 +44,7 @@ body {
     cursor: pointer;
 }
 .title {
-    color: var(--cyan);
+    color: var(--yellow);
     margin: 10px 0;
 }
 .link {

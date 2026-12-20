@@ -4,7 +4,11 @@
         "about_02.html": {},
         "Contact_03.html": {},
         "professionnel": {
-            "CV2026_03.html": {}
+            "cv-2026": {
+                "index.html": {},
+                "script.js": {},
+                "style.css": {}
+            }
         }
     },
     "discotheque": {

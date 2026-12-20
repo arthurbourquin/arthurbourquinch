@@ -1,3 +1,23 @@
+const STORAGE_KEY = 'treeOpenDirs';
+
+const loadOpen = () => {
+    try {
+        return new Set(JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '[]'));
+    } catch {
+        return new Set();
+    }
+};
+
+const openDirs = loadOpen();
+
+const saveOpen = () => {
+    try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify([...openDirs]));
+    } catch {}
+};
+
+
+
 const DEFAULT_VISIBILITY = 'none';
 
 const fName = str => {
@@ -6,11 +26,11 @@ const fName = str => {
     }
 
     return str
-        .replace(/\..+/, '')                        // retire l'extension
-        .replace(/_\d+/g, '')                       // retire les suffixes _123
+        .replace(/\..+/, '')                        // extension
+        .replace(/_\d+/g, '')                       // suffixes _123
         .replace(/([a-z\d])([A-Z])/g, '$1 $2')      // fooBar / FooBar -> foo Bar / Foo Bar
         .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')  // HTMLParser -> HTML Parser
-        .replace(/[-_]+/g, ' ')                     // kebab / snake -> espaces
+        .replace(/[-_]+/g, ' ')                     // kebab / snake -> spaces
         .trim()
         .replace(/(^|\s)(.)/g, (_, sp, char) => sp + char.toUpperCase());
 };
@@ -43,6 +63,12 @@ function $(tag, innerText, parent, className) {
     return elm;
 }
 
+const clearOpenRec = o => {
+    if (o.path) openDirs.delete(o.path);
+        for (const child of Object.values(o.children))
+            clearOpenRec(child);
+}
+
 function build(k, o, path, parentHtml) {
     const label = fName(k);
     const tag = getTag(o);
@@ -52,14 +78,21 @@ function build(k, o, path, parentHtml) {
         o.html.title = $('div', label, ctn,            'title');
         o.html.file  = $('div', '',    ctn,            'fileDiv');
         o.html.dir   = $('div', '',    ctn,            'dirDiv');
-        setDisplay(o, DEFAULT_VISIBILITY);
 
-        o.html.title.addEventListener('click', () =>
-            setDisplay(o, o.html.dir.style.display === 'none' ? '' : 'none'));
+        setDisplay(o, openDirs.has(path) ? '' : DEFAULT_VISIBILITY);
 
-        o.html.title.addEventListener('dblclick', () =>
-            setDisplayRec(o, 'none')
-        );
+        o.html.title.addEventListener('click', () => {
+            const isHidden = o.html.dir.style.display === 'none';
+            setDisplay(o, isHidden ? '' : 'none');
+            if(isHidden) openDirs.add(path); else openDirs.delete(path);
+            saveOpen();
+        });
+
+        o.html.title.addEventListener('dblclick', () => {
+            setDisplayRec(o, 'none');
+            clearOpenRec(o);
+            saveOpen();
+        });
 
         for (const [k_, o_] of Object.entries(o.children))
             build(k_, o_, `${path}/${k_}`, o.html);
@@ -73,7 +106,6 @@ function build(k, o, path, parentHtml) {
 function buildTree(json, container, basePath = 'visible') {
     const root = fObj(json);
     build('__arthur bourquin point ch__', root, basePath, { dir: container, file: container });
-    setDisplay(root, DEFAULT_VISIBILITY);
 }
 
 const id = document.currentScript.dataset.elm;

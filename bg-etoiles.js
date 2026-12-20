@@ -100,7 +100,7 @@ async function main() {
     const ctx = canvas.getContext('2d');
     let [W, H] = [canvas.width, canvas.height];
 
-    const img = await loadImage('https://www.arthurbourquin.ch/OuaisLesMedias/StarsSquare.png');
+    const img = await loadImage('https://raw.githubusercontent.com/arthurbourquin/ouais-les-medias/refs/heads/main/StarsSquare.png');
     const sprite = prepareImage(img);
 
     resizeCanvas();

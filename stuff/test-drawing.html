@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title> Barycentric coordiates </title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <style>
+        body {
+            color: #ddd;
+            background-color: #222;
+        }
+    </style>
+    <body>
+
+        <script src="../lib/arthur/JS/draw.js"></script>
+
+        <script>
+            const c = new CanvasWrapper(200, 200, document.body);
+            c.fill('goldenrod');
+            c.arrow([40, 20], [50, 190], 'black', 2);
+            c.arrow([180, 100], [50, 190], 'black', 2);
+            c.polyFill([120, 60], 5, 50, 'teal');
+            c.dot([170, 170], 20, 'tomato');
+            c.circle([20, 170], 20, 'teal', 1);
+
+            c.line([33, 55], [100, 120], 'white', 10)
+
+            c.invert('rbg');
+
+        </script>
+
+    </body>
+</html>

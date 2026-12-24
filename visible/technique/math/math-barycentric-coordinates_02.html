@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title> Barycentric coordiates </title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <!-- google fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+
+        <!-- js katex-->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css"
+            integrity="sha384-zB1R0rpPzHqg7Kpt0Aljp8JPLqbXI3bhnPWROx27a9N0Ll6ZP/+DiW/UqRcLbRjq" crossorigin="anonymous">
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"
+            integrity="sha384-y23I5Q6l+B6vatafAwxRu/0oK/79VlbSz7Q9aiSZUvyWYIYsd+qj+o24G5ZU2zJz"
+            crossorigin="anonymous"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/contrib/auto-render.min.js"
+            integrity="sha384-kWPLUVMOks5AQFrykwIup5lo0m3iMkkHrD0uJ4H5cjeGihAutqP0yW0J6dpFiVkI" crossorigin="anonymous"
+            onload="renderMathInElement(document.body);"></script>
+
+        <!-- local libs -->
+        <script src="/lib/arthur/JS/draw.js"></script>
+
+        <link rel="stylesheet" href="Math2.css">
+    </head>
+    <body>
+
+        <div id="triangle"><script>
+            const A = [50, 180], B = [180, 150], C = [10, 30];
+            const c = new MathCanvas(200, 200, 'triangle');
+            c.fill('tdarker');
+            c.lPoint('W', [30,80], 'tlight');
+
+        </script></div>
+
+        Let point &ensp;<span class="latex"> P <span class="latex">&ensp; in triangle.
+
+        If the point is not perfectly in the triangle, we use:
+
+        <span class="latex">
+        P
+        \quad=\quad
+        \text{proj} (P_0 \, , \, \vec{n})
+        \quad=\quad
+        P_0 - \dfrac{(P_0 - A) \cdot \vec{n}}{\vec{n} \cdot \vec{n}} \, \vec{n}
+        </span>
+
+        Where:&emsp;
+        <span class="latex">
+        \vec{u} = \overrightarrow{AB}
+        \quad;\quad
+        \vec{v} = \overrightarrow{AC}
+        \quad;\quad
+        \vec{n} = \vec{u} \times \vec{v}
+        </span>
+
+        ---
+
+        <span class="latex">
+        P = A + \lambda \vec{u} + \delta \vec{v}
+        \quad\Rightarrow\quad
+        P - A = \lambda \vec{u} + \delta \vec{v}
+        \quad\Rightarrow\quad
+        \vec{w} = P - A
+        </span>
+
+        <span class="latex">
+        \begin{cases}
+        (P - A) \, \vec{u} =
+            (\lambda \vec{u} + \delta \vec{v}) \, \vec{u}
+            \\[.5em]
+        (P - A) \, \vec{v} =
+            (\lambda \vec{u} + \delta \vec{v}) \, \vec{v}
+        \end{cases}
+        \quad\Rightarrow\quad
+        \begin{cases}
+        \vec{w} \, \vec{u} =
+            \lambda \, \vec{u} \, \vec{u} +
+            \delta  \, \vec{v} \, \vec{u}
+            \\[.5em]
+        \vec{w} \, \vec{v} =
+            \lambda \, \vec{u} \, \vec{v} +
+            \delta  \, \vec{v} \, \vec{v}
+        \end{cases}
+        \quad\Rightarrow\quad
+        </span>
+
+        ### Express equations in a matrice multiplication form
+
+        <span class="latex">
+        \mathbf{M} =
+        \begin{bmatrix}
+            \vec{u} \vec{u} & \vec{v} \vec{u} \\
+            \vec{u} \vec{v} & \vec{v} \vec{v}
+        \end{bmatrix} =
+        \begin{bmatrix}
+            \vec{u} \vec{u} & \vec{u} \vec{v} \\
+            \vec{u} \vec{v} & \vec{v} \vec{v}
+        \end{bmatrix} =
+        </span>
+        &emsp;;&emsp;
+        <span class="latex">
+        \mathbf{b} =
+        \begin{bmatrix}
+        \lambda \\ \delta
+        \end{bmatrix}
+        </span>
+        &emsp;;&emsp;
+        <span class="latex">
+        \mathbf{s} =
+        \begin{bmatrix}
+        \vec{w} \vec{u} \\
+        \vec{w} \vec{v}
+        \end{bmatrix}
+        </span>
+        &emsp;;&emsp;
+        <span class="latex">
+        \mathbf{s} = \mathbf{M} \mathbf{b}
+        </span>
+
+        ### Applying Cramer rule
+
+        <div class="latex">
+        \lambda =
+        \frac{
+            \left| \begin{array}{ll}
+            \vec{w} \vec{u} & \vec{u} \vec{v} \\
+            \vec{w} \vec{v} & \vec{v} \vec{v} 
+            \end{array} \right|
+        }{
+            \det({\mathbf{M}})
+        }
+        \quad;\quad
+        \delta =
+        \frac{
+            \left| \begin{array}{ll}
+            \vec{u} \vec{u} & \vec{w} \vec{u} \\
+            \vec{u} \vec{v} & \vec{w} \vec{v} 
+            \end{array} \right|
+        }{
+            \det({\mathbf{M}})
+        }
+        </div>
+
+        ---
+
+        <div class="latex">
+        \lambda =
+        \frac{
+            (\vec{w} \vec{u})(\vec{v} \vec{v}) - (\vec{w} \vec{v})(\vec{u} \vec{v})
+        }{
+            (\vec{u} \vec{u})(\vec{v} \vec{v}) - (\vec{u} \vec{v})^2
+        }
+        \quad;\quad
+        \delta =
+        \frac{
+            (\vec{u} \vec{u})(\vec{w} \vec{v}) - (\vec{u} \vec{v})(\vec{w} \vec{u})
+        }{
+            (\vec{u} \vec{u})(\vec{v} \vec{v}) - (\vec{u} \vec{v})^2
+        }
+        </div>
+
+
+        ---
+
+        <div class="latex">
+        P = \alpha A + \lambda B + \delta C
+        \quad;\quad
+        \alpha = 1 - \lambda - \delta
+        </div>
+
+        <span class="latex">
+        P \in \mathbf{T}
+        \;\Longleftrightarrow\;
+        \alpha \geq 0, \lambda \geq 0, \delta \geq 0
+        </div>
+
+    </body>
+</html>

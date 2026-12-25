@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Stop"
 
 Write-Host "=== Build visible JSON ==="
-node build-visible-json.js
+node build-visible-json.js w
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host "=== Git add ==="

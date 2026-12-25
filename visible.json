@@ -41,13 +41,22 @@
     "jeux-educatifs": {
         "engrenages_05.html": {},
         "multications_01.html": {},
-        "symetrie_01.html": {}
+        "symetrie": {
+            "index.html": {},
+            "script.js": {},
+            "style.css": {},
+            "symetries.json": {}
+        }
     },
     "pratique": {
         "avance": {
             "Calculettes_03.html": {},
             "Conversion_02.html": {},
-            "FunctionDrawing_05.html": {},
+            "function-drawing": {
+                "index.html": {},
+                "script.js": {},
+                "style.css": {}
+            },
             "StepOp.html": {},
             "WordCount_03.html": {}
         },
@@ -63,6 +72,7 @@
         "Blender_03.html": {},
         "GammutPlay_07.html": {},
         "math": {
+            "math-barycentric-coordinates_02.html": {},
             "Math.css": {},
             "Math2.css": {},
             "Math3.css": {},

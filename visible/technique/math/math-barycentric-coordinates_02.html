@@ -30,8 +30,9 @@
         <div id="triangle"><script>
             const A = [50, 180], B = [180, 150], C = [10, 30];
             const c = new MathCanvas(200, 200, 'triangle');
-            c.fill('tdarker');
-            c.lPoint('W', [30,80], 'tlight');
+            c.ctx.fillStyle = 'seagreen';
+            c.cogwheel([120, 120], 7, 40, 50);
+            c.ctx.fill();
 
         </script></div>
 

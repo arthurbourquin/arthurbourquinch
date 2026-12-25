@@ -1,0 +1,111 @@
+body {
+    color: #ddd;
+    background-color: #222;
+    font-family: 'Arial';
+    font-weight: 300;
+}
+
+.flex-row {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+select,
+.label-input {
+    color: #ddd;
+    background-color: #222;
+    display: flex; flex-direction: row; align-items: center;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    padding: 0 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+label {
+    white-space: nowrap;
+}
+
+input,
+textarea {
+    color: #ddd;
+    background-color: #222;
+    border: 1px solid #444;
+}
+
+input {
+    width: 100%;
+}
+
+input[type='number'] {
+    width: 70px;
+    text-align: center;
+}
+
+
+textarea {
+    color: goldenrod;
+}
+
+/* la page occupe la fenêtre, le split screen prend la place restante */
+body {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 16px);
+    margin: 8px;
+}
+
+#workspace {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+#workspace.side-by-side {
+    flex-direction: row;
+}
+
+#codePane,
+#graphPane {
+    min-width: 0;
+    min-height: 0;
+}
+
+#codePane {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+#functionInput {
+    flex: 1;
+    min-height: 0;
+    resize: none;
+}
+
+#splitter {
+    flex: 0 0 6px;
+    background-color: #444;
+    cursor: row-resize;
+    touch-action: none;
+}
+
+.side-by-side #splitter {
+    cursor: col-resize;
+}
+
+#graphPane {
+    flex: 1;
+    position: relative;
+}
+
+canvas {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    background-color: #1e1e1e;
+    transform: scaleY(-1); /* axe y vers le haut */
+}
